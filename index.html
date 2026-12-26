@@ -976,7 +976,7 @@ const _render2=render;render=function(){_render2();calcPricing();qaFilter(QA100,
 render();
 
 /* ===== Car365 Legal & Compliance shell (draft v0.2, 26.12.2026) ===== */
-const LEGAL_VER='0.2 · 26.12.2026';
+const LEGAL_VER='0.3 · 26.12.2026';
 const LDRAFT=()=>t('טיוטה לאישור עורך דין — טרם אושרה משפטית ואינה מהווה ייעוץ משפטי. גרסה ','Draft pending lawyer approval — not legally approved and not legal advice. Version ')+LEGAL_VER;
 const LOP=()=>t('מפעיל האתר: יוני ויינברגר (אדם פרטי), מפעיל האתר Car365 (Car365.co.il). דוא״ל: ','Site operator: Yoni Weinberger (private individual), operator of Car365 (Car365.co.il). Email: ')+'<a href="mailto:Yontan.wein@gmail.com">Yontan.wein@gmail.com</a>'+t('. נכון לגרסה זו האתר מופעל בידי אדם פרטי ואינו פעילות של חברה רשומה; אם תוקם פעילות עסקית, פרטי המפעיל במסמכים אלה יעודכנו לפני תחילתה.',' . As of this version the Site is operated by a private individual and is not the activity of a registered company; if a business activity is established, the operator details in these documents will be updated before it begins.');
 const lh=(h,e)=>`<h3>${t(h,e)}</h3>`;
@@ -1005,7 +1005,7 @@ ${lp('מדיניות זו מנוסחת במבנה התואם את חוק הגנ�
 ${lh('1. בעל השליטה במידע','1. Data controller')}<p>${LOP()}</p>
 ${lp('נכון לגרסה זו לא מונה ממונה על הגנת הפרטיות (DPO), מאחר שהאתר אינו אוסף מידע אישי ממבקריו. אם הדין יחייב מינוי, לרבות בעקבות שינוי בפעילות האתר, הממונה ימונה ופרטיו יפורסמו במדיניות זו. פניות פרטיות מתקבלות בדוא״ל של המפעיל.','As of this version no Data Protection Officer (DPO) has been appointed, since the Site collects no personal data from its visitors. If the law requires an appointment, including following a change in the Site\u2019s activity, a DPO will be appointed and their details published in this Policy. Privacy enquiries are received at the operator\u2019s email.')}
 ${lh('2. איזה מידע נאסף בפועל כיום','2. What data is actually collected today')}
-${lul([['אין באתר חשבונות משתמש, טפסי הרשמה או טפסי יצירת קשר, ואין איסוף יזום של פרטי משתמשים או חברות.','The Site has no user accounts, registration forms or contact forms, and does not actively collect user or company details.'],['נתונים המוזנים במחשבונים ובכלי החיפוש מעובדים בדפדפן המשתמש בלבד ואינם נשלחים לשרת של המפעיל ואינם נשמרים על ידו.','Data entered into calculators and search tools is processed in the user\u2019s browser only; it is not sent to an operator server and is not stored by the operator.'],['האתר אינו מפעיל כלי אנליטיקה או מעקב התנהגות ואינו מציב עוגיות מעקב. בחירת העדפות ה־Cookies של המשתמש נשמרת באחסון המקומי של הדפדפן שלו בלבד, אינה נשלחה למפעיל, וניתנת למחיקה בכל עת מהדפדפן או משינוי ההעדפות באתר. ראו מדיניות Cookies.','The Site runs no analytics or behaviour-tracking tools and sets no tracking cookies. The user\u2019s cookie-preference choice is stored only in their own browser\u2019s local storage, is not sent to the operator, and can be deleted at any time via the browser or by changing preferences on the Site. See the Cookie Policy.'],['האירוח הוא ב־GitHub Pages. ספק האירוח עשוי לרשום נתוני גישה טכניים (כגון כתובת IP, סוג דפדפן ומועד גישה) ביומני שרת, לפי מדיניות הפרטיות שלו. טעינת גופן Rubik מ־Google Fonts כרוכה בפניית הדפדפן לשרתי Google, העשויה לחשוף כתובת IP ונתוני דפדפן ל־Google לפי מדיניותה.','Hosting is on GitHub Pages. The hosting provider may log technical access data (such as IP address, browser type and access time) in server logs, under its own privacy policy. Loading the Rubik font from Google Fonts involves the browser contacting Google servers, which may expose IP address and browser data to Google under its policy.'],['פנייה בדוא״ל למפעיל היא וולונטרית; תוכנה ופרטי השולח יישמרו לצורך טיפול בפנייה.','Emailing the operator is voluntary; its content and sender details will be kept to handle the enquiry.']])}
+${lul([['הגישה לאתר היא בקוד אישי בן 4 ספרות שהונפק בידי מנהל המערכת; אין טפסי הרשמה או יצירת קשר באתר. לאחר כניסה מוצלחת נשמרת בדפדפן המשתמש בלבד כניסה זכורה (שם, סוג משתמש וגיבוב של הקוד, לא הקוד עצמו), כדי שלא יידרש להזין את הקוד שוב באותו מכשיר; היא אינה נשלחת למפעיל ונמחקת בלחיצה על «יציאה» או ממחיקת נתוני הדפדפן. במכשיר משותף מומלץ לצאת בסיום השימוש.','Access to the Site is by a personal 4-digit code issued by the system admin; there are no registration or contact forms on the Site. After a successful entry, a remembered login (name, user type and a hash of the code, not the code itself) is stored only in the user\u2019s browser so the code need not be re-entered on that device; it is not sent to the operator and is deleted by clicking \u201cLog out\u201d or clearing browser data. On a shared device, logging out after use is recommended.'],['נתונים המוזנים במחשבונים ובכלי החיפוש מעובדים בדפדפן המשתמש בלבד ואינם נשלחים לשרת של המפעיל ואינם נשמרים על ידו.','Data entered into calculators and search tools is processed in the user\u2019s browser only; it is not sent to an operator server and is not stored by the operator.'],['האתר אינו מפעיל כלי אנליטיקה או מעקב התנהגות ואינו מציב עוגיות מעקב. בחירת העדפות ה־Cookies של המשתמש והכניסה הזכורה נשמרות באחסון המקומי של הדפדפן שלו בלבד, אינן נשלחות למפעיל, וניתנות למחיקה בכל עת מהדפדפן, משינוי ההעדפות או מלחיצה על «יציאה». ראו מדיניות Cookies.','The Site runs no analytics or behaviour-tracking tools and sets no tracking cookies. The user\u2019s cookie-preference choice and remembered login are stored only in their own browser\u2019s local storage, are not sent to the operator, and can be deleted at any time via the browser, by changing preferences, or by clicking \u201cLog out\u201d. See the Cookie Policy.'],['האירוח הוא ב־GitHub Pages. ספק האירוח עשוי לרשום נתוני גישה טכניים (כגון כתובת IP, סוג דפדפן ומועד גישה) ביומני שרת, לפי מדיניות הפרטיות שלו. טעינת גופן Rubik מ־Google Fonts כרוכה בפניית הדפדפן לשרתי Google, העשויה לחשוף כתובת IP ונתוני דפדפן ל־Google לפי מדיניותה.','Hosting is on GitHub Pages. The hosting provider may log technical access data (such as IP address, browser type and access time) in server logs, under its own privacy policy. Loading the Rubik font from Google Fonts involves the browser contacting Google servers, which may expose IP address and browser data to Google under its policy.'],['פנייה בדוא״ל למפעיל היא וולונטרית; תוכנה ופרטי השולח יישמרו לצורך טיפול בפנייה.','Emailing the operator is voluntary; its content and sender details will be kept to handle the enquiry.']])}
 ${lh('3. מטרות העיבוד','3. Purposes of processing')}
 ${lp('הצגת האתר ותפעולו התקין, אבטחתו באמצעות ספק האירוח, מענה לפניות, ועמידה בחובות שבדין. אין כיום דיוור שיווקי, פרסום ממוקד או מכירת מידע אישי.','Displaying and properly operating the Site, its security via the hosting provider, responding to enquiries, and complying with legal obligations. There is currently no marketing mailing, targeted advertising or sale of personal data.')}
 ${lh('4. שירותים חיצוניים','4. External services')}
@@ -1057,7 +1057,7 @@ ${lp('נתקלתם בקושי נגישות? פנו ל־Yontan.wein@gmail.com ו�
 cookies:{n:['מדיניות Cookies','Cookie Policy'],b:()=>`
 ${lp('מדיניות זו מבוססת על בדיקת קוד האתר בפועל נכון לגרסה זו, ומסבירה אילו עוגיות וטכנולוגיות דומות פועלות באתר וכיצד לנהל את ההעדפות.','This Policy is based on an actual audit of the Site code as of this version, and explains which cookies and similar technologies operate on the Site and how to manage preferences.')}
 ${lh('קטגוריות','Categories')}
-${lul([['חיוניות: נדרשות לתפעול בסיסי ולאבטחה. נכון לגרסה זו האתר עצמו אינו מציב עוגיות חיוניות; שמירת בחירת ההעדפות נעשית באחסון המקומי של דפדפן המשתמש בלבד ואינה נשלחת למפעיל.','Essential: required for basic operation and security. As of this version the Site itself sets no essential cookies; the preference choice is stored only in the user\u2019s browser local storage and is not sent to the operator.'],['אנליטיות: מדידת שימוש ושיפור האתר. אינן פעילות כיום באתר.','Analytics: usage measurement and Site improvement. Not active on the Site today.'],['שיווקיות: פרסום ומעקב בין אתרים. אינן פעילות כיום באתר.','Marketing: advertising and cross-site tracking. Not active on the Site today.']])}
+${lul([['חיוניות: נדרשות לתפעול בסיסי ולאבטחה. נכון לגרסה זו האתר עצמו אינו מציב עוגיות חיוניות; שמירת בחירת ההעדפות והכניסה הזכורה (שם, סוג משתמש וגיבוב קוד, עד ללחיצה על «יציאה») נעשית באחסון המקומי של דפדפן המשתמש בלבד ואינה נשלחת למפעיל.','Essential: required for basic operation and security. As of this version the Site itself sets no essential cookies; the preference choice and the remembered login (name, user type and code hash, until \u201cLog out\u201d is clicked) are stored only in the user\u2019s browser local storage and are not sent to the operator.'],['אנליטיות: מדידת שימוש ושיפור האתר. אינן פעילות כיום באתר.','Analytics: usage measurement and Site improvement. Not active on the Site today.'],['שיווקיות: פרסום ומעקב בין אתרים. אינן פעילות כיום באתר.','Marketing: advertising and cross-site tracking. Not active on the Site today.']])}
 ${lh('מנגנון ההעדפות באתר','Preference mechanism on the Site')}
 ${lp('בביקור ראשון מוצגת הודעת Cookies ברורה, וניתן לאשר רק חיוניות או לפתוח ניהול העדפות ולבחור בנפרד אנליטיות ושיווקיות. הבחירה, מועדה וגרסת המדיניות נשמרים באחסון המקומי של הדפדפן בלבד, כתיעוד ההסכמה, ואינם מועברים למפעיל. ניתן לשנות העדפות בכל עת באמצעות הקישור «העדפות Cookies» בתחתית העמוד. רכיבים שאינם חיוניים לא יופעלו לפני קבלת הסכמה כאשר הדין מחייב זאת; נכון להיום אין רכיבים כאלה באתר, ולכן בחירה בהם אינה מפעילה מעקב.','On a first visit a clear cookie notice is shown; you may accept essential only, or open preference management and choose analytics and marketing separately. The choice, its time and the policy version are stored only in the browser\u2019s local storage, as the consent record, and are not transferred to the operator. Preferences can be changed at any time via the "Cookie preferences" link in the page footer. Non-essential components will not be activated before consent where the law requires it; today there are no such components on the Site, so choosing them activates no tracking.')}
 ${lh('צדדים שלישיים','Third parties')}
@@ -1170,7 +1170,7 @@ function showCookieUI(openPrefs){
  el.innerHTML=`<strong>${t('Cookies והעדפות פרטיות','Cookies & privacy preferences')}</strong>
  <p style="margin:8px 0">${t('האתר אינו מפעיל כיום עוגיות אנליטיות או שיווקיות ואינו עוקב אחריך. בחירתך תישמר בדפדפן שלך בלבד כתיעוד הסכמה, ותוכל לשנותה בכל עת מתחתית העמוד. פרטים במדיניות Cookies.','The Site currently runs no analytics or marketing cookies and does not track you. Your choice will be stored only in your browser as the consent record, and can be changed anytime from the page footer. Details in the Cookie Policy.')}</p>
  <div id="cookiePrefsBox" ${openPrefs?'':'hidden'}>
-  <p><label><input type="checkbox" checked disabled> ${t('חיוניות — תמיד פעילות (כיום: שמירת בחירת ההעדפות בדפדפן בלבד)','Essential — always on (today: storing the preference choice in your browser only)')}</label></p>
+  <p><label><input type="checkbox" checked disabled> ${t('חיוניות — תמיד פעילות (כיום: שמירת בחירת ההעדפות והכניסה הזכורה בדפדפן בלבד)','Essential — always on (today: storing the preference choice and remembered login in your browser only)')}</label></p>
   <p><label><input type="checkbox" id="ckAnalytics" ${cur.analytics?'checked':''}> ${t('אנליטיות — אינן פעילות כיום; לא יופעלו לפני הסכמה ועדכון מדיניות','Analytics — not active today; will not be activated before consent and a policy update')}</label></p>
   <p><label><input type="checkbox" id="ckMarketing" ${cur.marketing?'checked':''}> ${t('שיווקיות — אינן פעילות כיום; לא יופעלו לפני הסכמה ועדכון מדיניות','Marketing — not active today; will not be activated before consent and a policy update')}</label></p>
   <p><button type="button" id="ckSave">${t('שמור העדפות','Save preferences')}</button></p>
@@ -1207,15 +1207,35 @@ const ROLES={
  analyst:{n:['אנליסט / יועץ','Analyst / consultant'],pages:[0,1,2,4,5,6,8,11]},
  enduser:{n:['משתמש קצה / פרטי','End user / private'],pages:[0,1,4,5,9,11]}
 };
-let session=null;try{session=JSON.parse(sessionStorage.getItem('car365_session')||'null')}catch(e){}
+const REMEMBER_KEY='car365_remembered_v1';
+function loadUsers(){try{return JSON.parse(localStorage.getItem('car365_users_v1')||'[]')}catch(e){return[]}}
+function saveUsers(u){try{localStorage.setItem('car365_users_v1',JSON.stringify(u))}catch(e){}}
+function adminHash(){try{return localStorage.getItem('car365_admin_hash')||ADMIN_HASH}catch(e){return ADMIN_HASH}}
+function clearRemembered(){try{localStorage.removeItem(REMEMBER_KEY)}catch(e){}try{sessionStorage.removeItem('car365_session')}catch(e){}}
+/* Remembered login: after one successful code entry the browser keeps a
+   hash reference (never the plain code) and re-enters automatically on
+   later visits, until logout. Validity is re-checked on every load
+   against the registry available to this browser (local admin registry
+   or published embedded users / current admin hash): a disabled,
+   deleted or code-changed user is not let in. Static-site limit: a
+   revocation made only in another browser's registry cannot reach this
+   device until published to the site. */
+function rememberedSession(){
+ let r=null;try{r=JSON.parse(localStorage.getItem(REMEMBER_KEY)||'null')}catch(e){}
+ if(!r||!r.hash||!ROLES[r.role])return null;
+ if(r.role==='admin'){
+  if(r.hash!==adminHash()){clearRemembered();return null;}
+  return {role:'admin',name:r.name||'מנהל מערכת',org:''};}
+ const u=loadUsers().find(x=>x.hash===r.hash)||EMBEDDED_USERS.find(x=>x.hash===r.hash);
+ if(!u||!u.active||!ROLES[u.role]){clearRemembered();return null;}
+ return {role:u.role,name:u.name,org:u.org||''};}
+let session=rememberedSession();
+if(!session){try{sessionStorage.removeItem('car365_session')}catch(e){}}
 const isAdmin=()=>session&&session.role==='admin';
 async function hashCode(c){const v='car365:'+c;
  if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
  let h=0;for(const ch of v)h=(h*31+ch.charCodeAt(0))>>>0;return 'fb'+h.toString(16);}
-function loadUsers(){try{return JSON.parse(localStorage.getItem('car365_users_v1')||'[]')}catch(e){return[]}}
-function saveUsers(u){try{localStorage.setItem('car365_users_v1',JSON.stringify(u))}catch(e){}}
-function adminHash(){try{return localStorage.getItem('car365_admin_hash')||ADMIN_HASH}catch(e){return ADMIN_HASH}}
 
 pages.push(['אזור מנהל','Admin Area']);
 views.push(adminView);
@@ -1230,7 +1250,7 @@ function showGate(){
   <input id="gateCode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" aria-label="${t('קוד כניסה בן 4 ספרות','4-digit access code')}">
   <button id="gateBtn" type="button">${t('כניסה','Enter')}</button>
   <div id="gateErr" role="alert"></div>
-  <p class="gate-note">${t('הגישה ניתנת רק למי שהונפק לו קוד בידי מנהל המערכת.','Access is only for people issued a code by the system admin.')}</p>
+  <p class="gate-note">${t('הגישה ניתנת רק למי שהונפק לו קוד בידי מנהל המערכת. הקוד נדרש פעם אחת בלבד במכשיר זה; לאחר מכן הכניסה אוטומטית עד ללחיצה על «יציאה». במכשיר משותף מומלץ לצאת בסיום השימוש.','Access is only for people issued a code by the system admin. The code is required only once on this device; afterwards entry is automatic until you click \u201cLog out\u201d. On a shared device, logging out after use is recommended.')}</p>
  </div>`;
  document.body.appendChild(g);
  const inp=g.querySelector('#gateCode');inp.focus();
@@ -1238,20 +1258,22 @@ function showGate(){
   const code=inp.value.trim();const err=g.querySelector('#gateErr');
   if(!/^\d{4}$/.test(code)){err.textContent=t('יש להזין 4 ספרות.','Enter 4 digits.');return;}
   const h=await hashCode(code);
-  if(h===adminHash()){return enter({role:'admin',name:t('מנהל מערכת','System admin')});}
+  if(h===adminHash()){return enter({role:'admin',name:t('מנהל מערכת','System admin')},h);}
   const local=loadUsers();
   const u=local.find(x=>x.active&&x.hash===h)||EMBEDDED_USERS.find(x=>x.active&&x.hash===h);
   if(u){const lu=local.find(x=>x.hash===h);if(lu){lu.last=new Date().toISOString();saveUsers(local);}
-   return enter({role:u.role,name:u.name,org:u.org||''});}
+   return enter({role:u.role,name:u.name,org:u.org||''},h);}
   err.textContent=t('קוד שגוי או שהגישה בוטלה.','Wrong code, or access was revoked.');inp.select();
  };
  g.querySelector('#gateBtn').onclick=go;
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
 }
-function enter(s){session=s;try{sessionStorage.setItem('car365_session',JSON.stringify(s))}catch(e){}
+function enter(s,hash){session=s;
+ try{localStorage.setItem(REMEMBER_KEY,JSON.stringify({v:1,role:s.role,name:s.name,org:s.org||'',hash:hash||'',at:new Date().toISOString()}))}catch(e){}
+ try{sessionStorage.setItem('car365_session',JSON.stringify(s))}catch(e){}
  const g=document.getElementById('gate');if(g)g.remove();
  page=ROLES[s.role].pages[0];render();}
-function logout(){session=null;try{sessionStorage.removeItem('car365_session')}catch(e){}render();showGate();}
+function logout(){session=null;clearRemembered();render();showGate();}
 
 function adminView(){
  if(!isAdmin())return `<div class="card"><p>${t('אזור זה זמין למנהל המערכת בלבד.','This area is for the system admin only.')}</p></div>`;
@@ -1267,7 +1289,7 @@ function adminView(){
   <button data-adm="del" data-i="${i}">${t('מחיקה','Delete')}</button></td></tr>`).join('');
  return `
  <div class="warn"><b>${t('מגבלת אבטחה — חשוב לדעת:','Security limit — important:')}</b>
- ${t('האתר סטטי וללא שרת, ולכן שער הקוד הוא שכבת גישה בצד הדפדפן בלבד, לא אבטחה אמיתית. אדם טכני יכול לבחון את קוד העמוד. הקודים מאומתים מול גיבוב (hash), רישום המשתמשים נשמר בדפדפן המנהל, והמקורות מוסתרים מהממשק אך עדיין קיימים בקוד העמוד. לאבטחה אמיתית נדרש מעבר לשרת עם התחברות משתמשים.','This is a static site with no server, so the code gate is a browser-side access layer only, not real security. A technical person can inspect the page code. Codes are validated against hashes, the user registry is kept in the admin browser, and sources are hidden from the interface but still exist in the page code. Real security requires moving to a server with user sign-in.')}</div>
+ ${t('האתר סטטי וללא שרת, ולכן שער הקוד הוא שכבת גישה בצד הדפדפן בלבד, לא אבטחה אמיתית. אדם טכני יכול לבחון את קוד העמוד. הקודים מאומתים מול גיבוב (hash), רישום המשתמשים נשמר בדפדפן המנהל, והמקורות מוסתרים מהממשק אך עדיין קיימים בקוד העמוד. לאבטחה אמיתית נדרש מעבר לשרת עם התחברות משתמשים. הכניסה נזכרת במכשיר המשתמש עד ללחיצה על «יציאה»; במכשיר משותף יש להנחות את המשתמשים לצאת בסיום. השבתה, מחיקה או החלפת קוד ימנעו כניסה זכורה היכן שהרישום המעודכן זמין לדפדפן, אך ביטול שנעשה רק בדפדפן המנהל לא יגיע למכשיר המשתמש עד לפרסומו באתר.','This is a static site with no server, so the code gate is a browser-side access layer only, not real security. A technical person can inspect the page code. Codes are validated against hashes, the user registry is kept in the admin browser, and sources are hidden from the interface but still exist in the page code. Real security requires moving to a server with user sign-in. Entry is remembered on the user\u2019s device until \u201cLog out\u201d is clicked; on shared devices users should be instructed to log out after use. Disabling, deleting or changing a code blocks remembered entry wherever the updated registry is available to the browser, but a revocation made only in the admin browser does not reach the user\u2019s device until published to the site.')}</div>
  <div class="card"><h2>${t('הגדרת משתמשים — הנפקת קוד 4 ספרות','User definitions — issue a 4-digit code')}</h2>
   <form id="admForm" class="admin-form">
    <input type="hidden" id="admIdx" value="-1">
@@ -1319,22 +1341,26 @@ async function admSave(e){e.preventDefault();
   active:idx>=0?users[idx].active:true,
   created:idx>=0?users[idx].created:new Date().toISOString(),
   last:idx>=0?users[idx].last:null};
+ const oldHash=idx>=0?users[idx].hash:null;
  if(idx>=0)users[idx]=rec;else users.push(rec);
- saveUsers(users);render();
+ saveUsers(users);
+ try{const r=JSON.parse(localStorage.getItem(REMEMBER_KEY)||'null');
+  if(r&&oldHash&&r.hash===oldHash&&(rec.hash!==oldHash||!rec.active))clearRemembered();}catch(e){}
+ render();
  alert(t('נשמר. הקוד של ','Saved. The code for ')+name+t(' הוא ',' is ')+code);}
 document.addEventListener('submit',e=>{
  if(e.target.id==='admForm')admSave(e);
  if(e.target.id==='admChange'){e.preventDefault();
   const c=document.getElementById('admNewCode').value.trim();
   if(!/^\d{4}$/.test(c))return;
-  hashCode(c).then(h=>{try{localStorage.setItem('car365_admin_hash',h)}catch(err){}
+  hashCode(c).then(h=>{try{localStorage.setItem('car365_admin_hash',h)}catch(err){}if(session&&session.role==='admin')enter(session,h);
    alert(t('קוד המנהל הוחלף בדפדפן זה.','Admin code changed in this browser.'));render();});}
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-adm]');if(!b)return;
  const users=loadUsers(),i=+b.dataset.i,act=b.dataset.adm;
- if(act==='del'){if(confirm(t('למחוק את המשתמש ולבטל את קודו?','Delete this user and revoke their code?'))){users.splice(i,1);saveUsers(users);render();}}
- else if(act==='toggle'){users[i].active=!users[i].active;saveUsers(users);render();}
+ if(act==='del'){if(confirm(t('למחוק את המשתמש ולבטל את קודו?','Delete this user and revoke their code?'))){const dh=users[i].hash;users.splice(i,1);saveUsers(users);try{const r=JSON.parse(localStorage.getItem(REMEMBER_KEY)||'null');if(r&&r.hash===dh)clearRemembered();}catch(e){}render();}}
+ else if(act==='toggle'){users[i].active=!users[i].active;saveUsers(users);if(!users[i].active){try{const r=JSON.parse(localStorage.getItem(REMEMBER_KEY)||'null');if(r&&r.hash===users[i].hash)clearRemembered();}catch(e){}}render();}
  else if(act==='edit'){const u=users[i];
   document.getElementById('admIdx').value=i;document.getElementById('admName').value=u.name;
   document.getElementById('admOrg').value=u.org||'';document.getElementById('admRole').value=u.role;
