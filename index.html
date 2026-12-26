@@ -1568,5 +1568,63 @@ render=function(){
 };
 render();
 </script>
+<style>
+/* ===== Design refinement + heartbeat 365 + prominent admin entry (26.12.2026) ===== */
+.spin360{animation:heartbeat365 1.6s ease-in-out infinite!important;border-color:#2f7bff!important;border-top-color:#2f7bff!important;box-shadow:0 0 0 0 rgba(47,123,255,.45)}
+@keyframes heartbeat365{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(47,123,255,.45)}14%{transform:scale(1.14)}28%{transform:scale(1)}42%{transform:scale(1.10)}56%{transform:scale(1);box-shadow:0 0 0 10px rgba(47,123,255,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(47,123,255,0)}}
+@media(prefers-reduced-motion:reduce){.spin360{animation:none!important}}
+body{font-size:16px;line-height:1.6}
+main{padding:22px 20px 48px}
+h1{margin:10px 0 20px}h2{margin:0 0 12px;line-height:1.35}h3{margin:18px 0 8px}
+section,.card{padding:20px;margin:0 0 16px}
+.grid{gap:18px}
+p{margin:8px 0}.note{line-height:1.55}
+:focus-visible{outline:3px solid #2f7bff;outline-offset:2px;border-radius:6px}
+table{font-size:14.5px}tbody tr:hover td,tr:hover td{background:color-mix(in srgb,var(--blue,#1e7bff) 6%,transparent)}
+th{font-weight:700;letter-spacing:.1px}
+.row{align-items:center;gap:10px;padding:5px 0}
+.row i{height:12px;transition:width .5s ease}
+svg polyline{stroke-linejoin:round;stroke-linecap:round}
+svg circle.chart-pt{fill:var(--blue,#1e7bff);stroke:var(--card,#fff);stroke-width:1.5;cursor:pointer}
+svg circle.chart-pt:hover{r:5}
+details{padding:2px 4px}
+#adminEntryBtn{background:linear-gradient(135deg,#f5b301,#ff8a00);color:#1a1200;border:2px solid #fff3;border-radius:999px;padding:9px 18px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 6px 18px rgba(245,179,1,.45);white-space:nowrap}
+#adminEntryBtn:hover{transform:translateY(-1px)}
+#adminHint{max-width:1240px;margin:10px auto 0;padding:10px 16px;border-radius:12px;background:color-mix(in srgb,#f5b301 16%,var(--card));border:1px solid #f5b301;font-size:14px}
+@media(max-width:640px){main{padding:16px 12px 36px}section,.card{padding:15px}#adminEntryBtn{padding:8px 12px;font-size:13.5px}header{flex-wrap:wrap}}
+@media print{#adminEntryBtn,#adminHint{display:none!important}}
+</style>
+<script>
+/* Prominent admin entry (admin only) + chart point tooltips */
+const _renderDesign=render;
+render=function(){
+ _renderDesign();
+ const hdr=document.querySelector('header');
+ const old=document.getElementById('adminEntryBtn');if(old)old.remove();
+ const oldHint=document.getElementById('adminHint');if(oldHint)oldHint.remove();
+ if(typeof isAdmin==='function'&&isAdmin()&&hdr){
+  const btn=document.createElement('button');btn.id='adminEntryBtn';btn.type='button';
+  btn.textContent='⚙ '+t('אזור מנהל','Admin Area');
+  btn.setAttribute('aria-label',t('מעבר לאזור המנהל','Go to Admin Area'));
+  btn.onclick=()=>{const i=pages.findIndex(p=>p[0]==='אזור מנהל');if(i>=0){page=i;render();window.scrollTo({top:0,behavior:'smooth'});}};
+  hdr.appendChild(btn);
+  if(pages[page]&&pages[page][0]!=='אזור מנהל'){
+   const hint=document.createElement('div');hint.id='adminHint';
+   hint.innerHTML='⚙ <b>'+t('אתה מחובר כמנהל מערכת.','You are signed in as system admin.')+'</b> '+t('אזור המנהל נמצא בכפתור הזהוב «אזור מנהל» בראש המסך, וגם בלשונית האחרונה בתפריט. שם מנפיקים קודים למשתמשים ורואים את המקורות ואת השאלות הפתוחות שהתקבלו.','The Admin Area is the gold “Admin Area” button at the top of the screen, and also the last tab in the menu. There you issue user codes and see sources and received open questions.');
+   const wrap=document.querySelector('.wrap');if(wrap&&wrap.parentNode)wrap.parentNode.insertBefore(hint,wrap);
+  }
+ }
+ /* chart tooltips: add points with values to line charts */
+ document.querySelectorAll('main svg polyline').forEach(pl=>{
+  const svg=pl.closest('svg');if(!svg||svg.dataset.pts)return;svg.dataset.pts='1';
+  const pts=(pl.getAttribute('points')||'').trim().split(/\s+/);
+  pts.forEach(p=>{const[x,y]=p.split(',');const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+   c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r','3');c.setAttribute('class','chart-pt');
+   const ti=document.createElementNS('http://www.w3.org/2000/svg','title');ti.textContent=p;c.appendChild(ti);svg.appendChild(c);});
+ });
+ document.querySelectorAll('main .row').forEach(r=>{if(!r.title)r.title=(r.textContent||'').trim().replace(/\s+/g,' ');});
+};
+render();
+</script>
 </body>
 </html>
