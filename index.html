@@ -41,7 +41,7 @@ small{color:var(--mute)}
 table{border-collapse:collapse;width:100%}
 td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
 @media(min-width:760px){.wrap{flex-direction:row}nav{flex-direction:column;width:190px;overflow:visible}nav button{text-align:start}}
-</style>
+.card{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:14px;padding:16px;margin:12px 0}.big{font-size:2rem;font-weight:800}.note{opacity:.85;font-size:.92rem}.card table{width:100%;border-collapse:collapse}.card td,.card th{padding:6px;border-bottom:1px solid var(--line,#ddd);text-align:start}.card input,.card select{width:100%;padding:8px;margin-top:4px}</style>
 </head>
 <body>
 <header><b>Automotive Intelligence</b><button id="lang"></button></header>
@@ -50,7 +50,7 @@ td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white
 <script>
 let L=0,page=0,brand=0,plan=null,q=-1;
 const t=(h,e)=>L?e:h;
-const pages=[['תמונת מצב','Dashboard'],['שוק ישראלי','Israel market'],['ישראל מול העולם','Israel vs world'],['ליסינג והשכרה','Leasing & rental'],['רכב משומש','Used cars'],['אנליסט AI','AI analyst'],['כלי החלטות','Decision tool'],['בורד 360 למנהלים','Executive 360 Board'],['מנויים','Plans']];
+const pages=[['תמונת מצב','Dashboard'],['שוק ישראלי','Israel market'],['ישראל מול העולם','Israel vs world'],['ליסינג והשכרה','Leasing & rental'],['רכב משומש','Used cars'],['אנליסט AI','AI analyst'],['כלי החלטות','Decision tool'],['בורד 360 למנהלים','Executive 360 Board'],['מנויים','Plans'],['בורד קציני בטיחות בתעבורה','Fleet Safety Officers Board']];
 const TOTAL=300316;
 const brands=[
 {n:['ג׳אקו + אומודה','Jaecoo + Omoda'],u:37255,d:131.6},
@@ -215,8 +215,150 @@ ${sec(t('צ׳ק־ליסט צינור הזמנות','Order-pipeline checklist'),`
 <p>☐ ${t('סעיף שינוי חקיקה בעסקאות 36–48 חודש: מס נסועה, שווי שימוש אחרי 2028, מס ירוק.','Legislation-change clause in 36–48 month deals: mileage tax, usage value after 2028, green tax.')}</p>
 <p>☐ ${t('לא להקדים רשימון רק כדי לשמור הטבה בלי לקוח חתום — עלות מלאי ומימון מול חיסכון מס.','Do not pull customs release forward just to keep a benefit without a signed customer — stock/financing cost vs. tax saving.')}</p>`)}
 </div>`,
-()=>`<div class="grid">${[['Free','0 ₪',t('חדשות ונתונים בסיסיים','News and basic data')],['Pro','149 ₪',t('היסטוריה, השוואות והתראות','History, comparisons, alerts')],['Business','499 ₪',t('3 משתמשים ודוחות Excel','3 users and Excel reports')],['Enterprise','1,500–4,000 ₪',t('API ודוחות מותאמים','API and custom reports')]].map((p,i)=>sec(p[0],`<p><b dir="ltr">${p[1]}</b> ${t('לחודש','per month')}</p><p>${p[2]}</p><button data-p="${i}">${plan==i?t('✓ נבחר','✓ Selected'):t('בחירת מסלול','Choose plan')}</button>`)).join('')}</div><p><small>${t('מחירים להמחשה ולבדיקה מול לקוחות בלבד. האתר לא מבצע חיוב.','Illustrative prices to be tested with customers. The site charges nothing.')}</small></p>`
+()=>`<div class="grid">${[['Free','0 ₪',t('חדשות ונתונים בסיסיים','News and basic data')],['Pro','149 ₪',t('היסטוריה, השוואות והתראות','History, comparisons, alerts')],['Business','499 ₪',t('3 משתמשים ודוחות Excel','3 users and Excel reports')],['Enterprise','1,500–4,000 ₪',t('API ודוחות מותאמים','API and custom reports')]].map((p,i)=>sec(p[0],`<p><b dir="ltr">${p[1]}</b> ${t('לחודש','per month')}</p><p>${p[2]}</p><button data-p="${i}">${plan==i?t('✓ נבחר','✓ Selected'):t('בחירת מסלול','Choose plan')}</button>`)).join('')}</div><p><small>${t('מחירים להמחשה ולבדיקה מול לקוחות בלבד. האתר לא מבצע חיוב.','Illustrative prices to be tested with customers. The site charges nothing.')}</small></p>`,pageSafety
 ];
+
+function pageSafety(){const he=!L;
+const T=(a,b)=>he?a:b;
+const rows=a=>a.map(r=>`<tr>${r.map((c,i)=>`<td class="${i?'num':''}">${c}</td>`).join('')}</tr>`).join('');
+const chk=items=>items.map(i=>`<label style="display:block;padding:6px 0;border-bottom:1px solid var(--line)"><input type="checkbox" style="width:auto"> ${i}</label>`).join('');
+return `
+<div class="card"><h2>${T('בורד לקציני בטיחות בתעבורה','Fleet Safety Officers Board')}</h2>
+<p class="note">${T('מידע מעולמם של קציני הבטיחות בתעבורה: חובת המינוי והיקף המשרה, התפקידים לפי תקנה 585, הכשרה וחידוש, נתוני תאונות רשמיים, שיטת הניקוד, שעות נהיגה ומנוחה, טסט וביטוח, טכנולוגיות בטיחות וטעינת רכב חשמלי — וכלים מעשיים: מעקב תוקפים, בדיקה לפני נסיעה, תדריך חודשי, תחקיר אירוע ומסירת רכב.','For fleet safety officers: appointment duty and position scope, duties under Regulation 585, training and renewal, official casualty data, the points system, driving/rest hours, inspection and insurance, safety tech and EV charging — plus practical tools: expiry tracker, pre-trip check, monthly briefing, incident and handover checklists.')}</p>
+<p class="note"><b>${T('חשוב: זהו מידע כללי ואינו ייעוץ משפטי. הנוסח המחייב הוא תקנות התעבורה והנחיות משרד התחבורה העדכניות — יש לבדוק אותן לפני החלטה.','Important: general information, not legal advice. The binding text is the Traffic Regulations and current Ministry of Transport guidance — check them before deciding.')}</b></p></div>
+
+<div class="grid">
+<div class="card"><h3>${T('הרוגים בתאונות דרכים, 2025','Road deaths, 2025')}</h3><div class="big">459</div><p class="note">${T('+4.6% מול 2024 (439); 438 תאונות קטלניות (+8.1%); 7,717 תאונות עם נפגעים (−7.2%); 4.5 הרוגים ל־100,000 תושבים. למ״ס, נתונים סופיים (הודעה 176/2026, יוני 2026).','+4.6% vs 2024 (439); 438 fatal accidents (+8.1%); 7,717 injury accidents (−7.2%); 4.5 deaths per 100,000. CBS final data (release 176/2026, June 2026).')}</p></div>
+<div class="card"><h3>${T('ינואר–אוגוסט 2026','Jan–Aug 2026')}</h3><div class="big">299 ${T('הרוגים','deaths')}</div><p class="note">${T('−3.5% מול התקופה המקבילה, אך +15.1% מעל ממוצע 2022–2024; 276 תאונות קטלניות; 4,312 תאונות עם נפגעים (−19%); 1,751 פצועים קשה (−8.7%). למ״ס, פורסם לקראת שבוע הבטיחות בדרכים, נובמבר 2026.','−3.5% year on year but +15.1% above the 2022–2024 average; 276 fatal accidents; 4,312 injury accidents (−19%); 1,751 seriously injured (−8.7%). CBS, published Nov 2026.')}</p></div>
+<div class="card"><h3>${T('המסר לקצין הבטיחות','The takeaway')}</h3><p>${T('פחות תאונות מדווחות, אבל חומרתן עולה: התאונות הקטלניות והקשות הן חלק גדל מהסך. בצי — למדוד לא רק מספר אירועים אלא חומרה, כמעט־תאונות וחריגות (מהירות, עייפות, טלפון).','Fewer reported accidents, but severity is rising: fatal and serious accidents are a growing share. In a fleet — measure not only incident count but severity, near-misses and violations (speed, fatigue, phone).')}</p></div>
+</div>
+
+<div class="card"><h3>${T('מי חייב למנות קצין בטיחות בתעבורה','Who must appoint a fleet safety officer')}</h3>
+<p>${T('לפי תקנות התעבורה (חלק י׳, תקנות 579–587ב), ״מפעל״ החייב במינוי הוא מי שרשומים על שמו / מפעיל / מנהל לפחות:','Under the Traffic Regulations (Part 10, Regulations 579–587B), an operator required to appoint one is whoever registers / operates / manages at least:')}</p>
+<table><tr><th>${T('סוג כלי הרכב','Vehicle type')}</th><th>${T('סף','Threshold')}</th></tr>
+${rows([[T('רכב פרטי, רכב עבודה או מסחרי עד 3,500 ק״ג (כולל ליסינג)','Private, work or commercial up to 3,500 kg (incl. leasing)'),'40'],
+[T('אוטובוס, מונית או מסחרי מעל 3,500 ק״ג','Bus, taxi or commercial over 3,500 kg'),'20'],
+[T('צי מעורב מהסוגים שלעיל','Mixed fleet of the above'),'20'],
+[T('בעל אוטובוס','Bus owner'),T('גם אוטובוס אחד','Even one bus')]])}
+</table>
+<p class="note">${T('מקור: תקנה 579; מסמך הגדרת תפקיד קצין בטיחות בתעבורה, משרד הפנים / gov.il, עודכן 25.5.2020. בדצמבר 2026 דרש משרד התחבורה מחברות שליחויות, ובהן וולט, למנות קציני בטיחות לפי אותו סף של 40 כלי רכב — האכיפה מתרחבת גם לציי דו־גלגלי.','Source: Regulation 579; Ministry of Interior role definition, gov.il, updated 25.5.2020. In Dec 2026 the Ministry of Transport required delivery companies, incl. Wolt, to appoint safety officers under the same 40-vehicle threshold — enforcement is expanding to two-wheeler fleets.')}</p>
+<h3>${T('היקף המשרה — צי רכבים פרטיים (כולל ליסינג)','Position scope — private-car fleet (incl. leasing)')}</h3>
+<table><tr><th>${T('מספר רכבים','Vehicles')}</th><th>${T('היקף משרה','Scope')}</th></tr>
+${rows([['40',T('שליש משרה (יומיים בשבוע)','One-third (2 days/week)')],['41–60',T('חצי משרה (3 ימים)','Half (3 days)')],['61–80',T('שני שלישים (4 ימים)','Two-thirds (4 days)')],[T('מעל 80','Over 80'),T('משרה מלאה','Full-time')]])}
+</table>
+<p class="note">${T('טבלת משרד התחבורה לרכבים פרטיים כולל ליסינג, לפי התוספת החמש־עשרה לתקנות. למשאיות וגרורים המדרג שונה (למשל 6–15 כלים: יום בשבוע; 51 ומעלה: משרה מלאה). המינוי טעון אישור הרשות מראש (תקנה 584א), הקצין לא ימלא תפקיד אחר במפעל, ובעל המפעל חייב לספק לו את האמצעים למילוי תפקידו (תקנה 587ב).','Ministry of Transport table for private cars incl. leasing, per the Fifteenth Addendum. Trucks/trailers have a different scale (e.g. 6–15: one day/week; 51+: full-time). Appointment needs prior authority approval (Reg. 584A); the officer may hold no other role in the firm; the owner must provide the means to do the job (Reg. 587B).')}</p></div>
+
+<div class="card"><h3>${T('התפקידים לפי תקנה 585 — בתמצית','Duties under Regulation 585 — in brief')}</h3>
+<ul>
+<li>${T('פיקוח שהנהגים מקיימים את דיני התעבורה, כשירותם הרפואית תקפה, והדרכתם בנהיגה בטוחה, טעינה ופריקה.','Supervise drivers’ compliance with traffic law and medical fitness; train them in safe driving, loading and unloading.')}</li>
+<li>${T('פיקוח שתוקף רישיון הנהיגה מתאים לסוג הרכב: לנהג מקצועי — בכל תקופת ההעסקה (ובדיקת רישיונות כל 6 חודשים לנהגים שכירים, תקנה 585א); לנוהג אחר — בקבלת הרכב לראשונה.','Verify licence validity/category: professional drivers — throughout employment (licence checks every 6 months for employed drivers, Reg. 585A); others — on first receiving the vehicle.')}</li>
+<li>${T('פגישה אישית מתועדת עם כל נהג מקצועי אחת לשלושה חודשים.','Documented personal meeting with each professional driver every three months.')}</li>
+<li>${T('תקינות הרכב בכל עת; תיקון רק במוסך מורשה; בדיקת תקינות מערכות ומסמכים: אוטובוס/רכב ציבורי/מסחרי חייב רישיון מוביל — אחת לחודש; רכב אחר — בפרקי הזמן שבתקנה (בין השאר, רכב שגילו מעל 3 שנים — אחת לשלושה חודשים).','Vehicle roadworthiness at all times; repairs only at licensed garages; systems/documents checks: bus/public/commercial requiring a carrier licence — monthly; other vehicles — at the intervals in the regulation (incl. vehicles over 3 years old — every three months).')}</li>
+<li>${T('בדיקה ופענוח דיסקות/נתוני טכוגרף, טיפול בחריגות שעות ומהירות, שמירת תיעוד 180 ימים לפחות.','Check and decode tachograph records, handle hours/speed violations, keep records at least 180 days.')}</li>
+<li>${T('תחקיר פנימי לתאונות עם נזק לרכב או לאדם והפקת לקחים; נוהלי בטיחות פרטניים למפעל; כרטסת ורישומים לרכב ולנהגים; דוח רבעוני לבעל המפעל; דיווח לרשות על המלצות שלא בוצעו.','Internal investigation of accidents with vehicle/personal damage and lessons learned; firm-specific safety procedures; vehicle/driver records; quarterly report to the owner; report unimplemented recommendations to the authority.')}</li>
+</ul>
+<p class="note">${T('מקור: תקנה 585(א) (21 תפקידים), נוסח התקנות. זו תמצית — לא תחליף לנוסח המלא.','Source: Regulation 585(a) (21 duties), text of the regulations. A summary — not a substitute for the full text.')}</p></div>
+
+<div class="card"><h3>${T('הכשרה, הסמכה וחידוש','Training, certification and renewal')}</h3>
+<ul>
+<li>${T('תנאי סף (תקנה 582, כפי שתוקנה בדצמבר 2024): השכלה, תושבות ישראל, הכשרה טכנית ברכב, רישיון נהיגה C1 ומעלה, היעדר פסילה, מבחן התאמה אישיותי במכון מאושר.','Prerequisites (Reg. 582, as amended Dec 2024): education, Israeli residency, technical vehicle training, licence C1 or higher, no disqualification, personality-suitability test at an approved institute.')}</li>
+<li>${T('קורס קציני בטיחות במכללה מאושרת: כ־537 שעות לפי תכנית הלימודים מספטמבר 2025 (418 עיוניות, 110 מעשיות, 9 למידה עצמית), בחינות גמר חיצוניות ופרויקט גמר, ציון עובר 70.','Safety-officer course at an approved college: ~537 hours per the Sep 2025 curriculum (418 theory, 110 practical, 9 self-study), external final exams and a final project, pass mark 70.')}</li>
+<li>${T('כתב הסמכה לחמש שנים ממשרד התחבורה; כתב מינוי נפרד לכל מפעל (תקנה 584א).','Five-year certificate from the Ministry of Transport; a separate appointment letter per firm (Reg. 584A).')}</li>
+<li>${T('השתלמות מאושרת אחת לשנה (תקנה 582(ד)); ב־2026 הנושא היה טכוגרף דיגיטלי. חידוש ההסמכה כל 5 שנים בכפוף לתנאי התקנה.','Approved refresher once a year (Reg. 582(d)); in 2026 the topic was the digital tachograph. Renewal every 5 years subject to the regulation.')}</li>
+</ul>
+<p class="note">${T('מקור: תקנה 582 ותכנית הלימודים 9.2025, כפי שסוכמו במדריך ההסמכה, נבדק 10.2026. אגרות ומועדים משתנים — לבדוק מול תחום קציני בטיחות במשרד התחבורה.','Source: Regulation 582 and the 9.2025 curriculum, as summarised in the certification guide, checked 10.2026. Fees/dates change — verify with the Ministry’s safety-officers unit.')}</p></div>
+
+<div class="grid">
+<div class="card"><h3>${T('שיטת הניקוד — אמצעי תיקון','Points system — corrective measures')}</h3>
+<table><tr><th>${T('נקודות תקפות','Valid points')}</th><th>${T('מה קורה','Consequence')}</th></tr>
+${rows([['12–22',T('קורס בסיסי בנהיגה נכונה + מבחן','Basic correct-driving course + exam')],['24–34',T('קורס מתקדם נוסף + מבחן','Additional advanced course + exam')],['36+',T('פסילת רישיון ל־3 חודשים','Licence disqualified 3 months')],[T('72+, או 36 שוב בתוך 6 שנים','72+, or 36 again within 6 years'),T('פסילה ל־9 חודשים + בדיקות רפואיות ומבחנים מחדש','9-month disqualification + medical checks and re-tests')]])}
+</table>
+<p class="note">${T('2–10 נקודות לעבירה לפי התוספת השישית; תקפות שנתיים מיום העבירה, ו־4 שנים אם נצברו 22+ בפחות משנתיים. מ־21.5.2027 נקודות על עבירות של עד 6 נקודות יפוגו אחרי שנה (תקנות שפורסמו ביולי 2026). מקור: תקנות 544–549; מדריך שיטת הניקוד של משרד התחבורה, עודכן 16.9.2026.','2–10 points per offence (Sixth Addendum); valid 2 years from the offence, 4 years if 22+ accrued within under 2 years. From 21.5.2027 points for offences up to 6 points expire after one year (regulations published July 2026). Source: Regulations 544–549; Ministry points guide, updated 16.9.2026.')}</p></div>
+
+<div class="card"><h3>${T('שעות נהיגה ומנוחה — תקנה 168','Driving and rest hours — Regulation 168')}</h3>
+<p class="note">${T('חלה על נהג רכב ציבורי, אוטובוס פרטי, מסחרי מעל 6,000 ק״ג, ורכב המסיע 11+ נוסף על הנהג.','Applies to public vehicles, private buses, commercial over 6,000 kg, and vehicles carrying 11+ besides the driver.')}</p>
+<table><tr><th>${T('כלל','Rule')}</th><th>${T('דרישה','Requirement')}</th></tr>
+${rows([[T('מנוחה לפני יום עבודה','Rest before workday'),T('7 שעות רצופות לפחות','At least 7 consecutive hours')],[T('תקרת נהיגה יומית / שבועית','Daily / weekly driving cap'),T('12 שעות ב־24 שעות / 68 שעות ב־7 ימים','12h per 24h / 68h per 7 days')],[T('הפסקה','Break'),T('חצי שעה לפחות בכל 4 שעות נהיגה רצופות','At least 30 min per 4 consecutive driving hours')],[T('יום נהיגה מעל 9 שעות','Driving day over 9h'),T('הפסקת שעה אחרי 6 שעות, לא יאוחר מ־8.5','One-hour break after 6h, by 8.5h at latest')],[T('מנוחה שבועית','Weekly rest'),T('25 שעות רצופות בכל 8 ימים; 52+ ימי מנוחה בשנה','25 consecutive hours per 8 days; 52+ rest days/year')]])}
+</table>
+<p class="note">${T('״נהיגה״ כוללת גם טעינה, פריקה, טיפול בנוסעים והמתנה הקשורה בהם — לא רק זמן הגה. מקור: תקנה 168(א)–(ג).','“Driving” also includes loading, unloading, passenger handling and related waiting — not only wheel time. Source: Regulation 168(a)–(c).')}</p></div>
+</div>
+
+<div class="grid">
+<div class="card"><h3>${T('טסט ורישיון רכב','Annual inspection and vehicle licence')}</h3>
+<ul>
+<li>${T('מבחן רישוי שנתי (טסט) פעם בשנה; אפשר לבצע עד 60 יום לפני פקיעת הרישיון, אחרי תשלום האגרה.','Annual roadworthiness test once a year; may be done up to 60 days before licence expiry, after paying the fee.')}</li>
+<li>${T('רכב פרטי חדש פטור מטסט בשלוש השנים הראשונות מהרישום (האגרה משולמת בכל שנה).','New private cars are exempt for the first three years from registration (fee still paid yearly).')}</li>
+<li>${T('מגיל 15 משנת הייצור: אישור מוסך מורשה על בדיקת מערכת הבלמים.','From age 15 by year of manufacture: licensed-garage brake-system certificate.')}</li>
+<li>${T('מגיל 19 (רכב מיושן): טסט פעמיים בשנה, רישיון לחצי שנה, אישור תקינות ממוסך מורשה.','From age 19 (aged vehicle): test twice a year, half-year licence, garage roadworthiness certificate.')}</li>
+<li>${T('ריווח מבחנים: מ־1.7.2026 רכבים פרטיים מדגם 2022 ומעלה בגיל 3–7 עוברים טסט אחת לשנתיים במקום כל שנה — לבדוק לפי הרכב הספציפי מול משרד התחבורה.','Spacing reform: from 1.7.2026 private cars of model year 2022+ aged 3–7 test every two years instead of yearly — verify per vehicle with the Ministry.')}</li>
+</ul>
+<p class="note">${T('מקור: תקנה 273 ודפי משרד התחבורה, נבדק דצמבר 2026; ריווח המבחנים — כלכליסט, 2026.','Source: Regulation 273 and Ministry pages, checked Dec 2026; spacing reform — Calcalist, 2026.')}</p></div>
+
+<div class="card"><h3>${T('ביטוח — מה חובה ומה לא','Insurance — what is mandatory')}</h3>
+<ul>
+<li><b>${T('ביטוח חובה','Compulsory insurance')}</b> — ${T('היחיד שהחוק מחייב (פקודת ביטוח רכב מנועי). מכסה נזקי גוף בלבד — נהג, נוסעים והולכי רגל — בלי לבדוק אשמה (אחריות מוחלטת, חוק הפיצויים לנפגעי תאונות דרכים, התשל״ה־1975). אינו מכסה נזק לרכוש.','The only insurance required by law (Motor Vehicle Insurance Ordinance). Covers bodily injury only — driver, passengers, pedestrians — regardless of fault (absolute liability, Road Accident Victims Compensation Law, 1975). No property cover.')}</li>
+<li><b>${T('צד ג׳','Third-party')}</b> — ${T('נזק לרכוש של אחרים. לא חובה בחוק, אבל בלעדיו הנזק על בעל הרכב/הנהג.','Damage to others’ property. Not legally required, but without it the owner/driver bears the cost.')}</li>
+<li><b>${T('מקיף','Comprehensive')}</b> — ${T('גם נזק לרכב עצמו, גניבה ושריפה, לפי הפוליסה.','Also own-vehicle damage, theft and fire, per policy.')}</li>
+<li>${T('נהיגה בלי ביטוח חובה בתוקף היא עבירה, והנהג עלול לאבד את זכותו לפיצוי על נזקי הגוף שלו. נפגע מרכב לא מבוטח או פגע־וברח פונה לקרנית.','Driving without valid compulsory insurance is an offence, and the driver may lose compensation rights for own injuries. Victims of uninsured/hit-and-run vehicles claim from Karnit.')}</li>
+</ul></div>
+</div>
+
+<div class="card"><h3>${T('כלי: מעקב תוקפים לרכב','Tool: vehicle expiry tracker')}</h3>
+<p class="note">${T('הזינו תאריכים לרכב אחד וקבלו ימים שנותרו וסימון דחיפות. כלי תכנון בלבד — הנתונים אינם נשמרים.','Enter dates for one vehicle to see days left and urgency flags. Planning tool only — nothing is saved.')}</p>
+<div class="grid">
+<label>${T('תוקף רישיון רכב (טסט)','Vehicle licence expiry')}<input type="date" id="sfLic" onchange="sfCalc()"></label>
+<label>${T('תוקף ביטוח חובה','Compulsory insurance expiry')}<input type="date" id="sfIns" onchange="sfCalc()"></label>
+<label>${T('בדיקת תקינות אחרונה (קצין בטיחות)','Last safety-officer check')}<input type="date" id="sfChk" onchange="sfCalc()"></label>
+<label>${T('מרווח בדיקה נדרש (חודשים)','Required check interval (months)')}<select id="sfInt" onchange="sfCalc()"><option value="1">${T('חודש — אוטובוס/ציבורי/מוביל','1 month — bus/public/carrier')}</option><option value="3" selected>${T('3 חודשים — רכב מעל 3 שנים','3 months — vehicle over 3 years')}</option><option value="6">${T('6 חודשים','6 months')}</option></select></label>
+</div><div id="sfOut" style="margin-top:10px"></div></div>
+
+<div class="grid">
+<div class="card"><h3>${T('צ׳ק־ליסט לפני נסיעה (תבנית)','Pre-trip checklist (template)')}</h3>
+${chk([T('צמיגים: לחץ, שחיקה, נזקים, גלגל חלופי','Tyres: pressure, wear, damage, spare'),T('בלמים: תחושת דוושה, רעשים, בלם חניה','Brakes: pedal feel, noises, parking brake'),T('אורות, איתותים, מגבים, מתזים','Lights, indicators, wipers, washers'),T('נוזלים: שמן, קירור, בלמים; נזילות מתחת לרכב','Fluids: oil, coolant, brake; leaks under vehicle'),T('מראות, שמשות, חגורות בטיחות לכל מושב','Mirrors, windows, seatbelts at every seat'),T('מסמכים: רישיון רכב, ביטוח חובה, רישיון נהיגה בתוקף','Documents: vehicle licence, compulsory insurance, valid driving licence'),T('מטען מאובטח, משקל מותר, חלוקת משקל','Load secured, permitted weight, weight distribution'),T('נהג כשיר: שינה, בלי אלכוהול/תרופות מרדימות, טלפון על שקט/דיבורית','Driver fit: rested, no alcohol/sedating medication, phone silenced/hands-free')])}
+</div>
+<div class="card"><h3>${T('תדריך בטיחות חודשי — 12 נושאים','Monthly safety briefing — 12 topics')}</h3>
+${chk([T('ינואר: נהיגת חורף, מרחק עצירה רטוב','Jan: winter driving, wet stopping distance'),T('פברואר: עייפות ושעות מנוחה','Feb: fatigue and rest hours'),T('מרץ: צמיגים ולחץ אוויר','Mar: tyres and pressure'),T('אפריל: הולכי רגל ורוכבים בעיר','Apr: pedestrians and cyclists in town'),T('מאי: טלפון והסחת דעת','May: phone and distraction'),T('יוני: חום, מיזוג ושכחת ילדים ברכב','Jun: heat, air-con, children left in cars'),T('יולי: מהירות ומרחק ביטחון','Jul: speed and following distance'),T('אוגוסט: נסיעות ארוכות והפסקות','Aug: long trips and breaks'),T('ספטמבר: חזרה לבתי ספר, אזורי הורדה','Sep: back to school, drop-off zones'),T('אוקטובר: נהיגת לילה ואורות','Oct: night driving and lights'),T('נובמבר: גשם ראשון, כביש חלק','Nov: first rain, slippery roads'),T('דצמבר: סיכום שנה, לקחי תאונות וכמעט־תאונות','Dec: year review, accident and near-miss lessons')])}
+</div>
+</div>
+
+<div class="grid">
+<div class="card"><h3>${T('צ׳ק־ליסט אירוע/תאונה (תבנית)','Incident/accident checklist (template)')}</h3>
+${chk([T('בטיחות קודם: עצירה במקום בטוח, אפוד זוהר, משולש אזהרה','Safety first: stop safely, hi-vis vest, warning triangle'),T('פצועים: הזעקת מד״א 101 ומשטרה 100; לא להזיז פצוע קשה אלא בסכנה','Injuries: call MDA 101 and police 100; do not move seriously injured unless in danger'),T('תיעוד: צילום זירה, רכבים, לוחיות, נזקים, תמרורים','Document: photos of scene, vehicles, plates, damage, signs'),T('פרטי הצד השני ועדים; תעודות ביטוח','Other party and witness details; insurance certificates'),T('דיווח מיידי לקצין הבטיחות ולחברת הביטוח','Immediate report to the safety officer and insurer'),T('תחקיר פנימי לפי תקנה 585: גורמים, לקחים, מעקב ביצוע','Internal investigation per Reg. 585: causes, lessons, follow-up'),T('בדיקת כשירות הרכב לפני חזרה לשירות','Vehicle fitness check before returning to service')])}
+</div>
+<div class="card"><h3>${T('צ׳ק־ליסט מסירת רכב לנהג (תבנית)','Vehicle handover checklist (template)')}</h3>
+${chk([T('רישיון נהיגה בתוקף ומתאים לסוג הרכב (תקנה 585)','Valid licence matching vehicle category (Reg. 585)'),T('היכרות עם הרכב: מערכות בטיחות, בלם חניה, תאורה','Vehicle familiarisation: safety systems, parking brake, lights'),T('מצב הרכב מתועד: צילומים, ק״מ, דלק/טעינה, נזקים קיימים','Vehicle condition recorded: photos, km, fuel/charge, existing damage'),T('מסמכים ברכב: רישיון, ביטוח, נוהל אירוע ומספרי חירום','Documents in vehicle: licence, insurance, incident procedure, emergency numbers'),T('ציוד: אפוד, משולש, ערכת עזרה ראשונה, גלגל חלופי/ערכת ניפוח','Kit: vest, triangle, first-aid kit, spare/inflation kit'),T('כללי הצי: מהירות, טלפון, חניה, דיווח תקלות וכמעט־תאונות','Fleet rules: speed, phone, parking, reporting faults and near-misses'),T('חתימת הנהג על קבלת הרכב והנוהל','Driver signature on vehicle and procedure receipt')])}
+</div>
+</div>
+
+<div class="card"><h3>${T('טכנולוגיות בטיחות ו־Euro NCAP','Safety tech and Euro NCAP')}</h3>
+<ul>
+<li><b>Euro NCAP</b> — ${T('ארגון הבטיחות האירופי מדרג רכבים חדשים בכוכבים (עד 5) לפי הגנה על מבוגרים וילדים, הולכי רגל ומערכות בטיחות; הציון תלוי גרסה וחבילת בטיחות — לבדוק את הגרסה המדויקת שמגיעה לישראל. בסבב דצמבר 2026 קיבלו בין השאר ג׳אקו 8 וליפמוטור B03 חמישה כוכבים, ורנו טווינגו E-Tech שניים בלבד, בעיקר בשל היעדר מערכות אקטיביות.','The European safety organisation rates new cars in stars (up to 5) for adult/child protection, pedestrians and safety systems; the rating depends on version and safety pack — check the exact version sold in Israel. In the Dec 2026 round, Jaecoo 8 and Leapmotor B03 scored five stars; Renault Twingo E-Tech only two, mainly for missing active systems.')}</li>
+<li><b>ADAS</b> — ${T('בלימה אוטונומית (AEB), תיקון סטייה מנתיב, ניטור שטח מת, בקרת שיוט אדפטיבית, זיהוי תמרורים והגבלת מהירות חכמה (ISA). מערכות עזר אינן מחליפות נהג ערני; יש להדריך נהגים על מגבלותיהן ולכייל חיישנים אחרי תיקוני פח/שמשה.','Autonomous braking (AEB), lane-keep correction, blind-spot monitoring, adaptive cruise, sign recognition and intelligent speed assistance (ISA). Assist systems do not replace an alert driver; train drivers on limits and recalibrate sensors after body/windscreen repairs.')}</li>
+<li><b>${T('רכב חשמלי','Electric vehicles')}</b> — ${T('שקט במהירות נמוכה מסכן הולכי רגל; משקל גבוה מאריך מרחק עצירה ושוחק צמיגים; סוללה פגועה עלולה להתלקח מחדש שעות אחרי כיבוי. הנחיות מינהל החשמל למערכות טעינה (19.10.2026, בתוקף ארבעה חודשים מהפרסום): מעגל ייעודי לטעינה, מפסק פחת נפרד לכל נקודה (30mA, סוג B או A/F עם זיהוי DC), מפסק ניתוק בטווח ראייה או ניתן לנעילה, בדיקת חשמלאי בודק לפני הפעלה, בדיקה חזותית שנתית וביקורת חשמלאי אחת ל־3 שנים בעמדה ציבורית.','Quiet at low speed endangers pedestrians; high weight lengthens stopping distance and wears tyres; a damaged battery can reignite hours after extinguishing. Electricity Administration charging directives (19.10.2026, effective four months after publication): dedicated charging circuit, separate 30mA RCD per point (type B or A/F with DC detection), visible or lockable disconnect, inspector-electrician check before activation, annual visual check and electrician inspection every 3 years for public points.')}</li>
+</ul>
+<p class="note">${T('מקורות: Euro NCAP; סבב מבחנים דצמבר 2026, אוטומוביל 20.12.2026; הנחיות מינהל החשמל 19.10.2026.','Sources: Euro NCAP; Dec 2026 test round, Otomobil 20.12.2026; Electricity Administration directives 19.10.2026.')}</p></div>
+
+<div class="card"><h3>${T('קישורים רשמיים (נבדקו 26.12.2026)','Official links (checked 26.12.2026)')}</h3>
+<ul>
+<li><a href="https://www.gov.il/he/departments/ministry_of_transport_and_road_safety" target="_blank" rel="noopener">${T('משרד התחבורה והבטיחות בדרכים — gov.il','Ministry of Transport and Road Safety — gov.il')}</a></li>
+<li><a href="https://www.gov.il/he/departments/national_road_safety_authority" target="_blank" rel="noopener">${T('הרשות הלאומית לבטיחות בדרכים — gov.il','National Road Safety Authority — gov.il')}</a></li>
+<li><a href="https://www.gov.il/he/departments/topics/road_safety" target="_blank" rel="noopener">${T('בטיחות בדרכים — נושאים ושירותים, gov.il','Road safety — topics and services, gov.il')}</a></li>
+<li><a href="https://data.gov.il/dataset/private-and-commercial-vehicles" target="_blank" rel="noopener">${T('data.gov.il — מאגר כלי רכב פרטיים ומסחריים','data.gov.il — private and commercial vehicles dataset')}</a></li>
+<li><a href="https://www.euroncap.com/en" target="_blank" rel="noopener">Euro NCAP</a></li>
+</ul>
+<p class="note">${T('מקורות נוספים לבורד: תקנות התעבורה (579–587ב, 544–549, 168, 273); למ״ס — תאונות 2025 וינואר–אוגוסט 2026; משרד הפנים, הגדרת תפקיד קצין בטיחות 25.5.2020. עודכן 26.12.2026.','Further sources: Traffic Regulations (579–587B, 544–549, 168, 273); CBS — 2025 and Jan–Aug 2026 accidents; Ministry of Interior role definition 25.5.2020. Updated 26.12.2026.')}</p></div>`;
+}
+function sfCalc(){const he=!L;const T=(a,b)=>he?a:b;const out=document.getElementById('sfOut');if(!out)return;
+const today=new Date();today.setHours(0,0,0,0);
+const line=(label,d)=>{if(!d)return '';const days=Math.round((d-today)/864e5);
+const col=days<0?'#b42318':days<=30?'#b54708':'#027a48';
+const txt=days<0?T(`פג לפני ${-days} ימים`,`expired ${-days} days ago`):T(`עוד ${days} ימים`,`${days} days left`);
+return `<p><b>${label}:</b> <span style="color:${col};font-weight:700">${txt}</span> (${d.toLocaleDateString(he?'he-IL':'en-GB')})</p>`;};
+const val=id=>{const v=document.getElementById(id).value;return v?new Date(v+'T00:00:00'):null;};
+let html=line(T('רישיון רכב / טסט','Vehicle licence / test'),val('sfLic'))+line(T('ביטוח חובה','Compulsory insurance'),val('sfIns'));
+const chkD=val('sfChk');if(chkD){const due=new Date(chkD);due.setMonth(due.getMonth()+ +document.getElementById('sfInt').value);html+=line(T('בדיקת תקינות הבאה','Next safety check due'),due);}
+out.innerHTML=html||`<p class="note">${T('בחרו תאריך כדי לראות תוצאה.','Pick a date to see the result.')}</p>`;}
+
 function render(){const r=document.documentElement;r.lang=L?'en':'he';r.dir=L?'ltr':'rtl';
 lang.textContent=L?'עברית':'English';
 demo.textContent=t('נתונים אמיתיים, ינואר–נובמבר 2026, ממקורות מצוטטים בכל חלק. עודכן 26.12.2026. מסלולי המנוי להמחשה בלבד.','Real data, Jan–Nov 2026, from sources cited in each section. Updated 26 Dec 2026. Subscription plans are illustrative only.');
