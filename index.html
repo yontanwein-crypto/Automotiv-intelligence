@@ -1368,7 +1368,8 @@ async function admSave(e){e.preventDefault();
   notes:document.getElementById('admNotes').value.trim(),
   active:idx>=0?users[idx].active:true,
   created:idx>=0?users[idx].created:new Date().toISOString(),
-  first:idx>=0?(users[idx].first||null):null,last:idx>=0?users[idx].last:null};
+  first:idx>=0?(users[idx].first||null):null,last:idx>=0?users[idx].last:null,
+  published:idx>=0?!!users[idx].published:false};
  const oldHash=idx>=0?users[idx].hash:null;
  if(idx>=0)users[idx]=rec;else users.push(rec);
  saveUsers(users);
@@ -2205,6 +2206,132 @@ document.addEventListener('click',e=>{
 });
 const _renderSimpleAdmin=render;
 render=function(){_renderSimpleAdmin();simplifyAdmin();};
+render();
+</script>
+
+
+<style>
+/* ===== Simple password allocation / sharing (26.12.2026) ===== */
+.alloc-panel{background:linear-gradient(160deg,#0d3b2e,#0a2e4d);border:2px solid #2ee6a8;border-radius:22px;padding:22px;margin:16px 0;color:#eafff6;box-shadow:0 16px 40px rgba(0,60,40,.35)}
+.alloc-panel h3{color:#fff;font-size:24px;margin:0 0 6px}
+.alloc-code{font-size:52px;font-weight:900;letter-spacing:.3em;text-align:center;background:rgba(255,255,255,.1);border:2px dashed rgba(46,230,168,.7);border-radius:18px;padding:14px 8px;margin:14px 0;color:#fff}
+.alloc-step{font-size:17px;font-weight:800;margin:18px 0 8px;color:#fff}
+.alloc-panel p{color:#c9f5e3}
+.alloc-btns{display:flex;gap:10px;flex-wrap:wrap}
+.alloc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:14px 22px;border-radius:16px;font-size:18px;font-weight:900;cursor:pointer;text-decoration:none;border:0}
+.alloc-wa{background:#25d366;color:#06351a}
+.alloc-copy{background:#2f7bff;color:#fff}
+.alloc-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45)}
+.alloc-status{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:900;font-size:14px}
+.alloc-status.wait{background:#f59e0b;color:#2a1a00}
+.alloc-status.done{background:#2ee6a8;color:#06351a}
+.alloc-share-row{background:linear-gradient(135deg,#25d366,#128c4a)!important;color:#fff!important;font-weight:900;border:0;padding:10px 14px;min-height:48px}
+.alloc-msg{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:14px;white-space:pre-wrap;font-size:16px;color:#eafff6}
+@media(max-width:560px){.alloc-btn{flex:1 1 100%}.alloc-code{font-size:42px}}
+</style>
+<script>
+/* ===== Allocate/share a user's code in one tap (26.12.2026) =====
+   Flow: save user -> big panel -> (1) send publish block to Pitzi for
+   activation on the person's device, (2) WhatsApp the ready message.
+   Honest limit: until embedded in the site, the code works only in
+   the admin browser. */
+const SITE_URL='https://yontanwein-crypto.github.io/Automotiv-intelligence/';
+const allocEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function userActivated(u){return !!(u&&(u.published||EMBEDDED_USERS.some(x=>x.hash===u.hash&&x.active)));}
+function shareMessage(u){
+ return L
+  ? 'Hi '+u.name+', I gave you access to Car365.\nLink: '+SITE_URL+'\nYour personal code: '+u.code+'\nEnter the code once, and after that entry is automatic.'
+  : 'היי '+u.name+', נתתי לך גישה ל־Car365.\nהקישור: '+SITE_URL+'\nהקוד האישי שלך: '+u.code+'\nנכנסים פעם אחת עם הקוד, ואחר כך הכניסה אוטומטית.';
+}
+function publishBlockText(){
+ const pub=loadUsers().filter(u=>u.active).map(u=>({name:u.name,kind:userKind(u),org:userKind(u)==='org'?(u.org||''):'',role:u.role,hash:u.hash,active:true,created:u.created}));
+ return 'EMBEDDED_USERS = '+JSON.stringify(pub)+';';
+}
+async function allocCopy(text,btn){
+ let ok=false;
+ try{await navigator.clipboard.writeText(text);ok=true;}catch(e){
+  const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{ok=document.execCommand('copy');}catch(e2){}
+  ta.remove();}
+ if(btn){const old=btn.textContent;btn.textContent=ok?t('✓ הועתק!','✓ Copied!'):t('העתקה נכשלה — סמן ידנית','Copy failed — select manually');
+  setTimeout(()=>{btn.textContent=old;},2200);}
+ return ok;
+}
+function allocPanelHTML(u){
+ const act=userActivated(u),msg=shareMessage(u);
+ const wa='https://wa.me/?text='+encodeURIComponent(msg);
+ return `<h3>🎁 ${t('הקצאת סיסמה ל','Allocate password to')} ${allocEsc(u.name)}</h3>
+ <p>${t('הקוד האישי של','Personal code for')} <b>${allocEsc(u.name)}</b>:</p>
+ <div class="alloc-code" dir="ltr">${allocEsc(u.code||'••••')}</div>
+ <span class="alloc-status ${act?'done':'wait'}">${act?t('✓ הופעל באתר','✓ Activated on site'):t('⏳ ממתין להפעלה באתר','⏳ Waiting for site activation')}</span>
+ ${act?'':`<div class="alloc-step">${t('שלב 1 — הפעלה (פעם אחת):','Step 1 — activation (once):')}</div>
+ <p>${t('כדי שהקוד יעבוד בטלפון של','For the code to work on the phone of')} ${allocEsc(u.name)}, ${t('לחץ על הכפתור, הדבק את מה שהועתק בצ׳אט עם פיצי, וחכה לאישור «הופעל».','click the button, paste what was copied into the chat with Pitzi, and wait for the “activated” confirmation.')}</p>
+ <div class="alloc-btns"><button type="button" class="alloc-btn alloc-copy" data-alloc="publish">📋 ${t('העתק ושלח לפיצי להפעלה','Copy & send to Pitzi for activation')}</button>
+ <button type="button" class="alloc-btn alloc-ghost" data-alloc="mark" data-hash="${u.hash}">${t('פיצי אישר — סמן כהופעל','Pitzi confirmed — mark activated')}</button></div>`}
+ <div class="alloc-step">${act?t('שלח את הסיסמה:','Send the password:'):t('שלב 2 — אחרי אישור פיצי, שלח את הסיסמה:','Step 2 — after Pitzi confirms, send the password:')}</div>
+ <div class="alloc-msg">${allocEsc(msg)}</div>
+ <div class="alloc-btns" style="margin-top:12px">
+  <a class="alloc-btn alloc-wa" href="${wa}" target="_blank" rel="noopener">💬 ${t('שלח בוואטסאפ','Send on WhatsApp')}</a>
+  <button type="button" class="alloc-btn alloc-copy" data-alloc="msg" data-hash="${u.hash}">📋 ${t('העתק הודעה','Copy message')}</button>
+  <button type="button" class="alloc-btn alloc-ghost" data-alloc="code" data-hash="${u.hash}">${t('העתק קוד בלבד','Copy code only')}</button>
+ </div>`;
+}
+function showAllocPanel(u){
+ const card=document.getElementById('userRegistry');if(!card||!u)return;
+ let panel=document.getElementById('allocPanel');
+ if(!panel){panel=document.createElement('div');panel.id='allocPanel';panel.className='alloc-panel';
+  panel.setAttribute('role','region');panel.setAttribute('aria-label',t('הקצאת סיסמה','Allocate password'));
+  const simple=card.querySelector('.simple-card');
+  if(simple)simple.after(panel);else card.prepend(panel);}
+ panel.innerHTML=allocPanelHTML(u);
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.addEventListener('click',e=>{
+ const share=e.target.closest('[data-alloc-share]');
+ if(share){const u=loadUsers()[+share.dataset.allocShare];if(u)showAllocPanel(u);return;}
+ const b=e.target.closest('[data-alloc]');if(!b)return;
+ const act=b.dataset.alloc;
+ if(act==='publish'){allocCopy(publishBlockText(),b);return;}
+ const users=loadUsers();const i=users.findIndex(u=>u.hash===b.dataset.hash);
+ if(i<0)return;const u=users[i];
+ if(act==='msg')allocCopy(shareMessage(u),b);
+ else if(act==='code')allocCopy(u.code||'',b);
+ else if(act==='mark'){users[i].published=true;saveUsers(users);render();showAllocPanel(users[i]);}
+});
+/* After saving a user, admSave inserts #regSavedBanner — react to it. */
+new MutationObserver(()=>{
+ const banner=document.getElementById('regSavedBanner');
+ if(!banner||banner.dataset.allocDone)return;
+ banner.dataset.allocDone='1';
+ const hash=(typeof regState!=='undefined'&&regState.lastSavedHash)||null;
+ const u=loadUsers().find(x=>x.hash===hash);
+ if(u)showAllocPanel(u);
+}).observe(document.body,{childList:true,subtree:true});
+const _renderAlloc=render;
+render=function(){
+ _renderAlloc();
+ if(typeof isAdmin!=='function'||!isAdmin())return;
+ const card=document.getElementById('userRegistry');if(!card)return;
+ /* share button + activation status on every user row */
+ card.querySelectorAll('tbody tr').forEach(row=>{
+  const edit=row.querySelector('[data-adm="edit"]');if(!edit)return;
+  const i=+edit.dataset.i,u=loadUsers()[i];if(!u)return;
+  const actions=row.querySelector('.reg-actions')||edit.parentNode;
+  if(actions&&!actions.querySelector('[data-alloc-share]')){
+   const btn=document.createElement('button');btn.type='button';
+   btn.className='alloc-share-row';btn.dataset.allocShare=i;
+   btn.textContent='💬 '+t('הקצה / שלח סיסמה','Allocate / send password');
+   actions.prepend(btn);}
+  const statusCell=row.children[4];
+  if(statusCell&&!statusCell.querySelector('.alloc-status')){
+   const act=userActivated(u);
+   const chip=document.createElement('span');
+   chip.className='alloc-status '+(act?'done':'wait');
+   chip.textContent=act?t('הופעל באתר','Activated'):t('ממתין להפעלה','Waiting activation');
+   statusCell.appendChild(document.createElement('br'));statusCell.appendChild(chip);}
+ });
+};
 render();
 </script>
 
