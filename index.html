@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Automotive Intelligence</title>
-<meta name="claude:search" content="A bilingual Hebrew and English prototype of an automotive market intelligence dashboard. Browse market overview, brands, Israel versus world, leasing, used cars, a sample AI analyst and subscription plans, all with illustrative demo data.">
+<meta name="claude:search" content="A bilingual Hebrew and English automotive market intelligence dashboard with real Israel data: new-car deliveries January-November 2026 by brand and powertrain, Israel vs world EV share, leasing and used-car depreciation, sourced from the Israel Vehicle Importers Association and other cited sources.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#eef1f4;--card:#fff;--ink:#0e2238;--mute:#5a6b7c;--line:#d5dde5;--navy:#0e2238;--teal:#087f86;--bad:#b23a48;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -48,42 +48,70 @@ td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white
 <div class="demo" id="demo"></div>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
 <script>
-let L=0,page=0,period=1,region=0,brand=0,plan=null,q=-1;
+let L=0,page=0,brand=0,plan=null,q=-1;
 const t=(h,e)=>L?e:h;
 const pages=[['תמונת מצב','Dashboard'],['שוק ישראלי','Israel market'],['ישראל מול העולם','Israel vs world'],['ליסינג והשכרה','Leasing & rental'],['רכב משומש','Used cars'],['אנליסט AI','AI analyst'],['מנויים','Plans']];
-const periods=[['חודש','Month',1],['רבעון','Quarter',3],['שנה','Year',12],['5 שנים','5 years',60]];
-const regions=[['ישראל','Israel'],['אירופה','Europe'],['ארה״ב','USA'],['סין','China']];
-const brands=['א׳','ב׳','ג׳','ד׳','ה׳'].map((h,i)=>({n:[ 'מותג '+h,'Brand '+'ABCDE'[i]],s:[16.2,12.8,10.4,8.1,6.5][i],d:[-1.1,.6,2.3,-.4,1.2][i]}));
+const TOTAL=300316;
+const brands=[
+{n:['ג׳אקו + אומודה','Jaecoo + Omoda'],u:37255,d:131.6},
+{n:['טויוטה','Toyota'],u:31060,d:-9.2},
+{n:['צ׳רי','Chery'],u:28908,d:12.9},
+{n:['יונדאי','Hyundai'],u:25675,d:-17.1},
+{n:['קיה','Kia'],u:23675,d:-1.0},
+{n:['BYD','BYD'],u:20684,d:62.4},
+{n:['סקודה','Skoda'],u:18712,d:-8.7},
+{n:['MG','MG'],u:13780,d:63.2},
+{n:['ג׳ילי','Geely'],u:8391,d:147.8},
+{n:['טסלה','Tesla'],u:6379,d:41.4}];
+brands.forEach(b=>b.s=Math.round(b.u/TOTAL*1000)/10);
 const name=b=>b.n[L];
 const sec=(title,body)=>`<section><h2>${title}</h2>${body}</section>`;
-const src=()=>`<small>${t('מקור: נתוני הדגמה. עודכן: 25.12.2026. סוג: מוערך','Source: demo data. Updated: 25 Dec 2026. Type: estimate')}</small>`;
+const OTO='https://www.oto.org.il/?CategoryID=160&ArticleID=3233';
+const src=(h,e,url)=>`<small>${t('מקור: ','Source: ')}${url?`<a href="${url}" target="_blank" rel="noopener">${t(h,e)}</a>`:t(h,e)} · ${t('עודכן 26.12.2026','Updated 26 Dec 2026')}</small>`;
+const srcOto=()=>src('איגוד יבואני הרכב, ינואר–נובמבר 2026 (יבוא רשמי; פרטי, מסחרי עד 3.5 טון ומוניות)','Israel Vehicle Importers Association, Jan–Nov 2026 (official imports; passenger, light commercial up to 3.5t, taxis)',OTO);
 const delta=v=>`<span class="${v<0?'down':'up'}" dir="ltr">${v>0?'+':''}${v}%</span>`;
-const bars=(rows,click)=>rows.map((r,i)=>`<${click?`button data-b="${i}"`:'div'} class="row"><span>${r[0]}</span><span><i style="width:${r[1]/Math.max(...rows.map(x=>x[1]))*100}%"></i></span><span dir="ltr">${r[1]}%</span></${click?'button':'div'}>`).join('')+src();
-const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>${src()}`;
-const kpis=list=>`<div class="kpis">${list.map(k=>`<div>${k[0]}<strong>${k[1]}</strong>${delta(k[2])} <small>${t('מול תקופה מקבילה','vs. same period')}</small></div>`).join('')}</div>`;
-function line(vals,label){const max=Math.max(...vals),min=Math.min(...vals);const p=vals.map((v,i)=>`${10+i*300/(vals.length-1)},${100-(v-min)/(max-min)*80}`).join(' ');
-return `<svg viewBox="0 0 320 115" width="100%" role="img" aria-label="${label}" dir="ltr"><polyline points="${p}" fill="none" stroke="var(--teal)" stroke-width="3"/></svg><small>${label}. ${t('טווח','Range')}: <span dir="ltr">${min}–${max}</span></small><br>${src()}`}
+const bars=(rows,click,source)=>rows.map((r,i)=>`<${click?`button data-b="${i}"`:'div'} class="row"><span>${r[0]}</span><span><i style="width:${r[1]/Math.max(...rows.map(x=>x[1]))*100}%"></i></span><span dir="ltr">${r[1]}%</span></${click?'button':'div'}>`).join('')+(source||srcOto());
+const table=(head,rows,source)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>${source||srcOto()}`;
+const kpis=list=>`<div class="kpis">${list.map(k=>`<div>${k[0]}<strong>${k[1]}</strong>${k[2]} <small>${k[3]}</small></div>`).join('')}</div>`;
+function line(vals,label,source){const max=Math.max(...vals),min=Math.min(...vals);const p=vals.map((v,i)=>`${10+i*300/(vals.length-1)},${100-(v-min)/(max-min)*80}`).join(' ');
+return `<svg viewBox="0 0 320 115" width="100%" role="img" aria-label="${label}" dir="ltr"><polyline points="${p}" fill="none" stroke="var(--teal)" stroke-width="3"/></svg><small>${label}. ${t('טווח','Range')}: <span dir="ltr">${min}–${max}</span></small><br>${source||srcOto()}`}
 const views=[
-()=>{const m=periods[period][2],f=[1,.82,1.9,1.55][region],n=Math.round(23000*m*f*[1,4,4,7][region]/(region?1:f));
-return `<div class="bar"><select id="per" aria-label="${t('תקופה','Period')}">${periods.map((p,i)=>`<option value="${i}" ${i==period?'selected':''}>${p[L]}</option>`).join('')}</select><select id="reg" aria-label="${t('אזור','Region')}">${regions.map((r,i)=>`<option value="${i}" ${i==region?'selected':''}>${r[L]}</option>`).join('')}</select></div>`+
-kpis([[t('מסירות רכב','Deliveries'),n.toLocaleString('en'),[4.2,1.8,-1.3,6.1][region]],[t('נתח BEV','BEV share'),[19,17,9,32][region]+'%',[2.4,1.9,.5,5.2][region]],[t('מדד IAMX','IAMX index'),'104.6',1.4]])+
-`<div class="grid">${sec(t('מסירות חודשיות, ישראל (אלפים)','Monthly deliveries, Israel (thousands)'),line([31,24,26,19,22,23,25,21,20,24,22,17],t('ינואר עד דצמבר','January to December')))}${sec(t('תמהיל הנעה, ישראל','Powertrain mix, Israel'),bars([[t('בנזין','Petrol'),42],['HEV',28],['BEV',19],['PHEV',11]]))}${sec(t('שינויים שזוהו','Detected changes'),`<p>▲ ${t('מותג ג׳ הוסיף 2.3% לנתח השוק','Brand C gained 2.3% market share')}</p><p>▲ ${t('ביקוש להשכרה חודשית עולה','Monthly rental demand is rising')}</p><p>▼ ${t('ערך חשמליות משומשות נחלש','Used EV values are weakening')}</p>`)}${sec(t('תחזית לרבעון הבא','Next quarter outlook'),table([t('תרחיש','Scenario'),t('שינוי במסירות','Delivery change')],[[t('שמרני','Low'),delta(-3)],[t('בסיס','Base'),delta(2)],[t('אופטימי','High'),delta(6)]]))}</div>`},
-()=>{const b=brands[brand];return `<div class="grid">${sec(t('נתח שוק לפי מותג (לחצו לפרטים)','Share by brand (tap for details)'),bars(brands.map(b=>[name(b),b.s]),true))}${sec(t('כרטיס מותג: ','Brand card: ')+name(b),table([t('שדה','Field'),t('ערך','Value')],[[t('נתח שוק','Market share'),b.s+'%'],[t('שינוי','Change'),delta(b.d)],[t('יבואן','Importer'),t('יבואן ','Importer ')+(brand+1)],[t('דגמים','Models'),12-brand],[t('אחריות','Warranty'),t('3 שנים','3 years')]]))}</div>`},
-()=>sec(t('השוואת מדדים','Indicator comparison'),table([t('מדד','Indicator'),...regions.map(r=>r[L])],[[t('נתח BEV','BEV share'),'19%','17%','9%','32%'],[t('נתח HEV','HEV share'),'28%','33%','13%','8%'],[t('שינוי במסירות','Delivery change'),delta(4.2),delta(1.8),delta(-1.3),delta(6.1)],[t('פער BEV מישראל','BEV gap vs. Israel'),'—',delta(-2),delta(-10),delta(13)]])),
-()=>kpis([[t('צי ליסינג','Leasing fleet'),'210K',2.1],[t('צי השכרה','Rental fleet'),'68K',3.4],[t('חשמליות בצי','EVs in fleet'),'14%',3]])+`<div class="grid">${sec(t('נתח שוק בליסינג','Leasing market share'),bars([1,2,3,4].map((n,i)=>[t('חברה ','Company ')+n,[29,24,18,11][i]])))}${sec(t('עונתיות ההשכרה (תפוסה %)','Rental seasonality (utilisation %)'),line([62,60,68,74,70,72,86,89,76,71,63,66],t('ינואר עד דצמבר','January to December')))}</div>`,
-()=>`<div class="grid">${sec(t('שווי שנותר, באחוזים ממחירון חדש','Residual value, % of new list price'),table([t('גיל','Age'),t('בנזין','Petrol'),'HEV','BEV'],[1,2,3,5].map((y,i)=>[y,[84,76,68,54][i]+'%',[87,80,73,60][i]+'%',[78,66,57,41][i]+'%'])))}${sec(t('שלושה מחירים שונים, דגם לדוגמה','Three different prices, sample model'),table([t('סוג','Type'),'₪'],[[t('מחירון','List price'),'128,000'],[t('מבוקש במודעה','Asking price'),'124,500'],[t('עסקה בפועל','Transaction price'),'117,900']]))}</div>`,
-()=>{const qs=[[t('מי הגדיל הכי הרבה נתח שוק?','Who gained the most share?'),t('מותג ג׳ עלה ב-2.3%, ואחריו מותג ה׳ (1.2%) ומותג ב׳ (0.6%).','Brand C rose 2.3%, followed by Brand E (1.2%) and Brand B (0.6%).'),t('עובדה במאגר ההדגמה','Fact within the demo data')],[t('מה הסיכון לחברות הליסינג?','What is the risk for leasing firms?'),t('ירידת ערך מהירה של חשמליות: שווי שנותר אחרי 3 שנים 57%, לעומת 73% בהיברידיות.','Faster EV depreciation: 57% residual after 3 years, against 73% for hybrids.'),t('הערכה, ודאות בינונית','Estimate, medium confidence')]];
-return sec(t('שאלות לדוגמה (תשובות מוכנות מראש)','Sample questions (pre-written answers)'),`<div class="bar">${qs.map((x,i)=>`<button data-q="${i}">${x[0]}</button>`).join('')}</div>${q<0?t('<p>בחרו שאלה כדי לראות תשובה.</p>','<p>Pick a question to see an answer.</p>'):`<p>${qs[q][1]}</p>${q?bars([['HEV',73],['BEV',57]]):bars([2,4,1].map(i=>[name(brands[i]),brands[i].d]))}<p><b>${qs[q][2]}</b></p>`}`)},
-()=>`<div class="grid">${[['Free','0 ₪',t('חדשות ונתונים בסיסיים','News and basic data')],['Pro','149 ₪',t('היסטוריה, השוואות והתראות','History, comparisons, alerts')],['Business','499 ₪',t('3 משתמשים ודוחות Excel','3 users and Excel reports')],['Enterprise','1,500–4,000 ₪',t('API ודוחות מותאמים','API and custom reports')]].map((p,i)=>sec(p[0],`<p><b dir="ltr">${p[1]}</b> ${t('לחודש','per month')}</p><p>${p[2]}</p><button data-p="${i}">${plan==i?t('✓ נבחר','✓ Selected'):t('בחירת מסלול','Choose plan')}</button>`)).join('')}</div><p><small>${t('מחירים לבדיקה מול לקוחות. ההדגמה לא מבצעת חיוב.','Prices to be tested with customers. The demo charges nothing.')}</small></p>`
+()=>kpis([
+[t('מסירות ינואר–נובמבר 2026','Deliveries Jan–Nov 2026'),'300,316',delta(5.8),t('מול תקופה מקבילה ב־2025','vs. Jan–Nov 2025')],
+[t('נתח חשמליות BEV','BEV share'),'13.4%',delta(-27),t('ביחידות: 40,303, מול 2025','40,303 units, vs. 2025')],
+[t('נתח פלאג־אין PHEV','PHEV share'),'24.8%',delta(133),t('ביחידות: 74,583, מול 2025','74,583 units, vs. 2025')],
+[t('רכב מתוצרת סין','Made in China'),'47.2%',delta(45.9),t('141,661 יחידות, מול 2025','141,661 units, vs. 2025')]])+
+`<div class="grid">${sec(t('מסירות חודשיות 2026, ישראל (אלפים)','Monthly deliveries 2026, Israel (thousands)'),line([41.6,27.2,26.4,19.3,29.5,32.9,26.5,28.2,23.7,22.7,22.4],t('ינואר עד נובמבר; חושב מהסיכומים המצטברים החודשיים','January to November; derived from monthly cumulative reports'),src('דיווחי איגוד יבואני הרכב החודשיים','Monthly Importers Association reports','https://otomobil.co.il/november-2026-delivery-data-il/')))}
+${sec(t('תמהיל הנעה, ינואר–נובמבר 2026','Powertrain mix, Jan–Nov 2026'),bars([[t('היברידי HEV','Hybrid HEV'),32.3],[t('בנזין/דיזל','Petrol/diesel'),29.5],['PHEV',24.8],['BEV',13.4]])+`<p><small>${t('בנזין/דיזל הוא היתרה המחושבת (100% פחות ירוקות 70.5%).','Petrol/diesel is the computed remainder (100% minus 70.5% electrified).')}</small></p>`)}
+${sec(t('שינויים מרכזיים','Key changes'),`<p>▲ ${t('ג׳אקו+אומודה מובילים את השוק עם 37,255 מסירות, +131.6%','Jaecoo+Omoda lead the market with 37,255 deliveries, +131.6%')}</p><p>▲ ${t('פלאג־אין עקף את החשמליות: 74,583 מול 40,303','PHEV overtook BEV: 74,583 vs. 40,303')}</p><p>▼ ${t('טויוטה ‎-9.2%‎ ויונדאי ‎-17.1%‎ מול 2025','Toyota -9.2% and Hyundai -17.1% vs. 2025')}</p><p>▲ ${t('70.5% מהמסירות מחושמלות (HEV+PHEV+BEV)','70.5% of deliveries are electrified (HEV+PHEV+BEV)')}</p>${srcOto()}`)}
+${sec(t('יבואנים מובילים, ינואר–נובמבר 2026','Leading importers, Jan–Nov 2026'),table([t('יבואן','Importer'),t('מסירות','Deliveries'),t('נתח','Share')],[[t('כלמוביל','Colmobil'),'72,179','24.0%'],[t('יוניון מוטורס','Union Motors'),'44,052','14.7%'],[t('קרסו מוטורס','Carasso Motors'),'43,635','14.5%'],[t('צ׳מפיון מוטורס','Champion Motors'),'28,117','9.4%'],[t('טלקאר','Talcar'),'26,315','8.8%']]))}</div>`,
+()=>{const b=brands[brand];return `<div class="grid">${sec(t('נתח שוק לפי מותג, ינואר–נובמבר 2026 (לחצו לפרטים)','Share by brand, Jan–Nov 2026 (tap for details)'),bars(brands.map(b=>[name(b),b.s]),true))}${sec(t('כרטיס מותג: ','Brand card: ')+name(b),table([t('שדה','Field'),t('ערך','Value')],[[t('דירוג','Rank'),brand+1],[t('מסירות','Deliveries'),b.u.toLocaleString('en')],[t('נתח שוק','Market share'),b.s+'%'],[t('שינוי מול 2025','Change vs. 2025'),delta(b.d)]])+`<p><small>${t('הנתח חושב מהיחידות מתוך סך 300,316.','Share computed from units out of 300,316 total.')}</small></p>`)}</div>`},
+()=>sec(t('נתח חשמליות BEV מהרכב החדש','BEV share of new cars'),table([t('שוק','Market'),t('נתח BEV','BEV share'),t('תקופה','Period')],[
+[t('ישראל','Israel'),'13.4%',t('ינואר–נובמבר 2026','Jan–Nov 2026')],
+[t('העולם','World'),'25.6%',t('נובמבר 2026','Nov 2026')],
+[t('סין','China'),'52.5%',t('נובמבר 2026','Nov 2026')],
+[t('האיחוד האירופי','European Union'),'31.9%',t('נובמבר 2026','Nov 2026')],
+[t('ארה״ב','USA'),'6.2%',t('נובמבר 2026','Nov 2026')]],
+src('ישראל: איגוד יבואני הרכב. עולם: Ember, נובמבר 2026 (הערכה מקדמית)','Israel: Importers Association. World: Ember, Nov 2026 (preliminary estimate)','https://ev.com/news/battery-electric-cars-record-25-6-percent-global-registrations-november-ember'))+`<p>${t('ישראל נמצאת מתחת לממוצע העולמי בחשמליות מלאות, אבל מובילה בפלאג־אין: 24.8% מהמסירות בינואר–נובמבר, מול 8.6% בעולם בנובמבר.','Israel is below the world average on full BEVs, but leads on plug-in hybrids: 24.8% of Jan–Nov deliveries, vs. 8.6% worldwide in November.')}</p>`),
+()=>kpis([
+[t('נמסרו לליסינג והשכרה','Delivered to leasing & rental'),'38.4%','115,253',t('מכוניות נוסעים, ינואר–נובמבר 2026','passenger cars, Jan–Nov 2026')],
+[t('נרכשו בידי חברות','Bought by companies'),'49.1%','',t('כולל ליסינג והשכרה','including leasing & rental')],
+[t('רכבי 0 ק״מ','Zero-km cars'),'19,036','',t('נרשמו לליסינג/השכרה ועברו לפרטי','registered to leasing/rental, moved to private')]])+
+`<div class="grid">${sec(t('מי קונה רכב חדש בישראל','Who buys new cars in Israel'),bars([[t('פרטיים','Private'),50.9],[t('ליסינג והשכרה','Leasing & rental'),38.4],[t('חברות אחרות','Other companies'),10.7]],false,src('TheCar, ניתוח רישוי ינואר–נובמבר 2026','TheCar, registration analysis Jan–Nov 2026','https://thecar.co.il/%d7%a1%d7%99%d7%9b%d7%95%d7%9d-2026-%d7%9e%d7%a6%d7%a2%d7%93-%d7%94%d7%9e%d7%9b%d7%99%d7%a8%d7%95%d7%aa-%d7%94%d7%99%d7%a9%d7%a8%d7%90%d7%9c%d7%99/')))}
+${sec(t('מבנה ענף הליסינג','Leasing industry structure'),`<p>${t('חמש החברות המדורגות — שלמה רכב, אלדן, אלבר, קרסו מוטורס ויוניברסל מוטורס — מחזיקות יחד כ־75% מענף הליסינג.','The five rated companies — Shlomo, Eldan, Albar, Carasso Motors and Universal Motors — together hold about 75% of the leasing industry.')}</p>${src('מעלות S&P, סקירת ענף הרכב והליסינג, אוגוסט 2026','Maalot S&P, auto & leasing industry review, Aug 2026','https://www.maalot.co.il/Publications/SR20260809082930.pdf')}`)}</div>`,
+()=>`<div class="grid">${sec(t('ירידת ערך ממוצעת, דגמי 2024, ינואר–נובמבר 2026','Average depreciation, 2024 models, Jan–Nov 2026'),table([t('הנעה','Powertrain'),t('ירידת ערך','Depreciation')],[[t('חשמלי BEV','Electric BEV'),t('מעל 20%','Over 20%')],[t('בנזין ויוקרה','Petrol & luxury'),'~10%'],[t('היברידי HEV','Hybrid HEV'),'9.7%'],[t('ממוצע מדגם 115 דגמים','Average, 115-model sample'),'~16%']],src('וואלה רכב לפי מחירון לוי יצחק','Walla Cars, based on Levi Yitzhak price list','https://www.walla.co.il/cars/car-news/3879183')))}
+${sec(t('דוגמאות קיצון באותה בדיקה','Extremes in the same study'),table([t('דגם','Model'),t('שינוי ערך','Value change')],[[t('ליפמוטור T03','Leapmotor T03'),delta(-41)],[t('סקייוול ET5','Skywell ET5'),delta(-37)],[t('BYD דולפין','BYD Dolphin'),delta(-35)],[t('טויוטה יאריס היברידית','Toyota Yaris Hybrid'),delta(4.5)],[t('טויוטה לנד קרוזר','Toyota Land Cruiser'),delta(3.7)]],src('וואלה רכב לפי מחירון לוי יצחק','Walla Cars, based on Levi Yitzhak price list','https://www.walla.co.il/cars/car-news/3879183')))}</div>`,
+()=>{const qs=[[t('מי מוביל את השוק ומי צמח הכי מהר?','Who leads the market and who grew fastest?'),t('ג׳אקו+אומודה מובילים עם 37,255 מסירות (12.4%, +131.6%). הצמיחה המהירה בעשירייה: ג׳ילי +147.8%, ואחריה ג׳אקו+אומודה.','Jaecoo+Omoda lead with 37,255 deliveries (12.4%, +131.6%). Fastest growth in the top 10: Geely +147.8%, then Jaecoo+Omoda.'),t('עובדה: איגוד יבואני הרכב, ינואר–נובמבר 2026','Fact: Importers Association, Jan–Nov 2026')],[t('מה הסיכון לחברות הליסינג?','What is the risk for leasing firms?'),t('ירידת ערך מהירה של חשמליות משומשות: מעל 20% בממוצע בינואר–נובמבר 2026 לדגמי 2024, מול 9.7% להיברידיות — סיכון ישיר לערך השיורי בצי.','Fast used-BEV depreciation: over 20% on average in Jan–Nov 2026 for 2024 models, vs. 9.7% for hybrids — a direct residual-value risk for fleets.'),t('עובדה: וואלה/לוי יצחק; ההשלכה היא הערכה','Fact: Walla/Levi Yitzhak; implication is an assessment')]];
+return sec(t('שאלות לדוגמה (תשובות מוכנות מראש, מבוססות מקורות)','Sample questions (pre-written, source-based answers)'),`<div class="bar">${qs.map((x,i)=>`<button data-q="${i}">${x[0]}</button>`).join('')}</div>${q<0?t('<p>בחרו שאלה כדי לראות תשובה.</p>','<p>Pick a question to see an answer.</p>'):`<p>${qs[q][1]}</p><p><b>${qs[q][2]}</b></p>`}`)},
+()=>`<div class="grid">${[['Free','0 ₪',t('חדשות ונתונים בסיסיים','News and basic data')],['Pro','149 ₪',t('היסטוריה, השוואות והתראות','History, comparisons, alerts')],['Business','499 ₪',t('3 משתמשים ודוחות Excel','3 users and Excel reports')],['Enterprise','1,500–4,000 ₪',t('API ודוחות מותאמים','API and custom reports')]].map((p,i)=>sec(p[0],`<p><b dir="ltr">${p[1]}</b> ${t('לחודש','per month')}</p><p>${p[2]}</p><button data-p="${i}">${plan==i?t('✓ נבחר','✓ Selected'):t('בחירת מסלול','Choose plan')}</button>`)).join('')}</div><p><small>${t('מחירים להמחשה ולבדיקה מול לקוחות בלבד. האתר לא מבצע חיוב.','Illustrative prices to be tested with customers. The site charges nothing.')}</small></p>`
 ];
 function render(){const r=document.documentElement;r.lang=L?'en':'he';r.dir=L?'ltr':'rtl';
 lang.textContent=L?'עברית':'English';
-demo.textContent=t('אבטיפוס: כל המספרים והשמות להדגמה בלבד, לא נתוני שוק אמיתיים.','Prototype: all figures and names are illustrative, not real market data.');
+demo.textContent=t('נתונים אמיתיים, ינואר–נובמבר 2026, ממקורות מצוטטים בכל חלק. עודכן 26.12.2026. מסלולי המנוי להמחשה בלבד.','Real data, Jan–Nov 2026, from sources cited in each section. Updated 26 Dec 2026. Subscription plans are illustrative only.');
 nav.innerHTML=pages.map((p,i)=>`<button data-n="${i}" ${i==page?'aria-current="page"':''}>${p[L]}</button>`).join('');
 main.innerHTML=`<h1>${pages[page][L]}</h1>`+views[page]()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(b.id=='lang')L=1-L;else if(d.n){page=+d.n}else if(d.b)brand=+d.b;else if(d.q)q=+d.q;else if(d.p)plan=+d.p;render()});
-document.addEventListener('change',e=>{if(e.target.id=='per')period=+e.target.value;if(e.target.id=='reg')region=+e.target.value;render()});
 render();
 </script>
 </body>
