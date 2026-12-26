@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Automotive Intelligence</title>
-<meta name="claude:search" content="A bilingual Hebrew and English automotive market intelligence dashboard with real Israel data: new-car deliveries January-November 2026 by brand and powertrain, Israel vs world EV share, leasing and used-car depreciation, sourced from the Israel Vehicle Importers Association and other cited sources.">
+<meta name="claude:search" content="A bilingual Hebrew and English automotive market intelligence dashboard with real Israel data: new-car deliveries January-November 2026 by brand and powertrain, Israel vs world EV share, leasing and used-car depreciation, plus an executive 360 board with fleet TCO, tender guardrail, rental break-even and 2027 scenario tools anchored to cited real figures.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#eef1f4;--card:#fff;--ink:#0e2238;--mute:#5a6b7c;--line:#d5dde5;--navy:#0e2238;--teal:#087f86;--bad:#b23a48;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -50,7 +50,7 @@ td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white
 <script>
 let L=0,page=0,brand=0,plan=null,q=-1;
 const t=(h,e)=>L?e:h;
-const pages=[['תמונת מצב','Dashboard'],['שוק ישראלי','Israel market'],['ישראל מול העולם','Israel vs world'],['ליסינג והשכרה','Leasing & rental'],['רכב משומש','Used cars'],['אנליסט AI','AI analyst'],['כלי החלטות','Decision tool'],['מנויים','Plans']];
+const pages=[['תמונת מצב','Dashboard'],['שוק ישראלי','Israel market'],['ישראל מול העולם','Israel vs world'],['ליסינג והשכרה','Leasing & rental'],['רכב משומש','Used cars'],['אנליסט AI','AI analyst'],['כלי החלטות','Decision tool'],['בורד 360 למנהלים','Executive 360 Board'],['מנויים','Plans']];
 const TOTAL=300316;
 const brands=[
 {n:['ג׳אקו + אומודה','Jaecoo + Omoda'],u:37255,d:131.6},
@@ -135,6 +135,86 @@ ${sec(t('הזדמנויות וסיכונים לפי שחקן','Opportunities & r
 src('מבוסס על הנתונים בעמוד זה ומקורותיהם','Based on the data and sources on this page'))+`<p><b>${t('מה לעשות עכשיו','What to do now')}:</b> ${t('לנעול רשימון חשמלי לפני 10.2.2027 או סעיף עדכון מס בחוזה; לתמחר ערך שיורי חשמלי לפי ירידה של 20%+ בשנה הראשונה; להעדיף היברידי/PHEV של מותג מבוסס בעסקאות 48 חודש; ולדרוש מהיבואן מחיר סופי כולל מס בכתב.','Lock BEV customs dates before 10 Feb 2027 or add a tax-update clause; price BEV residuals at 20%+ first-year depreciation; prefer established-brand hybrid/PHEV on 48-month deals; demand a final tax-inclusive price from the importer in writing.')}</p>`)}
 </div>`,
 
+()=>`<p><small>${t('לוח ניהול אחד: עוגני שוק אמיתיים, מחשבוני צי ומכרזים, התראות וסף פעולה. כל נתון עובדתי מצוטט עם מקור ותאריך; מחשבונים הם מודלים עם הנחות גלויות וניתנות לעריכה.','One management board: real market anchors, fleet and tender calculators, alerts and action thresholds. Every factual figure is cited with source and date; calculators are models with visible, editable assumptions.')}</small></p>`+
+kpis([
+[t('ריבית בנק ישראל / פריים','BoI rate / prime'),'3.25% / 4.75%','',t('החלטה הבאה 4.1.2027','next decision 4 Jan 2027')],
+[t('אינפלציה שנתית','Annual inflation'),'1.4%','',t('נובמבר 2026, למ״ס','Nov 2026, CBS')],
+[t('דולר / אירו יציג','USD / EUR representative'),'3.309 / 3.537','₪',t('24.12.2026, בנק ישראל','24 Dec 2026, Bank of Israel')],
+[t('בנזין 95, שירות עצמי','Petrol 95, self-service'),'7.61','₪/L',t('מחיר מרבי, דצמבר 2026','cap, Dec 2026')],
+[t('חשמל ביתי','Household electricity'),'63.52','ag/kWh',t('כולל מע״מ, מ־1.7.2026','incl. VAT, from 1 Jul 2026')],
+[t('מסירות ינואר–נובמבר','Deliveries Jan–Nov'),'300,316',delta(5.8),t('מול 2025','vs. 2025')],
+[t('ליסינג והשכרה','Leasing & rental'),'38.4%','115,253',t('מהמסירות','of deliveries')],
+[t('מלאי יבואנים לא שוחרר','Uncleared importer stock'),'110–115k','',t('הערכת ענף, דצמבר 2026','industry estimate, Dec 2026')]])+
+`<div class="grid">
+${sec(t('התראות וסף פעולה — מה לעקוב החודש','Alerts & action thresholds — watch this month'),`<p>⏳ <b>${t('פקיעת הטבת מס החשמלי','BEV tax benefit expiry')}:</b> <span id="b_days_tax"></span> ${t('ימים עד 10.2.2027. רשימון אחרי התאריך = עד +25,960 ₪ כולל מע״מ לרכב. סף פעולה: כל הזמנת חשמלי בלי רשימון מובטח לפני התאריך חייבת סעיף עדכון מס.','days to 10 Feb 2027. Customs release after that date = up to +NIS 25,960 incl. VAT per car. Action threshold: any BEV order without a guaranteed pre-deadline customs date needs a tax-update clause.')}</p>
+<p>🏦 <b>${t('החלטת ריבית','Rate decision')}:</b> <span id="b_days_rate"></span> ${t('ימים עד 4.1.2027. אינפלציה 1.4% מתחת למרכז היעד, אבל השקל נחלש. סף פעולה: לא לנעול תמחור 48 חודש בלי מנגנון הצמדה לריבית.','days to 4 Jan 2027. Inflation at 1.4% is below target midpoint, but the shekel weakened. Action threshold: do not lock 48-month pricing without a rate-indexation mechanism.')}</p>
+<p>💱 <b>${t('דולר','USD')}:</b> 3.309 ₪. ${t('סף פעולה: תנועה של ±10 אגורות משנה מחיר רכב מיובא טיפוסי באלפי שקלים (ראו מחשבון רגישות בלשונית כלי החלטות). במכרזים שנתיים במחירון קבוע — סעיף שער חליפין.','Action threshold: a ±NIS 0.10 move changes a typical imported car price by thousands of shekels (see sensitivity calculator in Decision tool). Annual tenders at fixed list prices need an FX clause.')}</p>
+<p>📦 <b>${t('לחץ מלאי','Inventory pressure')}:</b> ${t('110–115 אלף רכבים טרם שוחררו מהמכס ו־19,036 רכבי 0 ק״מ בינואר–נובמבר. צפי ענפי למבצעים במחצית הראשונה של 2027 — כוח מיקוח מול יבואנים, אבל גם לחץ על ערך שיורי.','110–115k cars not yet customs-cleared and 19,036 zero-km cars Jan–Nov. Industry expects promotions in H1 2027 — bargaining power vs. importers, but also residual-value pressure.')}</p>
+${src('בנק ישראל/למ״ס/משרד האנרגיה/גלובס, דצמבר 2026','Bank of Israel/CBS/Ministry of Energy/Globes, Dec 2026','https://en.globes.co.il/news/article.aspx?did=1001568003')}`)}
+${sec(t('מדיניות ומס — הוחלט מול מוצע','Policy & tax — decided vs. proposed'),table([t('נושא','Item'),t('סטטוס','Status'),t('משמעות למנכ״ל','CEO implication')],[
+[t('מס קנייה חשמלי 48%, תקרה 22,000 ₪','BEV purchase tax 48%, NIS 22,000 cap'),t('בתוקף עד 10.2.2027','In force to 10 Feb 2027'),t('לנעול רשימון או סעיף עדכון','Lock customs date or update clause')],
+[t('מס חשמלי אחרי 10.2.2027','BEV tax after 10 Feb 2027'),t('לא הוחלט; נדון 52%–55%','Undecided; 52%–55% discussed'),t('לא לתמחר חשמלי 2027 בלי מרווח','Do not price 2027 BEVs without buffer')],
+[t('מס נסועה 15 אג׳/ק״מ','Mileage tax 15 ag/km'),t('מוצע בלבד, לא חוקק (20.12.2026)','Proposed only, not legislated (20 Dec 2026)'),t('ב־25,000 ק״מ/שנה = 3,750 ₪/שנה אם יאושר','At 25,000 km/yr = NIS 3,750/yr if approved')],
+[t('מס ירוק היברידי 2027','2027 hybrid green tax'),t('עדכון נוסחה בינואר; +4,500–8,500 ₪ לפני מע״מ לפי דיווחים','Formula update in Jan; +NIS 4,500–8,500 pre-VAT per reports'),t('לבדוק מחירון 2027 לפי דגם וגימור','Check 2027 lists by model and trim')],
+[t('הפחתת שווי שימוש','Usage-value reduction'),t('בתוקף עד 31.12.2028; 2026: חשמלי 1,380, פלאג־אין 1,150, היברידי 580 ₪/חודש','In force to 31 Dec 2028; 2026: BEV 1,380, PHEV 1,150, hybrid 580 NIS/mo'),t('יתרון מכירה יציב לרכב צמוד עד 2028','Stable company-car selling point to 2028')],
+[t('ריבית בנק ישראל 3.25%','BoI rate 3.25%'),t('החלטה הבאה 4.1.2027','Next decision 4 Jan 2027'),t('עלות מימון צי ותמחור חודשי','Fleet financing cost and monthly pricing')]],
+src('רשות המסים/גלובס/ביזפורטל/בנק ישראל, דצמבר 2026','Tax Authority/Globes/Bizportal/Bank of Israel, Dec 2026','https://autoboom.co.il/magazine/israel-ev-mileage-tax-2027-rumors')))}
+${sec(t('מחשבון TCO לצי לפי הנעה','Fleet TCO calculator by powertrain'),`
+<div class="bar">
+<label>${t('ק״מ בשנה','km/year')} <input id="b_km" type="number" value="26400" min="0" step="1000" style="width:90px"></label>
+<label>${t('תקופה','Term')} <select id="b_term"><option value="36">36</option><option value="48" selected>48</option></select> ${t('חודשים','months')}</label>
+<label>${t('בנזין ₪/ליטר','Petrol NIS/L')} <input id="b_fuel" type="number" value="7.61" step="0.01" style="width:70px"></label>
+<label>${t('חשמל ₪/קוט״ש','Electricity NIS/kWh')} <input id="b_elec" type="number" value="0.6352" step="0.01" style="width:80px"></label>
+</div>
+<div class="scroll"><table><tr><th>${t('הנעה','Powertrain')}</th><th>${t('מחיר רכישה ₪','Purchase NIS')}</th><th>${t('צריכה','Consumption')}</th><th>${t('ערך שיורי %','Residual %')}</th><th>${t('תחזוקה ₪/חודש','Maint. NIS/mo')}</th></tr>
+<tr><td>${t('בנזין','Petrol')}</td><td><input id="b_p0" type="number" value="165000" step="5000" style="width:95px"></td><td><input id="b_c0" type="number" value="7.5" step="0.1" style="width:60px"> L/100km</td><td><input id="b_r0" type="number" value="55" style="width:55px"></td><td><input id="b_m0" type="number" value="450" step="50" style="width:70px"></td></tr>
+<tr><td>${t('היברידי','Hybrid')}</td><td><input id="b_p1" type="number" value="175000" step="5000" style="width:95px"></td><td><input id="b_c1" type="number" value="5.0" step="0.1" style="width:60px"> L/100km</td><td><input id="b_r1" type="number" value="60" style="width:55px"></td><td><input id="b_m1" type="number" value="450" step="50" style="width:70px"></td></tr>
+<tr><td>PHEV</td><td><input id="b_p2" type="number" value="195000" step="5000" style="width:95px"></td><td><input id="b_c2" type="number" value="3.0" step="0.1" style="width:60px"> L + <input id="b_e2" type="number" value="10" step="1" style="width:55px"> kWh/100km</td><td><input id="b_r2" type="number" value="52" style="width:55px"></td><td><input id="b_m2" type="number" value="500" step="50" style="width:70px"></td></tr>
+<tr><td>BEV</td><td><input id="b_p3" type="number" value="185000" step="5000" style="width:95px"></td><td><input id="b_c3" type="number" value="17" step="0.5" style="width:60px"> kWh/100km</td><td><input id="b_r3" type="number" value="45" style="width:55px"></td><td><input id="b_m3" type="number" value="300" step="50" style="width:70px"></td></tr>
+</table></div><p id="b_tco"></p>
+<p><small>${t('מודל: TCO = מחיר רכישה − ערך שיורי + אנרגיה + תחזוקה, בלי מימון, ביטוח ורישוי. ברירת מחדל ק״מ: 26,400 — נסועה ממוצעת של רכב פרטי חדש בבעלות חברת ליסינג ב־2024 (למ״ס). מחירי אנרגיה אמיתיים לדצמבר 2026. מחירי רכישה, צריכה, ערך שיורי ותחזוקה הם הנחות עריכה — ערך שיורי חשמלי נמוך משקף ירידת ערך מעל 20% בשנה שנמדדה לדגמי 2024.','Model: TCO = purchase − residual + energy + maintenance, excluding financing, insurance, licensing. Default km: 26,400 — average for a new private car owned by a leasing company in 2024 (CBS). Energy prices are real Dec 2026. Purchase prices, consumption, residuals and maintenance are editable assumptions — the low BEV residual reflects the >20%/yr depreciation measured on 2024 models.')}</small></p>
+${src('למ״ס נסועה 2024; משרד האנרגיה; רשות החשמל','CBS Kilometres Travelled 2024; Ministry of Energy; Electricity Authority','https://www.cbs.gov.il/he/mediarelease/DocLib/2025/306/27_25_306b.pdf')}`)}
+${sec(t('שער בטיחות מכרז: מחיר חודשי מינימלי','Tender guardrail: minimum monthly price'),`
+<div class="bar">
+<label>${t('מחיר רכישה ₪','Purchase NIS')} <input id="b_gp" type="number" value="180000" step="5000" style="width:100px"></label>
+<label>${t('ערך שיורי %','Residual %')} <input id="b_gr" type="number" value="50" style="width:60px"></label>
+<label>${t('תקופה','Term')} <select id="b_gterm"><option value="36">36</option><option value="48" selected>48</option></select></label>
+<label>${t('ריבית מימון %','Financing rate %')} <input id="b_grate" type="number" value="5.75" step="0.25" style="width:70px"></label>
+<label>${t('הוצאות ₪/חודש','Opex NIS/mo')} <input id="b_gopex" type="number" value="250" step="50" style="width:80px"></label>
+<label>${t('מרווח יעד %','Target margin %')} <input id="b_gmargin" type="number" value="8" style="width:60px"></label>
+<label>${t('מחיר שהוצע ללקוח ₪/חודש','Quoted price NIS/mo')} <input id="b_gquote" type="number" value="3200" step="50" style="width:100px"></label>
+</div><p id="b_guard"></p>
+<p><small>${t('מודל: תשלום חודשי שמכסה פחת ומימון (ערך נוכחי של התשלומים + ערך שיורי = מחיר רכישה), בתוספת הוצאות ומרווח. ריבית ברירת מחדל 5.75% = פריים 4.75% + 1 נקודת מרווח בנקאי משוער — הנחה לעריכה. תרחישי לחץ: ערך שיורי ‎-10‎ נקודות, ריבית +1 נקודה, ושניהם יחד.','Model: monthly payment covering depreciation and financing (PV of payments + residual = purchase price), plus opex and margin. Default rate 5.75% = prime 4.75% + an assumed 1pp bank spread — editable. Stress cases: residual -10pp, rate +1pp, and both combined.')}</small></p>`)}
+${sec(t('נקודת איזון השכרה: תפוסה נדרשת','Rental break-even: required utilisation'),`
+<div class="bar">
+<label>${t('עלות קבועה ₪/חודש לרכב','Fixed cost NIS/mo per car')} <input id="b_rfixed" type="number" value="2600" step="100" style="width:100px"></label>
+<label>${t('מחיר יום ₪','Daily rate NIS')} <input id="b_rrate" type="number" value="220" step="10" style="width:80px"></label>
+<label>${t('עלות משתנה ₪/יום מושכר','Variable cost NIS/rented day')} <input id="b_rvar" type="number" value="45" step="5" style="width:80px"></label>
+</div><p id="b_rental"></p>
+<p><small>${t('מודל בלבד: ימי איזון = עלות קבועה ÷ (מחיר יום − עלות משתנה). כל הקלטים הנחות של החברה לעריכה — אין כאן נתון שוק מאומת על תפוסה או מחירי יום, ולכן לא מוצג כזה.','Model only: break-even days = fixed cost ÷ (daily rate − variable cost). All inputs are company assumptions to edit — no verified market figure for utilisation or daily rates is claimed here.')}</small></p>`)}
+${sec(t('מתכנן תרחישי 2027','2027 scenario planner'),`
+<div class="bar">
+<label>${t('צמיחת מסירות %','Delivery growth %')} <input id="b_sgrowth" type="range" min="-20" max="20" value="0" step="1"> <b id="b_sgrowth_v"></b></label>
+<label>${t('נתח BEV %','BEV share %')} <input id="b_sbev" type="range" min="5" max="35" value="13" step="1"> <b id="b_sbev_v"></b></label>
+<label>${t('דולר ₪','USD NIS')} <input id="b_susd" type="range" min="2.9" max="3.8" value="3.309" step="0.01"> <b id="b_susd_v"></b></label>
+<label>${t('ריבית בנק ישראל %','BoI rate %')} <input id="b_srate" type="range" min="2" max="5" value="3.25" step="0.25"> <b id="b_srate_v"></b></label>
+</div><p id="b_scenario"></p>
+<p><small>${t('תרחישים, לא תחזית: בסיס = מסירות ינואר–נובמבר 2026 מוכפלות ל־12 חודשים (327,618, חישוב), נתח ליסינג/השכרה קבוע 38.4% כהנחה, מימון 150,000 ₪ ל־36 חודש בפריים (ריבית +1.5). הזיזו את המחוונים כדי לראות רגישות.','Scenarios, not a forecast: base = Jan–Nov 2026 deliveries annualised (327,618, computed), leasing/rental share held at 38.4% as an assumption, NIS 150,000 financing over 36 months at prime (rate +1.5). Move the sliders to see sensitivity.')}</small></p>`)}
+${sec(t('תחרות וריכוזיות — מה זה אומר לכוח מיקוח','Competition & concentration — bargaining power'),table([t('מדד','Indicator'),t('ערך','Value'),t('קריאה ניהולית','Management read')],[
+[t('יבואן מוביל (כלמוביל)','Top importer (Colmobil)'),'24.0%',t('תלות ביבואן אחד = סיכון מחיר והקצאות','Single-importer dependence = price/allocation risk')],
+[t('חמשת היבואנים המובילים','Top five importers'),'71.4%',t('סכום מחושב מהנתחים; שוק מרוכז','Computed sum of shares; concentrated market')],
+[t('חמש חברות הליסינג המדורגות','Five rated leasing firms'),'~75%',t('תחרות מול שחקנים גדולים במכרזים','Competing with large players in tenders')],
+[t('רכב מתוצרת סין','China-built cars'),'47.2%',t('מנוף מחיר, סיכון ערך שיורי למותג חדש','Price leverage, new-brand residual risk')],
+[t('מותג צומח מהר','Fastest-growing brand'),t('ג׳ילי +147.8%','Geely +147.8%'),t('לבדוק רשת שירות וחלקים לפני צי גדול','Check service/parts network before large fleet')],
+[t('רכבי 0 ק״מ','Zero-km cars'),'19,036',t('לחץ מלאי = הזדמנות רכש, לחץ על משומש','Stock pressure = buying opportunity, used-price pressure')]])+
+`<p>${t('כלל החלטה: במכרז גדול לא לתת ליבואן אחד מעל כשליש מהצי בלי חלופת מותג מוכנה, ולנצל מלאי 0 ק״מ ומלאי לא שוחרר כמנוף הנחה — לא כסיבה לקנות דגם בלי שוק משומשות.','Decision rule: in a large tender, do not give one importer over about a third of the fleet without a ready brand alternative, and use zero-km/uncleared stock as a discount lever — not as a reason to buy a model with no used market.')}</p>`)}
+${sec(t('צ׳ק־ליסט צינור הזמנות','Order-pipeline checklist'),`<p>☐ ${t('לכל הזמנת חשמלי: תאריך רשימון מחייב בכתב לפני 10.2.2027, או סעיף עדכון מס עם תקרה וזכות ביטול.','Every BEV order: binding customs date in writing before 10 Feb 2027, or a tax-update clause with a cap and cancellation right.')}</p>
+<p>☐ ${t('מחיר סופי כולל מס מהיבואן בכתב, עם תוקף הצעה מוגבל ותנאי שער חליפין במכרזים שנתיים.','Final tax-inclusive price from the importer in writing, limited quote validity, FX terms in annual tenders.')}</p>
+<p>☐ ${t('ערך שיורי לכל דגם לפי נתוני ירידת ערך אחרונים, לא לפי מחירון; חשמלי חדש = תרחיש לחץ ‎-10‎ נקודות לפחות.','Residual per model from latest depreciation data, not list price; new BEV = at least a -10pp stress case.')}</p>
+<p>☐ ${t('בדיקת מקור ייצור (סין/אירופה), רשת שירות וחלקי חילוף למותגים חדשים לפני התחייבות צי.','Production origin (China/Europe), service network and parts check for new brands before fleet commitment.')}</p>
+<p>☐ ${t('סעיף שינוי חקיקה בעסקאות 36–48 חודש: מס נסועה, שווי שימוש אחרי 2028, מס ירוק.','Legislation-change clause in 36–48 month deals: mileage tax, usage value after 2028, green tax.')}</p>
+<p>☐ ${t('לא להקדים רשימון רק כדי לשמור הטבה בלי לקוח חתום — עלות מלאי ומימון מול חיסכון מס.','Do not pull customs release forward just to keep a benefit without a signed customer — stock/financing cost vs. tax saving.')}</p>`)}
+</div>`,
 ()=>`<div class="grid">${[['Free','0 ₪',t('חדשות ונתונים בסיסיים','News and basic data')],['Pro','149 ₪',t('היסטוריה, השוואות והתראות','History, comparisons, alerts')],['Business','499 ₪',t('3 משתמשים ודוחות Excel','3 users and Excel reports')],['Enterprise','1,500–4,000 ₪',t('API ודוחות מותאמים','API and custom reports')]].map((p,i)=>sec(p[0],`<p><b dir="ltr">${p[1]}</b> ${t('לחודש','per month')}</p><p>${p[2]}</p><button data-p="${i}">${plan==i?t('✓ נבחר','✓ Selected'):t('בחירת מסלול','Choose plan')}</button>`)).join('')}</div><p><small>${t('מחירים להמחשה ולבדיקה מול לקוחות בלבד. האתר לא מבצע חיוב.','Illustrative prices to be tested with customers. The site charges nothing.')}</small></p>`
 ];
 function render(){const r=document.documentElement;r.lang=L?'en':'he';r.dir=L?'ltr':'rtl';
@@ -152,7 +232,46 @@ el.innerHTML=t('דולר +10 אגורות: +','USD +NIS 0.10: +')+Math.round(fx1
 t('פקיעת הטבת החשמלי: עד +25,960 ₪ כולל מע״מ (22,000+18%). מס ירוק היברידי 2027: +4,500–8,500 ₪ לפני מע״מ לפי דיווחים. ','BEV benefit expiry: up to +NIS 25,960 incl. VAT (22,000+18%). 2027 hybrid green tax: +NIS 4,500–8,500 before VAT per reports. ')+
 t('ריבית +1 נקודת אחוז: תשלום חודשי ','Rate +1pp: monthly payment ')+Math.round(base).toLocaleString('en')+' → '+Math.round(up).toLocaleString('en')+t(' ₪ (+',' (+')+Math.round(up-base).toLocaleString('en')+t(' ₪/חודש); ריבית ‎-1‎ נקודה: ','/month); rate -1pp: ')+Math.round(dn).toLocaleString('en')+' ₪.'}
 document.addEventListener('input',e=>{if(['cif','taxr','fin','term'].includes(e.target.id))sens()});
-const _render=render;render=function(){_render();sens()};
+
+const num=id=>{const e=document.getElementById(id);return e?+e.value||0:0};
+const fmt=v=>Math.round(v).toLocaleString('en');
+function calc360(){
+ const days=(d)=>Math.max(0,Math.ceil((new Date(d)-new Date())/864e5));
+ const dt=document.getElementById('b_days_tax');if(dt)dt.textContent=days('2027-02-10');
+ const dr=document.getElementById('b_days_rate');if(dr)dr.textContent=days('2027-01-04');
+ const tco=document.getElementById('b_tco');
+ if(tco){const km=num('b_km'),n=num('b_term')||48,yrs=n/12,fuel=num('b_fuel'),elec=num('b_elec');
+  const names=[t('בנזין','Petrol'),t('היברידי','Hybrid'),'PHEV','BEV'];
+  const rows=names.map((nm,i)=>{const price=num('b_p'+i),cons=num('b_c'+i),res=num('b_r'+i)/100,maint=num('b_m'+i);
+   let energy;if(i<2)energy=km*yrs*cons/100*fuel;else if(i==2)energy=km*yrs*(cons/100*fuel+num('b_e2')/100*elec);else energy=km*yrs*cons/100*elec;
+   const total=price*(1-res)+energy+maint*n;
+   return [nm,total,total/n,km*yrs?total/(km*yrs):0,energy]});
+  const best=Math.min(...rows.map(r=>r[1]));
+  tco.innerHTML='<div class="scroll"><table><tr><th>'+t('הנעה','Powertrain')+'</th><th>TCO ₪</th><th>₪/'+t('חודש','month')+'</th><th>₪/km</th><th>'+t('אנרגיה סה״כ ₪','Energy total NIS')+'</th></tr>'+
+   rows.map(r=>'<tr><td>'+(r[1]==best?'★ ':'')+r[0]+'</td><td>'+fmt(r[1])+'</td><td>'+fmt(r[2])+'</td><td>'+r[3].toFixed(2)+'</td><td>'+fmt(r[4])+'</td></tr>').join('')+'</table></div>'}
+ const g=document.getElementById('b_guard');
+ if(g){const P=num('b_gp'),res=num('b_gr')/100,n=num('b_gterm')||48,rate=num('b_grate')/100,opex=num('b_gopex'),margin=num('b_gmargin')/100,quote=num('b_gquote');
+  const pay=(r,rt)=>{const i=rt/12;const base=i?(P-P*r/Math.pow(1+i,n))*i/(1-Math.pow(1+i,-n)):(P-P*r)/n;return (base+opex)*(1+margin)};
+  const base=pay(res,rate),sRes=pay(Math.max(0,res-0.10),rate),sRate=pay(res,rate+0.01),sBoth=pay(Math.max(0,res-0.10),rate+0.01);
+  const verdict=quote>=sBoth?t('המחיר שהוצע שורד גם את תרחיש הלחץ המשולב ✅','Quoted price survives even the combined stress ✅'):quote>=base?t('המחיר שהוצע מכסה את הבסיס אבל לא את תרחיש הלחץ ⚠️','Quoted price covers base but not stress ⚠️'):t('המחיר שהוצע מתחת למינימום הבסיסי ❌','Quoted price is below the base minimum ❌');
+  g.innerHTML=t('מינימום בסיסי: ','Base minimum: ')+'<b>'+fmt(base)+' ₪/'+t('חודש','month')+'</b> · '+t('ערך שיורי ‎-10‎ נק׳: ','Residual -10pp: ')+fmt(sRes)+' · '+t('ריבית +1 נק׳: ','Rate +1pp: ')+fmt(sRate)+' · '+t('משולב: ','Combined: ')+'<b>'+fmt(sBoth)+' ₪</b><br>'+verdict+' ('+t('הוצע','quoted')+' '+fmt(quote)+' ₪)'}
+ const rn=document.getElementById('b_rental');
+ if(rn){const fixed=num('b_rfixed'),rate=num('b_rrate'),v=num('b_rvar');const d=rate>v?fixed/(rate-v):NaN;
+  rn.innerHTML=isFinite(d)?t('נקודת איזון: ','Break-even: ')+'<b>'+d.toFixed(1)+' '+t('ימים מושכרים בחודש','rented days/month')+'</b> = '+t('תפוסה של ','utilisation of ')+Math.round(d/30*100)+'% '+t('(מתוך 30 יום). כל יום מעל זה תורם ','(of 30 days). Each day above contributes ')+fmt(rate-v)+' ₪.':t('מחיר היום חייב להיות גבוה מהעלות המשתנה.','Daily rate must exceed variable cost.')}
+ const sc=document.getElementById('b_scenario');
+ if(sc){const gr=num('b_sgrowth'),bev=num('b_sbev'),usd=num('b_susd'),rate=num('b_srate');
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  set('b_sgrowth_v',gr+'%');set('b_sbev_v',bev+'%');set('b_susd_v',usd.toFixed(2));set('b_srate_v',rate.toFixed(2)+'%');
+  const market=327618*(1+gr/100),bevU=market*bev/100,leaseU=market*0.384;
+  const fxCar=20000*(usd-3.309)*1.48*1.18;
+  const i=(rate+1.5)/100/12,pmt=150000*i/(1-Math.pow(1+i,-36));
+  sc.innerHTML=t('שוק 2027 בתרחיש: ','2027 market in scenario: ')+'<b>'+fmt(market)+'</b> '+t('מסירות; חשמליות ','deliveries; BEVs ')+fmt(bevU)+'; '+t('ליסינג/השכרה (38.4% כהנחה) ','leasing/rental (38.4% assumed) ')+fmt(leaseU)+'.<br>'+
+   t('דולר בתרחיש מול 3.309 היום: ','Scenario USD vs. 3.309 today: ')+(fxCar>=0?'+':'')+fmt(fxCar)+' ₪ '+t('לרכב חייב במס של 20,000$ במס 48% ומע״מ. ','per $20,000 taxable car at 48% tax + VAT. ')+
+   t('תשלום מימון 150,000 ₪ ל־36 חודש בפריים: ','NIS 150,000 / 36m financing at prime: ')+fmt(pmt)+' ₪/'+t('חודש','month')+'.'}
+}
+document.addEventListener('input',e=>{if(e.target.id&&e.target.id.startsWith('b_'))calc360()});
+
+const _render=render;render=function(){_render();sens();calc360()};
 render();
 </script>
 </body>
