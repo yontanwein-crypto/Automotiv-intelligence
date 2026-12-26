@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Automotive Intelligence</title>
+<meta name="claude:search" content="A bilingual Hebrew and English prototype of an automotive market intelligence dashboard. Browse market overview, brands, Israel versus world, leasing, used cars, a sample AI analyst and subscription plans, all with illustrative demo data.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f4;--card:#fff;--ink:#0e2238;--mute:#5a6b7c;--line:#d5dde5;--navy:#0e2238;--teal:#087f86;--bad:#b23a48;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1726;--card:#132337;--ink:#e8eef4;--mute:#9fb0c1;--line:#263a52;--navy:#06101c;--teal:#3cc7c9;--bad:#f08a95}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1726;--card:#132337;--ink:#e8eef4;--mute:#9fb0c1;--line:#263a52;--navy:#06101c;--teal:#3cc7c9;--bad:#f08a95}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Rubik,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+header b{font-size:17px;direction:ltr}
+button,select,input{font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:7px 12px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.demo{padding:6px 16px;font-size:13px;color:var(--bad);border-bottom:1px solid var(--line)}
+.wrap{display:flex;flex-direction:column}
+nav{display:flex;overflow-x:auto;gap:4px;padding:8px 12px}
+nav button{white-space:nowrap;background:none;border:0}
+nav button[aria-current=page]{background:var(--teal);color:var(--card)}
+main{padding:12px 16px 32px;min-width:0;flex:1;max-width:1100px}
+h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:15px;margin:0 0 10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-block:2px solid var(--ink);margin-bottom:12px}
+.kpis div{padding:10px 8px}
+.kpis strong{display:block;font-size:26px;direction:ltr;text-align:start}
+html[dir=rtl] .kpis strong{text-align:right}
+.up{color:var(--teal)}.down{color:var(--bad)}
+small{color:var(--mute)}
+.row{display:grid;grid-template-columns:90px 1fr 52px;gap:8px;align-items:center;margin:7px 0;width:100%;border:0;background:none;padding:0;text-align:start}
+.row i{display:block;height:12px;background:var(--teal);border-radius:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+@media(min-width:760px){.wrap{flex-direction:row}nav{flex-direction:column;width:190px;overflow:visible}nav button{text-align:start}}
+</style>
+</head>
+<body>
+<header><b>Automotive Intelligence</b><button id="lang"></button></header>
+<div class="demo" id="demo"></div>
+<div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
+<script>
+let L=0,page=0,period=1,region=0,brand=0,plan=null,q=-1;
+const t=(h,e)=>L?e:h;
+const pages=[['תמונת מצב','Dashboard'],['שוק ישראלי','Israel market'],['ישראל מול העולם','Israel vs world'],['ליסינג והשכרה','Leasing & rental'],['רכב משומש','Used cars'],['אנליסט AI','AI analyst'],['מנויים','Plans']];
+const periods=[['חודש','Month',1],['רבעון','Quarter',3],['שנה','Year',12],['5 שנים','5 years',60]];
+const regions=[['ישראל','Israel'],['אירופה','Europe'],['ארה״ב','USA'],['סין','China']];
+const brands=['א׳','ב׳','ג׳','ד׳','ה׳'].map((h,i)=>({n:[ 'מותג '+h,'Brand '+'ABCDE'[i]],s:[16.2,12.8,10.4,8.1,6.5][i],d:[-1.1,.6,2.3,-.4,1.2][i]}));
+const name=b=>b.n[L];
+const sec=(title,body)=>`<section><h2>${title}</h2>${body}</section>`;
+const src=()=>`<small>${t('מקור: נתוני הדגמה. עודכן: 25.12.2026. סוג: מוערך','Source: demo data. Updated: 25 Dec 2026. Type: estimate')}</small>`;
+const delta=v=>`<span class="${v<0?'down':'up'}" dir="ltr">${v>0?'+':''}${v}%</span>`;
+const bars=(rows,click)=>rows.map((r,i)=>`<${click?`button data-b="${i}"`:'div'} class="row"><span>${r[0]}</span><span><i style="width:${r[1]/Math.max(...rows.map(x=>x[1]))*100}%"></i></span><span dir="ltr">${r[1]}%</span></${click?'button':'div'}>`).join('')+src();
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>${src()}`;
+const kpis=list=>`<div class="kpis">${list.map(k=>`<div>${k[0]}<strong>${k[1]}</strong>${delta(k[2])} <small>${t('מול תקופה מקבילה','vs. same period')}</small></div>`).join('')}</div>`;
+function line(vals,label){const max=Math.max(...vals),min=Math.min(...vals);const p=vals.map((v,i)=>`${10+i*300/(vals.length-1)},${100-(v-min)/(max-min)*80}`).join(' ');
+return `<svg viewBox="0 0 320 115" width="100%" role="img" aria-label="${label}" dir="ltr"><polyline points="${p}" fill="none" stroke="var(--teal)" stroke-width="3"/></svg><small>${label}. ${t('טווח','Range')}: <span dir="ltr">${min}–${max}</span></small><br>${src()}`}
+const views=[
+()=>{const m=periods[period][2],f=[1,.82,1.9,1.55][region],n=Math.round(23000*m*f*[1,4,4,7][region]/(region?1:f));
+return `<div class="bar"><select id="per" aria-label="${t('תקופה','Period')}">${periods.map((p,i)=>`<option value="${i}" ${i==period?'selected':''}>${p[L]}</option>`).join('')}</select><select id="reg" aria-label="${t('אזור','Region')}">${regions.map((r,i)=>`<option value="${i}" ${i==region?'selected':''}>${r[L]}</option>`).join('')}</select></div>`+
+kpis([[t('מסירות רכב','Deliveries'),n.toLocaleString('en'),[4.2,1.8,-1.3,6.1][region]],[t('נתח BEV','BEV share'),[19,17,9,32][region]+'%',[2.4,1.9,.5,5.2][region]],[t('מדד IAMX','IAMX index'),'104.6',1.4]])+
+`<div class="grid">${sec(t('מסירות חודשיות, ישראל (אלפים)','Monthly deliveries, Israel (thousands)'),line([31,24,26,19,22,23,25,21,20,24,22,17],t('ינואר עד דצמבר','January to December')))}${sec(t('תמהיל הנעה, ישראל','Powertrain mix, Israel'),bars([[t('בנזין','Petrol'),42],['HEV',28],['BEV',19],['PHEV',11]]))}${sec(t('שינויים שזוהו','Detected changes'),`<p>▲ ${t('מותג ג׳ הוסיף 2.3% לנתח השוק','Brand C gained 2.3% market share')}</p><p>▲ ${t('ביקוש להשכרה חודשית עולה','Monthly rental demand is rising')}</p><p>▼ ${t('ערך חשמליות משומשות נחלש','Used EV values are weakening')}</p>`)}${sec(t('תחזית לרבעון הבא','Next quarter outlook'),table([t('תרחיש','Scenario'),t('שינוי במסירות','Delivery change')],[[t('שמרני','Low'),delta(-3)],[t('בסיס','Base'),delta(2)],[t('אופטימי','High'),delta(6)]]))}</div>`},
+()=>{const b=brands[brand];return `<div class="grid">${sec(t('נתח שוק לפי מותג (לחצו לפרטים)','Share by brand (tap for details)'),bars(brands.map(b=>[name(b),b.s]),true))}${sec(t('כרטיס מותג: ','Brand card: ')+name(b),table([t('שדה','Field'),t('ערך','Value')],[[t('נתח שוק','Market share'),b.s+'%'],[t('שינוי','Change'),delta(b.d)],[t('יבואן','Importer'),t('יבואן ','Importer ')+(brand+1)],[t('דגמים','Models'),12-brand],[t('אחריות','Warranty'),t('3 שנים','3 years')]]))}</div>`},
+()=>sec(t('השוואת מדדים','Indicator comparison'),table([t('מדד','Indicator'),...regions.map(r=>r[L])],[[t('נתח BEV','BEV share'),'19%','17%','9%','32%'],[t('נתח HEV','HEV share'),'28%','33%','13%','8%'],[t('שינוי במסירות','Delivery change'),delta(4.2),delta(1.8),delta(-1.3),delta(6.1)],[t('פער BEV מישראל','BEV gap vs. Israel'),'—',delta(-2),delta(-10),delta(13)]])),
+()=>kpis([[t('צי ליסינג','Leasing fleet'),'210K',2.1],[t('צי השכרה','Rental fleet'),'68K',3.4],[t('חשמליות בצי','EVs in fleet'),'14%',3]])+`<div class="grid">${sec(t('נתח שוק בליסינג','Leasing market share'),bars([1,2,3,4].map((n,i)=>[t('חברה ','Company ')+n,[29,24,18,11][i]])))}${sec(t('עונתיות ההשכרה (תפוסה %)','Rental seasonality (utilisation %)'),line([62,60,68,74,70,72,86,89,76,71,63,66],t('ינואר עד דצמבר','January to December')))}</div>`,
+()=>`<div class="grid">${sec(t('שווי שנותר, באחוזים ממחירון חדש','Residual value, % of new list price'),table([t('גיל','Age'),t('בנזין','Petrol'),'HEV','BEV'],[1,2,3,5].map((y,i)=>[y,[84,76,68,54][i]+'%',[87,80,73,60][i]+'%',[78,66,57,41][i]+'%'])))}${sec(t('שלושה מחירים שונים, דגם לדוגמה','Three different prices, sample model'),table([t('סוג','Type'),'₪'],[[t('מחירון','List price'),'128,000'],[t('מבוקש במודעה','Asking price'),'124,500'],[t('עסקה בפועל','Transaction price'),'117,900']]))}</div>`,
+()=>{const qs=[[t('מי הגדיל הכי הרבה נתח שוק?','Who gained the most share?'),t('מותג ג׳ עלה ב-2.3%, ואחריו מותג ה׳ (1.2%) ומותג ב׳ (0.6%).','Brand C rose 2.3%, followed by Brand E (1.2%) and Brand B (0.6%).'),t('עובדה במאגר ההדגמה','Fact within the demo data')],[t('מה הסיכון לחברות הליסינג?','What is the risk for leasing firms?'),t('ירידת ערך מהירה של חשמליות: שווי שנותר אחרי 3 שנים 57%, לעומת 73% בהיברידיות.','Faster EV depreciation: 57% residual after 3 years, against 73% for hybrids.'),t('הערכה, ודאות בינונית','Estimate, medium confidence')]];
+return sec(t('שאלות לדוגמה (תשובות מוכנות מראש)','Sample questions (pre-written answers)'),`<div class="bar">${qs.map((x,i)=>`<button data-q="${i}">${x[0]}</button>`).join('')}</div>${q<0?t('<p>בחרו שאלה כדי לראות תשובה.</p>','<p>Pick a question to see an answer.</p>'):`<p>${qs[q][1]}</p>${q?bars([['HEV',73],['BEV',57]]):bars([2,4,1].map(i=>[name(brands[i]),brands[i].d]))}<p><b>${qs[q][2]}</b></p>`}`)},
+()=>`<div class="grid">${[['Free','0 ₪',t('חדשות ונתונים בסיסיים','News and basic data')],['Pro','149 ₪',t('היסטוריה, השוואות והתראות','History, comparisons, alerts')],['Business','499 ₪',t('3 משתמשים ודוחות Excel','3 users and Excel reports')],['Enterprise','1,500–4,000 ₪',t('API ודוחות מותאמים','API and custom reports')]].map((p,i)=>sec(p[0],`<p><b dir="ltr">${p[1]}</b> ${t('לחודש','per month')}</p><p>${p[2]}</p><button data-p="${i}">${plan==i?t('✓ נבחר','✓ Selected'):t('בחירת מסלול','Choose plan')}</button>`)).join('')}</div><p><small>${t('מחירים לבדיקה מול לקוחות. ההדגמה לא מבצעת חיוב.','Prices to be tested with customers. The demo charges nothing.')}</small></p>`
+];
+function render(){const r=document.documentElement;r.lang=L?'en':'he';r.dir=L?'ltr':'rtl';
+lang.textContent=L?'עברית':'English';
+demo.textContent=t('אבטיפוס: כל המספרים והשמות להדגמה בלבד, לא נתוני שוק אמיתיים.','Prototype: all figures and names are illustrative, not real market data.');
+nav.innerHTML=pages.map((p,i)=>`<button data-n="${i}" ${i==page?'aria-current="page"':''}>${p[L]}</button>`).join('');
+main.innerHTML=`<h1>${pages[page][L]}</h1>`+views[page]()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(b.id=='lang')L=1-L;else if(d.n){page=+d.n}else if(d.b)brand=+d.b;else if(d.q)q=+d.q;else if(d.p)plan=+d.p;render()});
+document.addEventListener('change',e=>{if(e.target.id=='per')period=+e.target.value;if(e.target.id=='reg')region=+e.target.value;render()});
+render();
+</script>
+</body>
+</html>
