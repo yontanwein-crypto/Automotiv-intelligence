@@ -2365,7 +2365,7 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
   try{return localStorage.getItem(TOKEN_KEY)||''}catch(e){return ''}};
  const setToken=v=>{memToken=v||'';
   try{v?localStorage.setItem(TOKEN_KEY,v):localStorage.removeItem(TOKEN_KEY)}catch(e){}};
- const SERVER_VERSION='26.12.2026 · v3';
+ const SERVER_VERSION='26.12.2026 · v4';
  let fingerprint='';try{fingerprint=localStorage.getItem('car365_device_id')||'';
   if(!fingerprint){fingerprint='dev-'+Math.random().toString(36).slice(2)+Date.now().toString(36);
    localStorage.setItem('car365_device_id',fingerprint);}}catch(e){fingerprint='dev-unknown';}
@@ -2658,6 +2658,155 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
   }catch(e){/* offline: keep token, show gate with retry message */}
   render();
  })();
+})();
+</script>
+
+<style>
+/* ===== Admin redesign like reference (original implementation, 26.12.2026) ===== */
+main.adm365-main{background:linear-gradient(180deg,#0a1a52,#0d2166 40%,#0a1a52);border-radius:24px;color:#eef4ff}
+main.adm365-main>h1{display:none}
+.adm365-head{text-align:center;padding:6px 0 2px;position:relative}
+.adm365-head h1{display:block!important;font-size:30px;margin:0;color:#fff}
+.adm365-head h1 .b{color:#3d9bff}
+.adm365-head p{margin:2px 0 10px;color:#a9bde8;font-weight:700}
+.adm365-logout{position:absolute;inset-inline-end:2px;top:10px;background:none;border:0;color:#5db2ff;font-size:16px;font-weight:800;cursor:pointer;text-decoration:underline;min-height:44px}
+.adm365-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.adm365-tabs::-webkit-scrollbar{display:none}
+.adm365-tab{flex:0 0 auto;background:transparent;border:0;color:#c9d6f7;font-size:16px;font-weight:800;padding:11px 16px;border-radius:12px;cursor:pointer;min-height:46px}
+.adm365-tab.active{background:#0b6bff;color:#fff;box-shadow:0 8px 22px rgba(11,107,255,.45)}
+main.adm365-main #serverCfgCard{padding:8px 14px!important;margin:0 0 10px!important;border-width:1px!important;background:rgba(255,255,255,.05)}
+main.adm365-main #serverCfgCard h3{display:none}
+main.adm365-main #serverCfgCard p{margin:0;font-size:13.5px}
+main.adm365-main #userRegistry{background:transparent;border:0!important;box-shadow:none;padding:0}
+main.adm365-main #userRegistry>h2,main.adm365-main #userRegistry .simple-sub{display:none}
+main.adm365-main #userRegistry .simple-card{background:rgba(16,38,110,.55);border:1.5px solid #1e6bff;border-radius:18px;padding:16px;margin:0 0 14px}
+main.adm365-main #userRegistry .simple-card h3{font-size:21px;margin:0 0 10px}
+main.adm365-main #srvConnStatus2{font-size:14px!important;margin:0 0 8px!important}
+main.adm365-main #userRegistry .admin-form{gap:10px}
+main.adm365-main #userRegistry .admin-form label{font-size:14.5px;gap:5px}
+main.adm365-main #userRegistry .admin-form input{min-height:48px;padding:10px 14px}
+main.adm365-main .simple-code-row{flex-direction:row!important;align-items:end}
+main.adm365-main #admRandom{min-height:48px;padding:10px 14px}
+main.adm365-main #userRegistry .admin-form button[type=submit]{justify-self:start;min-width:190px;min-height:50px;padding:12px 22px;font-size:17px;background:#0b6bff}
+main.adm365-main #admCode{letter-spacing:.45em}
+.adm365-users-card{background:rgba(16,38,110,.55);border:1.5px solid #3550a8;border-radius:18px;padding:16px;margin:0 0 14px}
+.adm365-users-card h3{font-size:21px;margin:0 0 4px;color:#fff}
+.adm365-users-card .users-summary{margin:0 0 12px}
+.adm365-ucard{border:1.5px solid #3550a8;border-radius:14px;padding:6px 14px;margin:0 0 12px;background:rgba(8,16,48,.35)}
+.adm365-urow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(140,170,255,.18);font-size:15.5px}
+.adm365-urow:last-of-type{border-bottom:0}
+.adm365-urow .k{color:#a9bde8;font-weight:700}
+.adm365-urow .v{font-weight:800;color:#fff;text-align:end}
+.adm365-pill{display:inline-block;border:1.5px solid #2ee6a8;color:#2ee6a8;border-radius:999px;padding:2px 14px;font-weight:900;font-size:14px}
+.adm365-pill.off{border-color:#ff5c7a;color:#ff8fa3}
+.adm365-uactions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0 8px}
+.adm365-uactions button{min-height:46px;border-radius:12px;padding:9px 14px;font-weight:900;cursor:pointer;border:1px solid rgba(150,180,255,.55);background:rgba(140,170,255,.16);color:#fff}
+.adm365-uactions .wa{background:#25d366;color:#06351a;border:0;flex:1}
+main.adm365-main .card{background:rgba(16,38,110,.45);color:#eef4ff;border-color:#3550a8}
+main.adm365-main .warn{background:rgba(245,179,1,.12);color:#ffe9b0;border-radius:16px;padding:14px}
+@media(max-width:560px){.adm365-head h1{font-size:26px}main.adm365-main{padding:14px 12px 32px}}
+</style>
+<script>
+/* ===== Admin area layout: header + tabs + compact cards ===== */
+(function(){
+ const shownCodes=new Set();
+ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const fmtD=iso=>{if(!iso)return '—';const d=new Date(iso);if(isNaN(d))return String(iso).slice(0,10);
+  const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2);};
+ const fmtDT=iso=>{if(!iso)return '—';const d=new Date(iso);if(isNaN(d))return String(iso).slice(0,16);
+  const p=n=>String(n).padStart(2,'0');return fmtD(iso)+', '+p(d.getHours())+':'+p(d.getMinutes());};
+ function scrollToEl(el){if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+ function transform(){
+  const mainEl=document.getElementById('main');if(!mainEl)return;
+  const isAdm=typeof isAdmin==='function'&&isAdmin()&&pages[page]&&pages[page][0]==='אזור מנהל';
+  mainEl.classList.toggle('adm365-main',!!isAdm);
+  if(!isAdm)return;
+  const card=document.getElementById('userRegistry');if(!card)return;
+  /* header + tabs */
+  if(!document.getElementById('adm365Head')){
+   const head=document.createElement('div');head.id='adm365Head';
+   head.innerHTML='<div class="adm365-head"><button type="button" class="adm365-logout" id="adm365Logout">'
+    +t('יציאה','Log out')+'</button><h1>'+t('ניהול','Manage')+' <span class="b">Car365</span></h1>'
+    +'<p>'+t('למנהל המערכת בלבד','System admin only')+'</p></div>'
+    +'<div class="adm365-tabs" role="tablist">'
+    +'<button type="button" class="adm365-tab active" data-adm365-tab="users">'+t('ניהול משתמשים והרשאות','Users & permissions')+'</button>'
+    +'<button type="button" class="adm365-tab" data-adm365-tab="password">'+t('סיסמה ושחזור','Password & recovery')+'</button>'
+    +'<button type="button" class="adm365-tab" data-adm365-tab="sources">'+t('מקורות מידע','Data sources')+'</button>'
+    +'<button type="button" class="adm365-tab" data-adm365-tab="questions">'+t('שאלות פתוחות','Open questions')+'</button>'
+    +'<button type="button" class="adm365-tab" data-adm365-tab="reports">'+t('דיווחי בעיות','Issue reports')+'</button>'
+    +'</div>';
+   mainEl.prepend(head);
+   head.querySelector('#adm365Logout').onclick=()=>{if(typeof logout==='function')logout();};
+   head.querySelectorAll('[data-adm365-tab]').forEach(b=>b.onclick=()=>{
+    head.querySelectorAll('.adm365-tab').forEach(x=>x.classList.toggle('active',x===b));
+    const k=b.dataset.adm365Tab;
+    if(k==='users')scrollToEl(card.querySelector('.simple-card'));
+    else if(k==='password'){const f=document.getElementById('admChange');scrollToEl(f&&f.closest('.card'));}
+    else if(k==='sources'){const h=[...mainEl.querySelectorAll('h2')].find(x=>/מקורות מידע|Data sources/.test(x.textContent));scrollToEl(h&&h.closest('.card'));}
+    else if(k==='questions'){const h=[...mainEl.querySelectorAll('h2')].find(x=>/שאלות פתוחות|Open questions/.test(x.textContent));scrollToEl(h&&h.closest('.card'));}
+    else if(k==='reports')scrollToEl(document.getElementById('reportsAdmin'));
+   });
+  }
+  /* compact new-user card: masked code, save before advanced, no example placeholder */
+  const nameInp=document.getElementById('admName'),codeInp=document.getElementById('admCode');
+  if(nameInp)nameInp.placeholder='';
+  if(codeInp){codeInp.type='password';codeInp.placeholder='••••';codeInp.autocomplete='off';}
+  const form=document.getElementById('admForm');
+  if(form){
+   const adv=document.getElementById('admAdvanced');
+   const submitBtn=form.querySelector('button[type=submit]');
+   if(adv&&submitBtn&&adv.nextElementSibling!==null&&form.contains(adv))submitBtn.after(adv);
+  }
+  /* users as cards */
+  const users=typeof loadUsers==='function'?loadUsers():[];
+  let rows;
+  try{rows=typeof regFiltered==='function'?regFiltered():users.map((u,i)=>({u,i}));}
+  catch(e){rows=users.map((u,i)=>({u,i}));}
+  const h3users=[...card.querySelectorAll('h3')].find(h=>/משתמשים|Users/.test(h.textContent)&&!h.closest('.simple-card'));
+  let ucard=document.getElementById('adm365Users');
+  if(!ucard){
+   ucard=document.createElement('div');ucard.id='adm365Users';ucard.className='adm365-users-card';
+   const simple=card.querySelector('.simple-card');
+   if(simple)simple.after(ucard);else card.appendChild(ucard);
+   if(h3users)ucard.appendChild(h3users);
+   const sum=card.querySelector('.users-summary');if(sum)ucard.appendChild(sum);
+  }
+  const sumEl=ucard.querySelector('.users-summary');
+  if(sumEl)sumEl.textContent=users.length+' '+t('משתמשים','users')+', '
+   +users.filter(u=>u.active).length+' '+t('פעילים','active');
+  let list=document.getElementById('adm365UserList');
+  if(!list){list=document.createElement('div');list.id='adm365UserList';ucard.appendChild(list);}
+  list.innerHTML=rows.length?rows.map(({u,i})=>{
+   const shown=shownCodes.has(i);
+   return '<div class="adm365-ucard">'
+   +'<div class="adm365-urow"><span class="k">'+t('שם','Name')+'</span><span class="v">'+esc(u.name)
+    +(u.org?' · '+esc(u.org):'')+'</span></div>'
+   +'<div class="adm365-urow"><span class="k">'+t('סטטוס','Status')+'</span><span class="v"><span class="adm365-pill'
+    +(u.active?'':' off')+'">'+(u.active?t('פעיל','Active'):t('מושבת','Disabled'))+'</span></span></div>'
+   +'<div class="adm365-urow"><span class="k">'+t('נוצר','Created')+'</span><span class="v" dir="ltr">'+fmtD(u.created)+'</span></div>'
+   +'<div class="adm365-urow"><span class="k">'+t('כניסה ראשונה','First entry')+'</span><span class="v" dir="ltr">'+fmtDT(u.first)+'</span></div>'
+   +'<div class="adm365-urow"><span class="k">'+t('כניסות','Entries')+'</span><span class="v" dir="ltr">'+(u.entry_count||0)+'</span></div>'
+   +'<div class="adm365-urow"><span class="k">'+t('קוד אישי','Personal code')+'</span><span class="v" dir="ltr">'
+    +(shown?esc(u.code||'—'):'••••')
+    +' <button type="button" data-adm365-show="'+i+'" aria-label="'+t('הצגת קוד','Show code')+'" style="background:none;border:0;cursor:pointer;font-size:17px">'+(shown?'🙈':'👁')+'</button></span></div>'
+   +'<div class="adm365-uactions">'
+   +'<button type="button" class="wa" data-alloc-share="'+i+'">💬 '+t('הקצה / שלח סיסמה','Allocate / send password')+'</button>'
+   +'<button type="button" data-adm="edit" data-i="'+i+'">'+t('עריכה','Edit')+'</button>'
+   +'<button type="button" data-adm="toggle" data-i="'+i+'">'+(u.active?t('השבת','Disable'):t('הפעל','Enable'))+'</button>'
+   +'<button type="button" data-adm="del" data-i="'+i+'">'+t('מחק','Delete')+'</button>'
+   +'</div></div>';
+  }).join('')
+  :'<p style="color:#a9bde8;font-weight:700">'+t('עדיין אין משתמשים. הוסף את הראשון בכרטיס «משתמש חדש» למעלה.','No users yet. Add the first one in the “New user” card above.')+'</p>';
+  list.querySelectorAll('[data-adm365-show]').forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.adm365Show;
+   if(shownCodes.has(i))shownCodes.delete(i);else shownCodes.add(i);
+   transform();});
+  /* hide the wide table; cards replace it (search/tools stay collapsed below) */
+  const scrollBox=card.querySelector('.scroll');if(scrollBox)scrollBox.style.display='none';
+ }
+ const _renderAdm365=render;
+ render=function(){_renderAdm365();try{transform();}catch(e){}};
+ render();
 })();
 </script>
 
