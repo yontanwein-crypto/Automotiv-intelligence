@@ -1724,5 +1724,227 @@ render=function(){
 };
 render();
 </script>
+<style>
+/* ===== User registry + KPI boards + declutter (26.12.2026) ===== */
+:root{--kpi-accent:#1e7bff;--kpi-good:#087f5b;--kpi-bad:#b23a48}
+main{max-width:1180px}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px}
+section,.card{border-radius:20px;padding:22px}
+button,nav button{min-height:44px}
+input,select,textarea{min-height:44px;font-size:16px}
+.kpis,.kpi-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px;margin:0 0 20px}
+.kpis>div,.kpi-card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:5px solid var(--kpi-accent);border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(7,26,51,.08);min-height:118px}
+.kpis>div:nth-child(2),.kpi-card:nth-child(2){border-top-color:#19c2d8}
+.kpis>div:nth-child(3),.kpi-card:nth-child(3){border-top-color:#7c5cff}
+.kpis>div:nth-child(4),.kpi-card:nth-child(4){border-top-color:#f59e0b}
+.kpi-label{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--mute);margin-bottom:6px}
+.kpis strong,.kpi-value{display:block;font-size:clamp(26px,3vw,34px);line-height:1.15;font-weight:800;direction:ltr;text-align:start;margin:2px 0 6px}
+html[dir=rtl] .kpis strong,html[dir=rtl] .kpi-value{text-align:right}
+.kpi-change{display:inline-block;font-weight:800;border-radius:999px;padding:2px 9px;background:color-mix(in srgb,var(--kpi-good) 13%,var(--card));color:var(--kpi-good)}
+.kpi-change.down{background:color-mix(in srgb,var(--kpi-bad) 13%,var(--card));color:var(--kpi-bad)}
+.kpi-sub{display:block;color:var(--mute);font-size:13px;margin-top:5px}
+.kpis small{color:var(--mute);opacity:1}
+.scroll{max-height:560px;overflow:auto;border-radius:12px}
+.scroll thead th{position:sticky;top:0;z-index:2}
+details.more-sections{grid-column:1/-1;border:1px dashed var(--line);border-radius:18px;padding:6px 14px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+details.more-sections>summary{cursor:pointer;font-weight:800;font-size:17px;padding:14px 4px;min-height:44px}
+details.more-sections .more-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px;padding:8px 0 14px}
+.oq-chip:nth-of-type(n+9){display:none}
+.oq-card.show-all-chips .oq-chip{display:inline-block}
+.reg-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin:14px 0}
+.reg-stat{border:1px solid var(--line);border-top:5px solid var(--kpi-accent);border-radius:16px;padding:14px;background:var(--card)}
+.reg-stat b{display:block;font-size:30px;line-height:1.1}
+.reg-controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:14px 0}
+.reg-controls label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.reg-pass{font-family:ui-monospace,monospace;font-size:18px;letter-spacing:.18em}
+.reg-status{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
+.reg-status.on{background:color-mix(in srgb,var(--kpi-good) 15%,var(--card));color:var(--kpi-good)}
+.reg-status.off{background:color-mix(in srgb,var(--kpi-bad) 15%,var(--card));color:var(--kpi-bad)}
+.reg-actions{display:flex;gap:6px;flex-wrap:wrap}
+.reg-empty{padding:26px;text-align:center;color:var(--mute)}
+@media(max-width:760px){.reg-controls{grid-template-columns:1fr 1fr}.kpis,.kpi-board{grid-template-columns:1fr 1fr}section,.card{padding:17px}}
+@media(max-width:460px){.kpis,.kpi-board{grid-template-columns:1fr}.reg-controls{grid-template-columns:1fr}}
+@media print{body.print-registry header,body.print-registry nav,body.print-registry .demo,body.print-registry footer,body.print-registry main>*:not(#userRegistry){display:none!important}body.print-registry #userRegistry{box-shadow:none;border:0}body.print-registry .reg-controls,body.print-registry .reg-actions,body.print-registry #admIO{display:none!important}}
+</style>
+<script>
+/* ===== Dedicated user storage registry + KPI boards + declutter ===== */
+const regState={q:'',role:'all',status:'all',sort:'name',showAll:false,shown:new Set()};
+const regEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function regFiltered(){
+ const users=loadUsers().map((u,i)=>({u,i}));
+ const q=regState.q.trim().toLowerCase();
+ let rows=users.filter(({u})=>(!q||((u.name||'')+' '+(u.org||'')+' '+(u.notes||'')).toLowerCase().includes(q))
+  &&(regState.role==='all'||u.role===regState.role)
+  &&(regState.status==='all'||(regState.status==='active')===!!u.active));
+ rows.sort((a,b)=>regState.sort==='date'
+  ?String(b.u.created||'').localeCompare(String(a.u.created||''))
+  :String(a.u.name||'').localeCompare(String(b.u.name||''),'he'));
+ return rows;
+}
+function regRowsHTML(){
+ const rows=regFiltered();
+ if(!rows.length)return `<tr><td colspan="8"><div class="reg-empty">${t('לא נמצאו משתמשים במאגר לפי החיפוש והסינון.','No users in the registry match the search and filters.')}</div></td></tr>`;
+ return rows.map(({u,i})=>{
+  const shown=regState.showAll||regState.shown.has(i);
+  return `<tr>
+   <td><b>${regEsc(u.name)}</b>${u.org?'<br><small>'+regEsc(u.org)+'</small>':''}</td>
+   <td>${ROLES[u.role]?ROLES[u.role].n[L]:regEsc(u.role)}</td>
+   <td><span class="reg-pass" dir="ltr">${shown?regEsc(u.code||'—'):'••••'}</span>
+    <button type="button" data-reg-show="${i}" aria-label="${shown?t('הסתרת סיסמה','Hide password'):t('הצגת סיסמה','Show password')}">${shown?'🙈':'👁'}</button></td>
+   <td><span class="reg-status ${u.active?'on':'off'}">${u.active?t('פעיל','Active'):t('מושבת','Disabled')}</span></td>
+   <td dir="ltr">${regEsc((u.created||'').slice(0,10)||'—')}</td>
+   <td dir="ltr">${u.last?regEsc(u.last.slice(0,16).replace('T',' ')):'—'}</td>
+   <td>${regEsc(u.notes||'')}</td>
+   <td><span class="reg-actions">
+    <button data-adm="edit" data-i="${i}">${t('עריכה','Edit')}</button>
+    <button data-adm="toggle" data-i="${i}">${u.active?t('השבתה','Disable'):t('הפעלה','Enable')}</button>
+    <button data-adm="del" data-i="${i}">${t('מחיקה','Delete')}</button>
+   </span></td></tr>`;}).join('');
+}
+function enhanceRegistry(){
+ if(!isAdmin())return;
+ const io=document.getElementById('admIO');if(!io)return;
+ const card=io.closest('.card');if(!card||card.id==='userRegistry')return;
+ card.id='userRegistry';
+ const users=loadUsers();
+ const active=users.filter(u=>u.active).length;
+ const roleCount=new Set(users.map(u=>u.role)).size;
+ const h2=card.querySelector('h2');
+ if(h2)h2.textContent='🗄 '+t('מאגר משתמשים — שם וסיסמה שהונפקה','User storage — name and issued password')+' ('+users.length+')';
+ const intro=document.createElement('div');
+ intro.innerHTML=`
+  <p class="note">${t('כאן נשמר כל אדם שהנפקת לו קוד: שם, ארגון, סוג משתמש, הסיסמה בת 4 הספרות, סטטוס, תאריך הנפקה, כניסה אחרונה והערות. המאגר נשמר בדפדפן המנהל הזה וזמין גם אחרי רענון. הסיסמאות מוסתרות כברירת מחדל ומוצגות רק בלחיצה על העין.','Everyone you issued a code to is stored here: name, organisation, user type, the 4-digit password, status, issue date, last entry and notes. The registry is saved in this admin browser and survives reloads. Passwords are hidden by default and shown only when you click the eye.')}</p>
+  <div class="reg-stats" aria-label="KPI">
+   <div class="reg-stat"><span>${t('משתמשים במאגר','Users stored')}</span><b dir="ltr">${users.length}</b></div>
+   <div class="reg-stat"><span>${t('פעילים','Active')}</span><b dir="ltr">${active}</b></div>
+   <div class="reg-stat"><span>${t('מושבתים','Disabled')}</span><b dir="ltr">${users.length-active}</b></div>
+   <div class="reg-stat"><span>${t('סוגי משתמשים','User types')}</span><b dir="ltr">${roleCount}</b></div>
+  </div>
+  <div class="reg-controls">
+   <label>${t('חיפוש לפי שם / ארגון','Search by name / organisation')}
+    <input id="regSearch" type="search" value="${regEsc(regState.q)}" placeholder="${t('הקלידו שם…','Type a name…')}"></label>
+   <label>${t('סינון לפי סוג','Filter by type')}
+    <select id="regRole"><option value="all">${t('כל הסוגים','All types')}</option>
+    ${Object.keys(ROLES).filter(r=>r!=='admin').map(r=>`<option value="${r}" ${regState.role===r?'selected':''}>${ROLES[r].n[L]}</option>`).join('')}</select></label>
+   <label>${t('סינון לפי סטטוס','Filter by status')}
+    <select id="regStatus">
+     <option value="all" ${regState.status==='all'?'selected':''}>${t('הכול','All')}</option>
+     <option value="active" ${regState.status==='active'?'selected':''}>${t('פעילים','Active')}</option>
+     <option value="disabled" ${regState.status==='disabled'?'selected':''}>${t('מושבתים','Disabled')}</option>
+    </select></label>
+   <label>${t('מיון','Sort')}
+    <select id="regSort">
+     <option value="name" ${regState.sort==='name'?'selected':''}>${t('לפי שם','By name')}</option>
+     <option value="date" ${regState.sort==='date'?'selected':''}>${t('לפי תאריך הנפקה','By issue date')}</option>
+    </select></label>
+  </div>
+  <p style="display:flex;gap:8px;flex-wrap:wrap">
+   <button type="button" id="regShowAll">${regState.showAll?t('הסתרת כל הסיסמאות','Hide all passwords'):t('הצגת כל הסיסמאות','Show all passwords')}</button>
+   <button type="button" id="regDownload">${t('הורדת גיבוי מאגר (JSON)','Download registry backup (JSON)')}</button>
+   <label style="display:inline-flex;align-items:center;gap:6px">${t('ייבוא קובץ גיבוי','Import backup file')}
+    <input id="regFile" type="file" accept="application/json,.json"></label>
+  </p>
+  <p class="note warn">⚠ ${t('הגיבוי וההדפסה מכילים סיסמאות גלויות — שמור אותם במקום בטוח ואל תשלח אותם לאיש. המאגר חי בדפדפן המנהל עד למעבר לשרת; כדי שקוד יעבוד במכשיר המשתמש עדיין נדרש בלוק הפרסום לפיצי.','The backup and printout contain visible passwords — store them safely and do not send them to anyone. The registry lives in the admin browser until a server is added; for a code to work on the user’s device, the publish block to Pitsi is still required.')}</p>`;
+ if(h2)h2.after(intro);else card.prepend(intro);
+ const tbody=card.querySelector('tbody');if(tbody)tbody.innerHTML=regRowsHTML();
+ const refresh=()=>{const tb=card.querySelector('tbody');if(tb)tb.innerHTML=regRowsHTML();};
+ const search=card.querySelector('#regSearch');
+ if(search)search.oninput=()=>{regState.q=search.value;refresh();};
+ const role=card.querySelector('#regRole');if(role)role.onchange=()=>{regState.role=role.value;refresh();};
+ const status=card.querySelector('#regStatus');if(status)status.onchange=()=>{regState.status=status.value;refresh();};
+ const sort=card.querySelector('#regSort');if(sort)sort.onchange=()=>{regState.sort=sort.value;refresh();};
+ const showAll=card.querySelector('#regShowAll');
+ if(showAll)showAll.onclick=()=>{regState.showAll=!regState.showAll;render();};
+ card.addEventListener('click',e=>{
+  const b=e.target.closest('[data-reg-show]');if(!b)return;
+  const i=+b.dataset.regShow;
+  if(regState.shown.has(i))regState.shown.delete(i);else regState.shown.add(i);
+  refresh();});
+ const dl=card.querySelector('#regDownload');
+ if(dl)dl.onclick=()=>{
+  if(!confirm(t('הקובץ מכיל את כל הסיסמאות. להוריד ולשמור במקום בטוח?','The file contains all passwords. Download and store it safely?')))return;
+  const blob=new Blob([JSON.stringify(loadUsers(),null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='car365-users-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+ const file=card.querySelector('#regFile');
+ if(file)file.onchange=()=>{
+  const f=file.files&&file.files[0];if(!f)return;
+  f.text().then(txt=>{try{const v=JSON.parse(txt);if(!Array.isArray(v))throw 0;
+    saveUsers(v);render();alert(t('המאגר יובא בהצלחה.','Registry imported successfully.'));}
+   catch(e){alert(t('הקובץ אינו גיבוי JSON תקין של משתמשים.','The file is not a valid users JSON backup.'));}});};
+ const printBtn=card.querySelector('[data-adm="print"]');
+ if(printBtn)printBtn.onclick=e=>{e.preventDefault();e.stopPropagation();
+  document.body.classList.add('print-registry');window.print();
+  setTimeout(()=>document.body.classList.remove('print-registry'),500);};
+}
+const KPI_STRIPS={
+ 1:[['מוביל השוק','Market leader','37,255','+131.6%','ג׳אקו + אומודה','Jaecoo + Omoda'],['סך מסירות','Total deliveries','300,316','+5.8%','ינואר–נובמבר 2026','Jan–Nov 2026'],['תוצרת סין','Made in China','47.2%','','141,661 יחידות','141,661 units'],['היברידי HEV','Hybrid HEV','32.3%','','ההנעה המובילה','Leading powertrain']],
+ 2:[['חשמלי ישראל','Israel BEV','13.4%','','ינואר–נובמבר 2026','Jan–Nov 2026'],['חשמלי עולם','World BEV','25.6%','','נובמבר 2026','Nov 2026'],['חשמלי סין','China BEV','52.5%','','נובמבר 2026','Nov 2026'],['פלאג־אין ישראל','Israel PHEV','24.8%','','מוביל מול העולם','Leads the world']],
+ 4:[['ירידת חשמלי','BEV depreciation','>20%','','דגמי 2024','2024 models'],['ירידת היברידי','Hybrid depreciation','9.7%','','דגמי 2024','2024 models'],['בנזין / יוקרה','Petrol / luxury','~10%','','דגמי 2024','2024 models'],['הירידה החדה','Steepest fall','-41%','','ליפמוטור T03','Leapmotor T03']],
+ 5:[['שאלות ותשובות','Q&A pairs','128','','בעברית ובאנגלית','Hebrew & English'],['סקטורים','Sectors','14','','שאלה פתוחה בכל בורד','Open question on every board'],['נתונים','Data','2026','','ינואר–נובמבר','Jan–Nov'],['עודכן','Updated','26.12.2026','','נתונים מאומתים','Verified data']],
+ 6:[['דולר יציג','USD rate','3.309 ₪','','24.12.2026','24 Dec 2026'],['פריים','Prime','4.75%','','ריבית בנק ישראל 3.25%','BoI rate 3.25%'],['מס חשמלי','BEV tax','48%','','עד 10.2.2027','Until 10 Feb 2027'],['תקרת הטבה','Benefit cap','22,000 ₪','','לרכב','Per car']],
+ 8:[['דגמים במאגר','Models listed','195','','10 סקטורים','10 sectors'],['כיסוי שוק','Market coverage','92.2%','','בסיס רישוי','Registrations basis'],['יבואן מוביל','Leading importer','24.0%','','כלמוביל','Colmobil'],['רכבי 0 ק״מ','Zero-km cars','19,036','','ינואר–נובמבר 2026','Jan–Nov 2026']],
+ 9:[['מסלולים','Plans','4','','להמחשה בלבד','Illustrative only'],['חיוב באתר','Site billing','0','','אין סליקה פעילה','No active billing'],['קוד משתמש','User code','4','','ספרות, אישי לכל משתמש','Digits, personal per user'],['מצב','Status','Private','','פיתוח פרטי','Private development']],
+ 10:[['הרוגים 2025','Killed in 2025','459','+4.6%','מול 2024','vs 2024'],['תאונות קטלניות','Fatal accidents','438','+8.1%','2025','2025'],['סף קצין בטיחות','Safety-officer threshold','40','','רכבים עד 3.5 טון','Vehicles up to 3.5t'],['הרוגים ינואר–אוגוסט','Killed Jan–Aug','299','-3.5%','2026 מול אשתקד','2026 year-on-year']],
+ 11:[['שאלות חמות','Hot questions','128','','כל סוגי השאלות','All question types'],['סקטורים','Sectors','14','','דוגמה מכל סוג','Example of each type'],['שפות','Languages','2','','עברית ואנגלית','Hebrew and English'],['שאלה פתוחה','Open question','AI','','בכל סקטור','In every sector']]
+};
+function injectKpiStrip(){
+ const mainEl=document.getElementById('main');if(!mainEl||mainEl.querySelector('.kpi-board'))return;
+ const items=KPI_STRIPS[page];if(!items)return;
+ const strip=document.createElement('div');strip.className='kpi-board';strip.setAttribute('aria-label','KPI');
+ strip.innerHTML=items.map(k=>`<div class="kpi-card">
+   <span class="kpi-label">${L?k[1]:k[0]}</span>
+   <span class="kpi-value">${k[2]}</span>
+   ${k[3]?`<span class="kpi-change ${String(k[3]).startsWith('-')?'down':''}" dir="ltr">${k[3]}</span>`:''}
+   <span class="kpi-sub">${L?k[5]:k[4]}</span></div>`).join('');
+ const h1=mainEl.querySelector('h1');
+ if(h1)h1.after(strip);else mainEl.prepend(strip);
+}
+function enhanceExistingKpis(){
+ document.querySelectorAll('.kpis>div').forEach(div=>{
+  if(div.dataset.kpiDone)return;div.dataset.kpiDone='1';div.classList.add('kpi-card');
+  const first=[...div.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
+  if(first){const s=document.createElement('span');s.className='kpi-label';s.textContent=first.textContent.trim();
+   first.replaceWith(s);}
+  div.querySelectorAll('span.up,span.down').forEach(s=>s.classList.add('kpi-change'));
+ });
+}
+function declutter(){
+ document.querySelectorAll('main .grid').forEach(grid=>{
+  if(grid.dataset.decluttered)return;
+  const sections=[...grid.children].filter(el=>el.tagName==='SECTION');
+  if(sections.length<6)return;
+  grid.dataset.decluttered='1';
+  const extra=sections.slice(4);
+  const details=document.createElement('details');details.className='more-sections';
+  details.innerHTML=`<summary>${t('עוד כלים ונתונים','More tools and data')} (${extra.length})</summary><div class="more-grid"></div>`;
+  const holder=details.querySelector('.more-grid');
+  extra.forEach(s=>holder.appendChild(s));
+  grid.appendChild(details);
+ });
+ document.querySelectorAll('.oq-card').forEach(card=>{
+  if(card.dataset.chipsDone)return;card.dataset.chipsDone='1';
+  const chips=card.querySelectorAll('.oq-chip');
+  if(chips.length>8){
+   const btn=document.createElement('button');btn.type='button';btn.className='oq-chip';
+   btn.textContent=t('עוד דוגמאות…','More examples…');
+   btn.onclick=()=>{card.classList.toggle('show-all-chips');
+    btn.textContent=card.classList.contains('show-all-chips')?t('פחות דוגמאות','Fewer examples'):t('עוד דוגמאות…','More examples…');};
+   chips[chips.length-1].after(btn);
+  }
+ });
+}
+const _renderRegistryKpi=render;
+render=function(){
+ _renderRegistryKpi();
+ if(typeof session!=='undefined'&&!session)return;
+ enhanceExistingKpis();
+ injectKpiStrip();
+ declutter();
+ enhanceRegistry();
+};
+render();
+</script>
+
 </body>
 </html>
