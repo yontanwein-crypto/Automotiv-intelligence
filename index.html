@@ -865,7 +865,7 @@ function qaFilter(data,topics,prefix){
 }
 function pageQuestions(){
  const counts={};QA100.forEach(x=>counts[x[0]]=(counts[x[0]]||0)+1);
- return `<div class="card"><h2>${t('בורד שאלות — 100 שאלות חמות מעולם הרכב','Questions Board — 100 hot car-world questions')}</h2>
+ return `<div class="card"><h2>${t('בורד שאלות — שאלות חמות מעולם הרכב','Questions Board — hot car-world questions')}</h2>
  <p class="note">${t('שאלות פתוחות בכל נושאי עולם הרכב, עם תשובות מוכנות ומבוססות מקורות. חפשו חופשי או סננו לפי נושא, ולחצו על שאלה כדי לפתוח את התשובה. התשובות הן מידע כללי ואינן ייעוץ מקצועי, משפטי או מיסויי; נתון שמשתנה יש לבדוק מול המקור העדכני.','Open questions across all car-world topics, with ready, source-based answers. Search freely or filter by topic, and tap a question to open its answer. Answers are general information, not professional, legal or tax advice; verify changing figures against the current source.')}</p>
  <p class="note">${Object.keys(QA_TOPICS).map(k=>QA_TOPICS[k][L]+': '+(counts[k]||0)).join(' · ')}</p>
  ${qaList(QA100,QA_TOPICS,'qa')}</div>`;
@@ -1407,6 +1407,164 @@ render=function(){
  else if(chip)chip.remove();
  scrubSources();
  if(!session)showGate();
+};
+render();
+</script>
+<style>
+.oq-card{border:2px solid var(--teal,#087f86)}
+.oq-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.oq-row input{flex:1 1 240px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.oq-row button,.oq-chip{cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--card);color:var(--ink);font:inherit}
+.oq-ask{background:linear-gradient(135deg,#1e7bff,#0a5c7a)!important;color:#fff!important;border-color:transparent!important;font-weight:700}
+.oq-chip{font-size:13px;margin:3px 2px}
+.oq-chip:hover,.oq-row button:hover{border-color:var(--teal,#087f86)}
+.oq-ans{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+</style>
+<script>
+/* ===== Open questions in every sector + answer engine (added 26.12.2026) ===== */
+/* Extra example Q&A pairs, anchored only to verified figures already on site */
+const QA_EXTRA=[
+['market','כמה רכבים נמסרו בישראל בינואר–נובמבר 2026?','How many cars were delivered in Israel in Jan–Nov 2026?','נמסרו 300,316 רכבים, עלייה של 5.8% מול התקופה המקבילה ב־2025.','300,316 cars were delivered, up 5.8% vs Jan–Nov 2025.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['market','איזה יבואן מוביל את השוק?','Which importer leads the market?','כלמוביל מובילה עם 72,179 מסירות, 24.0% מהשוק בינואר–נובמבר 2026; חמשת היבואנים המובילים מחזיקים יחד 71.4%.','Colmobil leads with 72,179 deliveries, 24.0% of the Jan–Nov 2026 market; the top five importers hold 71.4% together.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['ev','מה נתח החשמליות מול הפלאג־אין בישראל?','What is the BEV vs PHEV share in Israel?','בינואר–נובמבר 2026: חשמלי מלא 13.4% (40,303), פלאג־אין 24.8% (74,583), היברידי 32.3%. הפלאג־אין עקף את החשמלי.','Jan–Nov 2026: full electric 13.4% (40,303), plug-in 24.8% (74,583), hybrid 32.3%. Plug-in overtook electric.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['ev','עד מתי תקפה הטבת מס החשמלי?','Until when is the EV tax benefit valid?','מס קנייה 48% עם תקרת הטבה 22,000 ₪ תקף עד 10.2.2027, והתאריך הקובע הוא הרשימון. אחר כך השיעור טרם נקבע.','Purchase tax of 48% with a NIS 22,000 benefit cap applies until 10.2.2027, governed by the customs declaration date. The later rate is not yet set.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['tax','מה יקרה למחיר חשמלי אם ההטבה תפקע?','What happens to EV prices if the benefit expires?','פקיעה מלאה שווה עד +25,960 ₪ כולל מע״מ לרכב (22,000 ₪ הטבה + 18% מע״מ). זהו חישוב, לא החלטה שהתקבלה.','Full expiry is worth up to +NIS 25,960 incl. VAT per car (NIS 22,000 benefit + 18% VAT). This is a calculation, not a decision taken.','חישוב מעוגן באתר, עודכן 26.12.2026','Anchored site calculation, updated 26.12.2026'],
+['tax','האם מס הנסועה כבר בתוקף?','Is the mileage tax already in force?','לא. מדובר בהצעה בלבד, כ־15 אגורות לק״מ לחשמלי מלא לפי דיווחים, בלי חקיקה ובלי תאריך כניסה לתוקף.','No. It is a proposal only, about 15 agorot/km for full EVs per reports, with no legislation and no entry date.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['leasing','מה נתח הליסינג וההשכרה מהמסירות?','What share of deliveries goes to leasing and rental?','38.4% מהמסירות בינואר–נובמבר 2026, 115,253 רכבים; 49.1% נרכשו בידי חברות.','38.4% of Jan–Nov 2026 deliveries, 115,253 cars; 49.1% were bought by companies.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['leasing','למה ערך שיורי חשוב בתמחור ליסינג?','Why does residual value matter in lease pricing?','הערך השיורי הוא שווי הרכב הצפוי בסוף התקופה. לדוגמה, רכב ב־150,000 ₪ ששווה 75,000 ₪ אחרי 3 שנים הוא 50% שיורי; אם בפועל יימכר בפחות, ההפרש יוצא מכיס חברת הליסינג.','Residual value is the expected end-of-term car value. E.g. a NIS 150,000 car worth NIS 75,000 after 3 years is 50% residual; if it sells for less, the leasing company absorbs the gap.','הסבר ודוגמה, עודכן 26.12.2026','Explanation and example, updated 26.12.2026'],
+['rental','כמה רכבי 0 ק״מ יש בשוק?','How many zero-km cars are in the market?','19,036 רכבי 0 ק״מ נרשמו בינואר–נובמבר 2026, כמחציתם מקבוצת צ׳רי — לחץ מלאי שמשפיע גם על השכרה וליסינג.','19,036 zero-km cars were registered in Jan–Nov 2026, about half from the Chery group — inventory pressure affecting rental and leasing too.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['rental','איך מחשבים נקודת איזון תפוסה להשכרה?','How is rental occupancy break-even calculated?','נקודת האיזון היא העלות הקבועה החודשית חלקי (מחיר יום פחות עלות משתנה ליום). במחשבון בבורד 360 כל הקלטים ניתנים לעריכה; אין באתר נתון שוק מאומת לתפוסה.','Break-even is monthly fixed cost divided by (daily rate minus variable cost per day). All inputs are editable in the 360 board calculator; the site claims no verified market occupancy figure.','מודל מחשבון באתר, עודכן 26.12.2026','Site calculator model, updated 26.12.2026'],
+['used','אילו דגמים איבדו הכי הרבה ערך?','Which models lost the most value?','דגמי 2024, ינואר–נובמבר 2026: ליפמוטור T03 ‎-41%‎, סקייוול ET5 ‎-37%‎, פיאט 500e וב־BYD דולפין ‎-35%‎. לשם השוואה, יאריס היברידית +4.5%.','2024 models, Jan–Nov 2026: Leapmotor T03 -41%, Skywell ET5 -37%, Fiat 500e and BYD Dolphin -35%. By contrast, hybrid Yaris +4.5%.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['used','כמה יורד ערך חשמלי מול היברידי?','How fast do EVs depreciate vs hybrids?','דגמי 2024 בינואר–נובמבר 2026: חשמלי מעל 20% בממוצע, בנזין/יוקרה כ־10%, היברידי 9.7%.','2024 models in Jan–Nov 2026: electric over 20% on average, petrol/luxury about 10%, hybrid 9.7%.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['importers','מה לחץ המלאי אצל היבואנים?','What is importer inventory pressure?','הערכת ענף מדצמבר 2026: 110–115 אלף רכבים טרם שוחררו מהמכס, בנוסף ל־19,036 רכבי 0 ק״מ. זו הערכה, לא נתון רשמי.','Industry estimate from Dec 2026: 110–115k cars not yet customs-cleared, plus 19,036 zero-km cars. This is an estimate, not an official figure.','הערכת ענף באתר, עודכן 26.12.2026','Industry estimate on site, updated 26.12.2026'],
+['importers','איך משפיע הדולר על מחיר רכב מיובא?','How does the dollar affect an imported car price?','בדוגמת המחשבון: עלייה של 10 אגורות בדולר על רכב חייב במס של 20,000$ מוסיפה כ־3,493 ₪ למחיר, כולל מס קנייה ומע״מ, בהנחת גלגול מלא.','In the calculator example: a NIS 0.10 dollar rise on a $20,000 taxable car adds about NIS 3,493, incl. purchase tax and VAT, assuming full pass-through.','מודל מחשבון באתר, עודכן 26.12.2026','Site calculator model, updated 26.12.2026'],
+['china_eu','מה נתח הרכב מתוצרת סין בישראל?','What share of Israeli cars is made in China?','47.2% מהמסירות בינואר–נובמבר 2026, 141,661 יחידות.','47.2% of Jan–Nov 2026 deliveries, 141,661 units.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['china_eu','ישראל מובילה או מפגרת בחשמלי מול העולם?','Does Israel lead or lag the world on EVs?','מפגרת בחשמלי מלא: 13.4% בישראל מול 25.6% בעולם בנובמבר 2026, אבל מובילה בפלאג־אין: 24.8% מול 8.6% בעולם.','It lags on full electric: 13.4% in Israel vs 25.6% worldwide in Nov 2026, but leads on plug-in: 24.8% vs 8.6% worldwide.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['safety','כמה הרוגים בתאונות דרכים ב־2025?','How many road deaths were there in 2025?','459 הרוגים ב־2025, עלייה של 4.6% מול 439 ב־2024, לפי נתונים סופיים.','459 killed in 2025, up 4.6% vs 439 in 2024, per final data.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['safety','מאיזה גודל צי חייבים קצין בטיחות?','From what fleet size is a safety officer required?','לפי תקנה 579: 40 רכבים פרטיים/עבודה/מסחריים עד 3,500 ק״ג, כולל ליסינג; 20 לאוטובוס/מונית/מסחרי מעל 3,500 ק״ג. מידע כללי, לא ייעוץ משפטי.','Under Regulation 579: 40 private/work/commercial vehicles up to 3,500 kg, incl. leasing; 20 for bus/taxi/commercial over 3,500 kg. General information, not legal advice.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['maintenance','מה מחיר החשמל הביתי לטעינה?','What is household electricity price for charging?','63.52 אגורות לקוט״ש כולל מע״מ, מ־1.7.2026. בנזין 95 בשירות עצמי: עד 7.61 ₪ לליטר בדצמבר 2026.','63.52 agorot/kWh incl. VAT, from 1.7.2026. Self-service 95 petrol: cap NIS 7.61/litre in Dec 2026.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['maintenance','כמה ק״מ נוסע רכב ליסינג ממוצע בשנה?','How many km does an average leasing car drive per year?','ברירת המחדל במחשבוני האתר היא 26,400 ק״מ בשנה לרכב ליסינג חדש ממוצע, והיא ניתנת לעריכה בכל מחשבון.','The site calculators default to 26,400 km/year for an average new leasing car, editable in every calculator.','הנחת מודל באתר, עודכן 26.12.2026','Site model assumption, updated 26.12.2026'],
+['finance','מה ריבית בנק ישראל והפריים?','What are the Bank of Israel rate and prime?','ריבית בנק ישראל 3.25%, פריים 4.75%, נכון לדצמבר 2026; החלטת הריבית הבאה 4.1.2027.','Bank of Israel rate 3.25%, prime 4.75%, as of Dec 2026; next rate decision 4.1.2027.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['finance','כמה מוסיפה עליית ריבית של נקודה לתשלום?','How much does a 1-point rate rise add to payment?','בדוגמת המחשבון, מימון של 150,000 ₪ ל־36 חודשים: עלייה של נקודת אחוז מוסיפה כ־68 ₪ לחודש.','In the calculator example, NIS 150,000 financing over 36 months: a 1-point rise adds about NIS 68/month.','מודל מחשבון באתר, עודכן 26.12.2026','Site calculator model, updated 26.12.2026'],
+['insurance','מה מכסה ביטוח החובה?','What does compulsory insurance cover?','ביטוח החובה מכסה נזקי גוף בלבד, באחריות מוחלטת, והוא הביטוח היחיד הנדרש בחוק. צד שלישי ומקיף עוסקים בנזקי רכוש.','Compulsory insurance covers bodily injury only, under strict liability, and is the only legally required cover. Third-party and comprehensive concern property damage.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['insurance','האם ביטוח מקיף חובה בחוק?','Is comprehensive insurance legally required?','לא. רק ביטוח החובה לנזקי גוף נדרש בחוק; מקיף וצד שלישי הם כיסויי רכוש לפי הפוליסה שנרכשה.','No. Only compulsory bodily-injury insurance is legally required; comprehensive and third-party are property covers per the purchased policy.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['fleet','איזה סוג הנעה כדאי לצי ל־48 חודשים?','Which powertrain suits a 48-month fleet?','בברירות המחדל של מחשבון ה־TCO בבורד 360, חשמלי היה הזול ביותר לאורך 48 חודשים ובנזין היקר ביותר — אבל התוצאה תלויה בהנחות הערך השיורי והמחיר, ולכן יש להריץ את המחשבון בנתוני העסקה שלכם.','At the 360 board TCO defaults, electric was cheapest over 48 months and petrol dearest — but the result depends on residual and price assumptions, so run the calculator with your deal inputs.','מודל מחשבון באתר, עודכן 26.12.2026','Site calculator model, updated 26.12.2026'],
+['fleet','מה שווי השימוש לרכב צמוד?','What is company-car usage value?','הפחתות שווי השימוש בתוקף עד 31.12.2028; ב־2026: חשמלי 1,380 ₪, פלאג־אין 1,150 ₪, היברידי 580 ₪ לחודש.','Usage-value reductions apply until 31.12.2028; in 2026: electric NIS 1,380, plug-in NIS 1,150, hybrid NIS 580 per month.','נתון מאומת באתר, עודכן 26.12.2026','Verified site figure, updated 26.12.2026'],
+['future','האם היברידי ייעלם אחרי 2035?','Will hybrids disappear after 2035?','לפי ההצעה האירופית לרכך את היעד ל־90% הפחתת CO2 במקום 100%, פלאג־אין ומנועי בעירה יישארו אחרי 2035. זו הצעה, לא החלטה סופית.','Under the European proposal to soften the target to a 90% CO2 cut instead of 100%, plug-in and combustion would remain after 2035. This is a proposal, not a final decision.','דיווח באתר, עודכן 26.12.2026','Reported on site, updated 26.12.2026'],
+['future','לאן הולך שוק הרכב הישראלי ב־2027?','Where is the Israeli car market heading in 2027?','אין תחזית מאומתת באתר. הגורמים שיזיזו את 2027: פקיעת הטבת החשמלי ב־10.2.2027, מס ירוק היברידי חדש, ריבית ודולר, ולחץ מלאי יבואנים. השתמשו במתכנן התרחישים בבורד 360, המסומן כתרחישים ולא כתחזית.','The site has no verified forecast. 2027 drivers: EV benefit expiry on 10.2.2027, new hybrid green tax, interest and dollar, and importer inventory pressure. Use the 360 scenario planner, labelled scenarios, not forecast.','הערכה מסומנת באתר, עודכן 26.12.2026','Labelled assessment on site, updated 26.12.2026']
+];
+QA_EXTRA.forEach(x=>QA100.push(x));
+
+const OQ_SECTOR_TOPICS={0:['market','ev'],1:['market','importers'],2:['china_eu','ev'],3:['leasing','rental'],4:['used'],5:null,6:['leasing','tax','finance'],7:['leasing','finance','fleet'],8:['market','importers','used'],9:['leasing','rental'],10:['safety'],11:null};
+const OQ_SYN={'חשמלי':'ev electric bev','חשמלית':'ev electric','פלאג':'phev plug','היברידי':'hybrid hev','מס':'tax','נסועה':'mileage','ליסינג':'leasing lease','השכרה':'rental rent','שיורי':'residual','ערך':'value residual','ירידת':'depreciation','משומש':'used','סוללה':'battery','טעינה':'charging','ריבית':'interest rate','דולר':'dollar usd','יבואן':'importer','בטיחות':'safety','קצין':'officer','ביטוח':'insurance','צמיגים':'tyres tires','תחזוקה':'maintenance','צי':'fleet','סין':'china','אירופה':'europe','רשימון':'customs','מחיר':'price pricing','תמחור':'pricing price','תפוסה':'occupancy utilisation','גרט':'scrap','רישוי':'licensing fee','שווי':'usage value','שימוש':'usage'};
+const OQ_STOP=new Set('מה מי איך כמה האם למה מתי איפה איזה איזו של את על עם בלי זה זו הוא היא אני אנחנו יש אין לא כן גם רק או ו the a an is are what how much many when why who which in of to for and or do does'.split(' '));
+const oqNorm=s=>(s||'').toLowerCase().replace(/[״"׳'.,?!:;()\[\]{}|/\\_-]/g,' ').replace(/\s+/g,' ').trim();
+const oqTokens=s=>oqNorm(s).split(' ').filter(w=>w.length>1&&!OQ_STOP.has(w));
+function oqScore(query,item,boostTopics){
+ const q=oqTokens(query);if(!q.length)return 0;
+ const qText=oqNorm(item[1]+' '+item[2]),aText=oqNorm(item[3]+' '+item[4]);
+ let score=0,matched=0;
+ q.forEach(w=>{
+  const syn=(OQ_SYN[w]||'').split(' ').filter(Boolean);
+  const forms=[w,...syn];
+  let hit=0;
+  forms.forEach(f=>{if(qText.includes(f))hit=Math.max(hit,3);else if(aText.includes(f))hit=Math.max(hit,1);});
+  if(hit){matched++;score+=hit;}
+ });
+ if(boostTopics&&boostTopics.includes(item[0]))score+=2;
+ return matched?score+(matched===q.length?2:0):0;
+}
+function oqStripSources(txt){
+ if(typeof isAdmin==='function'&&isAdmin())return txt;
+ return txt.replace(/\s*\((?:מקור|Source)[:：][^)]*\)/g,'').replace(/\s*(?:מקור|Source)[:：][^.]*\./g,'');
+}
+const OQ_KEY='car365_open_questions';
+const oqLoad=()=>{try{return JSON.parse(localStorage.getItem(OQ_KEY)||'[]')}catch(e){return[]}};
+function oqSave(entry){try{const l=oqLoad();l.unshift(entry);localStorage.setItem(OQ_KEY,JSON.stringify(l.slice(0,200)))}catch(e){}}
+function oqExamplesFor(pg){
+ let items=[];
+ if(pg===5||pg===11){ /* AI analyst + questions board: one example per question type */
+  Object.keys(QA_TOPICS).forEach(tp=>{const f=QA100.find(x=>x[0]===tp);if(f)items.push(f);});
+ }else{
+  const topics=OQ_SECTOR_TOPICS[pg]||['market'];
+  topics.forEach(tp=>{QA100.filter(x=>x[0]===tp).slice(0,3).forEach(x=>items.push(x));});
+  if(pg===10&&typeof SAFETY_QA!=='undefined')SAFETY_QA.slice(0,4).forEach(x=>items.push(x));
+ }
+ return items.slice(0,14);
+}
+function oqBoxHTML(pg){
+ const sector=pages[pg]?pages[pg][L]:'';
+ const chips=oqExamplesFor(pg).map(x=>`<button type="button" class="oq-chip" data-oq-example="${(L?x[2]:x[1]).replace(/"/g,'&quot;')}">${L?x[2]:x[1]}</button>`).join('');
+ return `<div class="card oq-card" id="oqCard">
+ <h2>${t('שאלה פתוחה ל־AI','Open question to the AI')} · ${sector}</h2>
+ <p class="note">${t('שאלו כל שאלה חופשית על הסקטור הזה, בעברית או באנגלית. התשובה נבנית מהשאלות והנתונים המאומתים שכבר באתר.','Ask any free question about this sector, in Hebrew or English. The answer is built from the verified questions and data already on the site.')}</p>
+ <div class="oq-row">
+  <input id="oqInput" type="text" autocomplete="off" aria-label="${t('שאלה פתוחה','Open question')}" placeholder="${t('למשל: מה הסיכון בערך שיורי של חשמלי בליסינג ל־48 חודשים?','e.g. What is the residual risk of an EV on a 48-month lease?')}">
+  <button type="button" class="oq-ask" id="oqAsk">${t('שאל','Ask')}</button>
+ </div>
+ <div aria-label="${t('דוגמאות לשאלות','Example questions')}"><b>${t('דוגמאות לשאלות:','Example questions:')}</b><br>${chips}</div>
+ <div id="oqAnswer" aria-live="polite"></div>
+ <p class="note">${t('התשובות נוצרות אוטומטית מתוכן האתר ועשויות להכיל שגיאות או מידע שאינו מעודכן. אין לקבל החלטה עסקית מהותית על בסיס תשובת AI בלבד ללא אימות; המידע אינו ייעוץ מקצועי, משפטי או מיסויי.','Answers are generated automatically from site content and may contain errors or outdated information. Do not make a material business decision on an AI answer alone without verification; this is not professional, legal or tax advice.')}</p>
+ </div>`;
+}
+function oqAnswer(query,pg){
+ const out=document.getElementById('oqAnswer');if(!out)return;
+ const pool=QA100.map(x=>({x,kind:'qa'})).concat((typeof SAFETY_QA!=='undefined'?SAFETY_QA:[]).map(x=>({x,kind:'safety'})));
+ const boost=OQ_SECTOR_TOPICS[pg];
+ const scored=pool.map(o=>({o,s:oqScore(query,o.x,boost)})).filter(r=>r.s>0).sort((a,b)=>b.s-a.s);
+ const top=scored[0];
+ const matched=!!(top&&top.s>=4);
+ oqSave({q:query,sector:pages[pg]?pages[pg][0]:'',matched,at:new Date().toISOString(),user:(typeof session!=='undefined'&&session)?session.name:'',role:(typeof session!=='undefined'&&session)?session.role:''});
+ if(!matched){
+  const closest=scored.slice(0,3).map(r=>r.o.x);
+  const ex=oqExamplesFor(pg).slice(0,5);
+  out.innerHTML=`<div class="oq-ans"><p><b>${t('לא מצאתי תשובה מאומתת לשאלה הזו באתר.','I could not find a verified answer to this question on the site.')}</b> ${t('השאלה נשמרה ותוצג למנהל המערכת באזור המנהל, כדי שניתן יהיה להוסיף לה תשובה. בינתיים נסו אחד מהנושאים הקרובים או אחת הדוגמאות:','The question was saved and will be shown to the system admin in the Admin Area, so an answer can be added. Meanwhile try a closest topic or an example:')}</p>
+  ${(closest.length?closest:ex).map(x=>`<button type="button" class="oq-chip" data-oq-example="${(L?x[2]:x[1]).replace(/"/g,'&quot;')}">${L?x[2]:x[1]}</button>`).join('')}</div>`;
+  return;
+ }
+ const best=top.o.x;
+ const related=scored.slice(1,4).map(r=>r.o.x);
+ const topicName=(QA_TOPICS[best[0]]||SQ_TOPICS[best[0]]||['',''])[L];
+ out.innerHTML=`<div class="oq-ans">
+ <p class="note">${t('נושא','Topic')}: ${topicName} · ${t('בהקשר','in context of')}: ${pages[pg][L]}</p>
+ <p><b>${L?best[2]:best[1]}</b></p>
+ <p>${oqStripSources(L?best[4]:best[3])}</p>
+ ${(typeof isAdmin==='function'&&isAdmin())?`<p class="note">${t('מקור: ','Source: ')}${L?best[6]:best[5]}</p>`:''}
+ ${related.length?`<p><b>${t('שאלות המשך קשורות:','Related follow-up questions:')}</b><br>${related.map(x=>`<button type="button" class="oq-chip" data-oq-example="${(L?x[2]:x[1]).replace(/"/g,'&quot;')}">${L?x[2]:x[1]}</button>`).join('')}</p>`:''}
+ </div>`;
+}
+function oqAdminHTML(){
+ const list=oqLoad();
+ const rows=list.map(e=>`<tr><td>${e.q.replace(/</g,'&lt;')}</td><td>${e.sector||''}</td><td>${e.matched?t('נענתה','Answered'):t('ללא תשובה','Unanswered')}</td><td>${(e.user||'')}${e.role?' · '+e.role:''}</td><td dir="ltr">${(e.at||'').slice(0,16).replace('T',' ')}</td></tr>`).join('');
+ return `<div class="card"><h2>${t('שאלות פתוחות שהתקבלו','Open questions received')} (${list.length})</h2>
+ <p class="note">${t('שאלות פתוחות שהמשתמשים שאלו בכל הסקטורים, כולל שאלות ללא תשובה מאומתת. מגבלה: הרשימה נשמרת בדפדפן שבו נשאלה השאלה בלבד, עד למעבר לשרת.','Open questions users asked in every sector, including unanswered ones. Limit: the list is kept only in the browser where the question was asked, until a server is added.')}</p>
+ <div class="scroll"><table><thead><tr><th>${t('שאלה','Question')}</th><th>${t('סקטור','Sector')}</th><th>${t('סטטוס','Status')}</th><th>${t('משתמש','User')}</th><th>${t('מועד','Time')}</th></tr></thead>
+ <tbody>${rows||`<tr><td colspan="5">${t('עדיין לא התקבלו שאלות פתוחות בדפדפן זה.','No open questions received in this browser yet.')}</td></tr>`}</tbody></table></div>
+ <p><button type="button" id="oqClear">${t('ניקוי הרשימה','Clear list')}</button></p></div>`;
+}
+const _renderOQ=render;
+render=function(){
+ _renderOQ();
+ const mainEl=document.getElementById('main');if(!mainEl)return;
+ if(typeof session!=='undefined'&&!session)return;
+ if(document.getElementById('oqCard'))return;
+ const isAdminPage=pages[page]&&pages[page][0]==='אזור מנהל';
+ const holder=document.createElement('div');
+ holder.innerHTML=isAdminPage?oqAdminHTML():oqBoxHTML(page);
+ const h1=mainEl.querySelector('h1');
+ if(h1&&h1.nextSibling)mainEl.insertBefore(holder.firstElementChild,h1.nextSibling);
+ else mainEl.prepend(holder.firstElementChild);
+ const askBtn=document.getElementById('oqAsk'),inp=document.getElementById('oqInput');
+ const doAsk=()=>{const v=(inp.value||'').trim();if(v)oqAnswer(v,page);};
+ if(askBtn)askBtn.onclick=doAsk;
+ if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter')doAsk();});
+ mainEl.querySelectorAll('[data-oq-example]').forEach(b=>b.onclick=()=>{
+  if(inp)inp.value=b.getAttribute('data-oq-example');
+  oqAnswer(b.getAttribute('data-oq-example'),page);
+  const card=document.getElementById('oqCard');if(card)card.scrollIntoView({behavior:'smooth',block:'start'});
+ });
+ const clr=document.getElementById('oqClear');
+ if(clr)clr.onclick=()=>{try{localStorage.removeItem(OQ_KEY)}catch(e){}render();};
 };
 render();
 </script>
