@@ -2335,5 +2335,211 @@ render=function(){
 render();
 </script>
 
+<script>
+/* ===== Car365 real server (Supabase) =====
+   Fill SERVER_CONFIG with the Supabase project URL + anon (publishable) key
+   to go live. Until then the site keeps the previous local mode.
+   The anon key is public by design: tables are locked (RLS + revoked),
+   and every RPC enforces admin/session auth server-side. Never put the
+   service_role key here. */
+const SERVER_CONFIG={url:'',anonKey:''};
+(function(){
+ let cfg={...SERVER_CONFIG};
+ try{const local=JSON.parse(localStorage.getItem('car365_server_config')||'null');
+  if(!cfg.url&&local&&local.url&&local.anonKey)cfg=local;}catch(e){}
+ const ON=!!(cfg.url&&cfg.anonKey);
+ const TOKEN_KEY='car365_server_token';
+ const token=()=>{try{return localStorage.getItem(TOKEN_KEY)||''}catch(e){return ''}};
+ const setToken=v=>{try{v?localStorage.setItem(TOKEN_KEY,v):localStorage.removeItem(TOKEN_KEY)}catch(e){}};
+ let fingerprint='';try{fingerprint=localStorage.getItem('car365_device_id')||'';
+  if(!fingerprint){fingerprint='dev-'+Math.random().toString(36).slice(2)+Date.now().toString(36);
+   localStorage.setItem('car365_device_id',fingerprint);}}catch(e){fingerprint='dev-unknown';}
+ async function rpc(name,args){
+  const r=await fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/rpc/'+name,{
+   method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.anonKey,
+    Authorization:'Bearer '+cfg.anonKey},body:JSON.stringify(args||{})});
+  const data=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((data&&(data.message||data.error))||('HTTP '+r.status));
+  return data;
+ }
+ /* Server settings card (visible to admin until server is configured) */
+ const _renderCfg=render;
+ render=function(){_renderCfg();
+  try{if(typeof legalDoc!=='undefined'&&legalDoc==='privacy'){
+   const doc=document.querySelector('.legal-doc');
+   if(doc&&!doc.querySelector('.server-privacy-note')){
+    const n=document.createElement('div');n.className='server-privacy-note';
+    n.innerHTML='<h3>'+t('עדכון שרת משתמשים','User server update')+'</h3><p>'+(ON
+     ?t('הופעל שרת משתמשים (Supabase): שם המשתמש, סוגו, ארגון אם נמסר, קוד הגישה, סטטוס, מועדי כניסה וספירת כניסות נשמרים במסד נתונים בשרת לצורך מתן גישה, אבטחה וביטול גישה. אסימון כניסה זכורה נשמר בדפדפן המשתמש. הספק הוא מעבד מידע; לפני פעילות מסחרית ייחתם הסכם עיבוד מידע וייבדקו מיקום הנתונים, גיבוי ותקופת שמירה.','A user server is active (Supabase): user name, type, organisation if provided, access code, status, entry times and entry counts are stored in a server database for access, security and revocation. A remembered-login token is stored in the user browser. The provider is a data processor; before commercial activity a data-processing agreement will be signed and data location, backup and retention reviewed.')
+     :t('הוכן שרת משתמשים (Supabase) אך טרם הופעל. עם הפעלתו יישמרו בשרת שם, סוג משתמש, ארגון אם נמסר, קוד גישה, סטטוס, מועדי וספירת כניסות, לצורך גישה ואבטחה; המדיניות תעודכן לפני ההפעלה המסחרית.','A user server (Supabase) has been prepared but is not yet active. When activated, name, user type, organisation if provided, access code, status, entry times and counts will be stored on the server for access and security; this policy will be updated before commercial activation.'))+'</p>';
+    doc.appendChild(n);}}}catch(e){}
+  if(typeof isAdmin!=='function'||!isAdmin())return;
+  const card=document.getElementById('userRegistry');if(!card)return;
+  if(document.getElementById('serverCfgCard'))return;
+  const box=document.createElement('div');box.id='serverCfgCard';box.className='card';
+  box.style.cssText='border:3px solid '+(ON?'#16a34a':'#f5b301')+';margin:14px 0';
+  box.innerHTML=ON
+   ?'<h3>🟢 '+t('השרת פעיל — משתמשים נשמרים בשרת ועובדים מיד בכל מכשיר','Server active — users are saved on the server and work immediately on any device')+'</h3><p class="note">'+t('אין צורך בבלוק פרסום. יצירה, השבתה ומחיקה מתעדכנות מיד בכל המכשירים, וכניסות נספרות בשרת.','No publish block needed. Create, disable and delete update immediately on all devices, and entries are counted on the server.')+'</p>'
+   :'<h3>🟡 '+t('השרת מוכן בקוד — ממתין לחיבור Supabase','Server code ready — waiting for Supabase connection')+'</h3><p class="note">'+t('עד לחיבור, המשתמשים נשמרים בדפדפן זה בלבד. לחיבור: פתח חשבון Supabase חינמי, צור פרויקט, הדבק את קובץ server/supabase-setup.sql ב־SQL Editor והרץ, ואז שלח לפיצי את Project URL ואת anon key — הוא יחבר את האתר לכולם.','Until connected, users are saved in this browser only. To connect: open a free Supabase account, create a project, paste server/supabase-setup.sql in the SQL Editor and run it, then send Pitzi the Project URL and anon key — he will connect the site for everyone.')+'</p>';
+  card.prepend(box);
+  if(ON){
+   /* hide publish-block UI: no longer needed */
+   card.querySelectorAll('[data-adm="publish"]').forEach(b=>b.style.display='none');
+   const steps=card.querySelectorAll('.reg-steps li');if(steps[2])steps[2].style.display='none';
+   /* entry counts in the users table */
+   const users=loadUsers();
+   card.querySelectorAll('tbody tr').forEach(row=>{
+    const edit=row.querySelector('[data-adm="edit"]');if(!edit)return;
+    const u=users[+edit.dataset.i];if(!u||row.querySelector('.srv-entries'))return;
+    const cell=row.children[4];if(!cell)return;
+    const s=document.createElement('span');s.className='srv-entries';
+    s.textContent=' · '+t('כניסות','entries')+': '+(u.entry_count||0);
+    cell.appendChild(s);});
+  }
+ };
+ if(!ON)return;
+ /* ---- server mode ---- */
+ let cache=[],cacheReady=false,fetching=false;
+ const origLoadUsers=loadUsers;
+ loadUsers=function(){return cache;};
+ saveUsers=function(next){
+  const prev=cache;cache=next;
+  const nextIds=new Set(next.map(u=>u.id).filter(Boolean));
+  prev.forEach(u=>{if(u.id&&!nextIds.has(u.id))
+   rpc('car365_admin_delete',{p_token:token(),p_id:u.id}).then(()=>refreshUsers(true)).catch(()=>refreshUsers(true));});
+  next.forEach(u=>{const old=prev.find(x=>x.id&&x.id===u.id);
+   if(old&&old.active!==u.active)
+    rpc('car365_admin_set_active',{p_token:token(),p_id:u.id,p_active:u.active})
+     .then(()=>refreshUsers(true)).catch(()=>refreshUsers(true));});
+ };
+ async function refreshUsers(force){
+  if(fetching||!token())return;fetching=true;
+  try{const d=await rpc('car365_admin_list',{p_token:token()});
+   if(d&&d.ok){const changed=JSON.stringify(d.users)!==JSON.stringify(cache);
+    cache=d.users||[];cacheReady=true;
+    if(changed||force)render();}
+  }catch(e){}finally{fetching=false;}
+ }
+ userActivated=function(){return true;};
+ shareMessage=function(u){
+  const url=location.origin+location.pathname;
+  return L?'Hi '+u.name+', I gave you access to Car365.\nLink: '+url+'\nYour personal code: '+u.code+'\nEnter the code once, and after that entry is automatic.'
+   :'היי '+u.name+', נתתי לך גישה ל־Car365.\nהקישור: '+url+'\nהקוד האישי שלך: '+u.code+'\nנכנסים פעם אחת עם הקוד, ואחר כך הכניסה אוטומטית.';
+ };
+ allocPanelHTML=function(u){
+  const msg=shareMessage(u),wa='https://wa.me/?text='+encodeURIComponent(msg);
+  return '<h3>🎁 '+t('הקצאת סיסמה ל','Allocate password to')+' '+allocEsc(u.name)+'</h3>'
+   +'<p>'+t('הקוד האישי של','Personal code for')+' <b>'+allocEsc(u.name)+'</b>:</p>'
+   +'<div class="alloc-code" dir="ltr">'+allocEsc(u.code||'••••')+'</div>'
+   +'<span class="alloc-status done">✓ '+t('פעיל בשרת — עובד מיד בכל מכשיר','Active on server — works immediately on any device')+'</span>'
+   +'<div class="alloc-step">'+t('שלח את הסיסמה:','Send the password:')+'</div>'
+   +'<div class="alloc-msg">'+allocEsc(msg)+'</div>'
+   +'<div class="alloc-btns" style="margin-top:12px">'
+   +'<a class="alloc-btn alloc-wa" href="'+wa+'" target="_blank" rel="noopener">💬 '+t('שלח בוואטסאפ','Send on WhatsApp')+'</a>'
+   +'<button type="button" class="alloc-btn alloc-copy" data-alloc="msg" data-hash="'+u.hash+'">📋 '+t('העתק הודעה','Copy message')+'</button>'
+   +'<button type="button" class="alloc-btn alloc-ghost" data-alloc="code" data-hash="'+u.hash+'">'+t('העתק קוד בלבד','Copy code only')+'</button></div>';
+ };
+ admSave=async function(e){e.preventDefault();
+  const idx=+document.getElementById('admIdx').value;
+  const name=document.getElementById('admName').value.trim();if(!name)return;
+  let code=document.getElementById('admCode').value.trim();
+  if(!code&&idx>=0&&cache[idx])code=cache[idx].code;
+  if(!code){do{code=String(Math.floor(1000+Math.random()*9000))}while(cache.some(u=>u.code===code));}
+  if(!/^\d{4}$/.test(code)){alert(t('קוד חייב להיות 4 ספרות.','Code must be 4 digits.'));return;}
+  const kind=document.getElementById('admKind').value==='org'?'org':'private';
+  try{
+   const d=await rpc('car365_admin_upsert',{p_token:token(),
+    p_id:idx>=0&&cache[idx]?cache[idx].id:null,p_name:name,p_kind:kind,
+    p_org:kind==='org'?document.getElementById('admOrg').value.trim():'',
+    p_role:document.getElementById('admRole').value,p_code:code,
+    p_notes:document.getElementById('admNotes').value.trim()});
+   if(!d||!d.ok){alert(d&&d.error==='code_taken'
+     ?t('הקוד כבר הונפק למשתמש אחר.','This code is already issued to another user.')
+     :t('השמירה בשרת נכשלה. נסה שוב.','Saving to the server failed. Try again.'));return;}
+   await refreshUsers(true);render();
+   const saved=cache.find(u=>u.id===d.user.id)||d.user;
+   showAllocPanel(saved);
+  }catch(err){alert(t('אין חיבור לשרת כרגע. בדוק אינטרנט ונסה שוב.','No server connection right now. Check your internet and try again.'));}
+ };
+ document.addEventListener('submit',e=>{
+  if(e.target.id!=='admChange')return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const c=document.getElementById('admNewCode').value.trim();
+  if(!/^\d{4}$/.test(c))return;
+  rpc('car365_admin_change_code',{p_token:token(),p_code:c}).then(d=>{
+   alert(d&&d.ok?t('קוד המנהל הוחלף בשרת — תקף מיד בכל המכשירים.','Admin code changed on the server — effective immediately on all devices.')
+    :t('החלפת הקוד נכשלה (אולי הקוד תפוס).','Code change failed (the code may be taken).'));
+  }).catch(()=>alert(t('אין חיבור לשרת כרגע.','No server connection right now.')));
+ },true);
+ function enterServer(d){
+  session={role:d.role,name:d.name,org:d.org||''};
+  try{localStorage.removeItem(REMEMBER_KEY);}catch(e){}
+  try{sessionStorage.setItem('car365_session',JSON.stringify(session));
+      sessionStorage.setItem('car365_counted','1');}catch(e){}
+  const g=document.getElementById('gate');if(g)g.remove();
+  page=ROLES[session.role].pages[0];render();
+  if(session.role==='admin')refreshUsers(true);
+ }
+ logout=function(){
+  const tk=token();setToken('');session=null;cache=[];cacheReady=false;
+  try{sessionStorage.removeItem('car365_session');sessionStorage.removeItem('car365_counted');}catch(e){}
+  if(tk)rpc('car365_logout',{p_token:tk}).catch(()=>{});
+  render();showGate();
+ };
+ showGate=function(){
+  const old=document.getElementById('gate');if(old)old.remove();
+  const g=document.createElement('div');g.id='gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');
+  g.innerHTML='<div class="gate-card"><div class="gate-logo">Car<span class="spin360">365</span></div>'
+   +'<p class="gate-sub">'+t('בינה עסקית לעולם הרכב · כניסה בקוד אישי','Automotive business intelligence · personal code entry')+'</p>'
+   +'<label for="gateCode">'+t('קוד כניסה בן 4 ספרות','4-digit access code')+'</label><br>'
+   +'<input id="gateCode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}">'
+   +'<button id="gateBtn" type="button">'+t('כניסה','Enter')+'</button>'
+   +'<div id="gateErr" role="alert"></div>'
+   +'<p class="gate-note">'+t('הגישה ניתנת רק בקוד אישי שאושר בידי מנהל המערכת. הקוד נדרש פעם אחת בלבד במכשיר זה; לאחר מכן הכניסה אוטומטית עד ללחיצה על «יציאה». Car365 הוא פיתוח פרטי של יוני ויינברגר ואינו מייצג אף חברת ליסינג, יבואן, חברת השכרה או מעסיק.','Access is only by a personal code approved by the system admin. The code is required only once on this device; afterwards entry is automatic until you click “Log out”. Car365 is a private development by Yoni Weinberger and does not represent any leasing company, importer, rental company or employer.')+'</p></div>';
+  document.body.appendChild(g);
+  const inp=g.querySelector('#gateCode'),err=g.querySelector('#gateErr'),btn=g.querySelector('#gateBtn');
+  inp.focus();
+  const go=async()=>{
+   const code=inp.value.trim();
+   if(!/^\d{4}$/.test(code)){err.textContent=t('יש להזין 4 ספרות.','Enter 4 digits.');return;}
+   btn.disabled=true;err.textContent=t('בודק מול השרת…','Checking with the server…');
+   try{
+    const st=await rpc('car365_status',{});
+    let d;
+    if(st&&st.ok&&!st.admin_exists){
+     if(!confirm(t('זו הכניסה הראשונה לשרת. הקוד שהזנת יוגדר כקוד המנהל שלך. להמשיך?','This is the first server entry. The code you entered will become your admin code. Continue?'))){btn.disabled=false;err.textContent='';return;}
+     d=await rpc('car365_setup_admin',{p_code:code,p_name:t('מנהל מערכת','System admin')});
+    }else{
+     d=await rpc('car365_login',{p_code:code,p_fingerprint:fingerprint,
+      p_device:navigator.userAgent.slice(0,120)});
+    }
+    if(d&&d.ok&&d.token){setToken(d.token);enterServer(d);return;}
+    err.textContent=d&&d.error==='locked'
+     ?t('יותר מדי ניסיונות שגויים. נסה שוב בעוד כמה דקות.','Too many failed attempts. Try again in a few minutes.')
+     :t('קוד שגוי או שהגישה בוטלה.','Wrong code, or access was revoked.');
+    inp.select();
+   }catch(e){err.textContent=t('אין חיבור לשרת כרגע. בדוק אינטרנט ונסה שוב.','No server connection right now. Check your internet and try again.');}
+   btn.disabled=false;
+  };
+  btn.onclick=go;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+ };
+ /* remembered login: validate token with server, count entry once per browser session */
+ (async()=>{
+  session=null;
+  const tk=token();
+  if(!tk){render();return;}
+  let counted=false;try{counted=!!sessionStorage.getItem('car365_counted');}catch(e){}
+  try{
+   const d=await rpc('car365_validate',{p_token:tk,p_count:!counted,
+    p_device:navigator.userAgent.slice(0,120)});
+   if(d&&d.ok){enterServer(d);return;}
+   setToken('');
+  }catch(e){/* offline: keep token, show gate with retry message */}
+  render();
+ })();
+})();
+</script>
+
 </body>
 </html>
