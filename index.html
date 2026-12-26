@@ -50,7 +50,7 @@ td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white
 <script>
 let L=0,page=0,brand=0,plan=null,q=-1;
 const t=(h,e)=>L?e:h;
-const pages=[['תמונת מצב','Dashboard'],['שוק ישראלי','Israel market'],['ישראל מול העולם','Israel vs world'],['ליסינג והשכרה','Leasing & rental'],['רכב משומש','Used cars'],['אנליסט AI','AI analyst'],['מנויים','Plans']];
+const pages=[['תמונת מצב','Dashboard'],['שוק ישראלי','Israel market'],['ישראל מול העולם','Israel vs world'],['ליסינג והשכרה','Leasing & rental'],['רכב משומש','Used cars'],['אנליסט AI','AI analyst'],['כלי החלטות','Decision tool'],['מנויים','Plans']];
 const TOTAL=300316;
 const brands=[
 {n:['ג׳אקו + אומודה','Jaecoo + Omoda'],u:37255,d:131.6},
@@ -103,6 +103,38 @@ ${sec(t('מבנה ענף הליסינג','Leasing industry structure'),`<p>${t('
 ${sec(t('דוגמאות קיצון באותה בדיקה','Extremes in the same study'),table([t('דגם','Model'),t('שינוי ערך','Value change')],[[t('ליפמוטור T03','Leapmotor T03'),delta(-41)],[t('סקייוול ET5','Skywell ET5'),delta(-37)],[t('BYD דולפין','BYD Dolphin'),delta(-35)],[t('טויוטה יאריס היברידית','Toyota Yaris Hybrid'),delta(4.5)],[t('טויוטה לנד קרוזר','Toyota Land Cruiser'),delta(3.7)]],src('וואלה רכב לפי מחירון לוי יצחק','Walla Cars, based on Levi Yitzhak price list','https://www.walla.co.il/cars/car-news/3879183')))}</div>`,
 ()=>{const qs=[[t('מי מוביל את השוק ומי צמח הכי מהר?','Who leads the market and who grew fastest?'),t('ג׳אקו+אומודה מובילים עם 37,255 מסירות (12.4%, +131.6%). הצמיחה המהירה בעשירייה: ג׳ילי +147.8%, ואחריה ג׳אקו+אומודה.','Jaecoo+Omoda lead with 37,255 deliveries (12.4%, +131.6%). Fastest growth in the top 10: Geely +147.8%, then Jaecoo+Omoda.'),t('עובדה: איגוד יבואני הרכב, ינואר–נובמבר 2026','Fact: Importers Association, Jan–Nov 2026')],[t('מה הסיכון לחברות הליסינג?','What is the risk for leasing firms?'),t('ירידת ערך מהירה של חשמליות משומשות: מעל 20% בממוצע בינואר–נובמבר 2026 לדגמי 2024, מול 9.7% להיברידיות — סיכון ישיר לערך השיורי בצי.','Fast used-BEV depreciation: over 20% on average in Jan–Nov 2026 for 2024 models, vs. 9.7% for hybrids — a direct residual-value risk for fleets.'),t('עובדה: וואלה/לוי יצחק; ההשלכה היא הערכה','Fact: Walla/Levi Yitzhak; implication is an assessment')]];
 return sec(t('שאלות לדוגמה (תשובות מוכנות מראש, מבוססות מקורות)','Sample questions (pre-written, source-based answers)'),`<div class="bar">${qs.map((x,i)=>`<button data-q="${i}">${x[0]}</button>`).join('')}</div>${q<0?t('<p>בחרו שאלה כדי לראות תשובה.</p>','<p>Pick a question to see an answer.</p>'):`<p>${qs[q][1]}</p><p><b>${qs[q][2]}</b></p>`}`)},
+()=>`<div class="grid">
+${sec(t('מי מתחזק ומי נחלש בישראל','Who is strengthening / weakening in Israel'),table([t('כיוון','Direction'),t('מותגים','Brands'),t('שינוי מסירות מול 2025','Delivery change vs. 2025')],[
+['▲',t('ג׳ילי, ג׳אקו+אומודה, MG, BYD, טסלה','Geely, Jaecoo+Omoda, MG, BYD, Tesla'),'+147.8%, +131.6%, +63.2%, +62.4%, +41.4%'],
+['▲',t('צ׳רי','Chery'),'+12.9%'],
+['▼',t('קיה, סקודה','Kia, Skoda'),'-1.0%, -8.7%'],
+['▼',t('טויוטה, יונדאי','Toyota, Hyundai'),'-9.2%, -17.1%']])+`<p>${t('המשמעות: מרכז הכובד עובר למותגים סיניים ולפלאג־אין. רכב מתוצרת סין הוא כבר 47.2% מהמסירות, מול יפן 13.3% ודרום קוריאה 15.1%. בתמחור ליסינג, הסיכון עובר לערך השיורי של מותגים חדשים בלי היסטוריית שוק משומשות.','Implication: the centre of gravity is shifting to Chinese brands and PHEVs. China-built cars are already 47.2% of deliveries, vs. Japan 13.3% and South Korea 15.1%. In lease pricing, risk shifts to residuals of new brands with no used-market history.')}</p>`)}
+${sec(t('דגמים שמאבדים ערך מהר','Models losing value fastest'),table([t('דגם (2024)','Model (2024)'),t('ירידת ערך ינואר–נובמבר 2026','Depreciation Jan–Nov 2026')],[
+[t('ליפמוטור T03','Leapmotor T03'),'-41%'],[t('סקייוול ET5','Skywell ET5'),'-37%'],[t('פיאט 500e','Fiat 500e'),'-35%'],[t('BYD דולפין','BYD Dolphin'),'-35%'],
+[t('לשם השוואה: טויוטה יאריס היברידית','For contrast: Toyota Yaris Hybrid'),'+4.5%']],
+src('וואלה רכב לפי מחירון לוי יצחק, מדגם 115 דגמי 2024','Walla Cars / Levi Yitzhak, 115-model 2024 sample','https://www.walla.co.il/cars/car-news/3879183'))+`<p>${t('כלל אצבע מהנתונים: חשמליות קטנות/חדשות ומותגים שהייבוא שלהם נעצר מאבדים מעל 20% בשנה; היברידיות של מותגים מבוססים שומרות ערך (9.7% בממוצע).','Rule of thumb from the data: small/new BEVs and discontinued-import brands lose over 20% a year; established-brand hybrids hold value (9.7% average).')}</p>`)}
+${sec(t('רגישות: דולר, מס קנייה, ריבית','Sensitivity: dollar, purchase tax, interest'),`
+<p><b>${t('עוגנים נוכחיים','Current anchors')}:</b> ${t('דולר יציג 3.309 ₪ (24.12.2026); ריבית בנק ישראל 3.25%, פריים 4.75%; מס קנייה חשמלי 48% עם תקרת הטבה 22,000 ₪ עד 10.2.2027, מול 83% רגיל.','USD representative rate NIS 3.309 (24 Dec 2026); Bank of Israel rate 3.25%, prime 4.75%; BEV purchase tax 48% capped at NIS 22,000 benefit until 10 Feb 2027, vs. 83% standard.')}</p>
+<div class="bar">
+<label>${t('ערך רכב חייב במס ($)','Taxable car value ($)')} <input id="cif" type="number" value="20000" min="0" step="1000" style="width:110px"></label>
+<label>${t('מס קנייה %','Purchase tax %')} <input id="taxr" type="number" value="48" min="0" max="120" style="width:70px"></label>
+<label>${t('מימון ליסינג (₪)','Lease financing (NIS)')} <input id="fin" type="number" value="150000" min="0" step="10000" style="width:110px"></label>
+<label>${t('תקופה (חודשים)','Term (months)')} <input id="term" type="number" value="36" min="12" max="60" style="width:70px"></label>
+</div><p id="sens"></p>
+<p><small>${t('מודל המחשה, לא תחזית: שינוי דולר מתגלגל במלואו לערך החייב במס, בתוספת מס קנייה ומע״מ 18%, בלי מכס, זיכוי ירוק או ספיגה של היבואן. ריבית: תשלום חודשי שפיצר על סכום המימון.','Illustrative model, not a forecast: FX moves pass through fully to taxable value, plus purchase tax and 18% VAT, excluding customs, green credit or importer absorption. Interest: annuity payment on the financed amount.')}</small></p>
+${src('שער וריבית: בנק ישראל כפי שדווח 24–25.12.2026; מס: רשות המסים/ישראל טיימס 23.12.2026','FX & rate: Bank of Israel as reported 24–25 Dec 2026; tax: Tax Authority / Israel Times 23 Dec 2026','https://israeltimes.net/article/israel-car-purchase-tax-green-levy-ev-benefit-january-2027')}`)}
+${sec(t('מגמות מסין ומאירופה שיגיעו לישראל','China/Europe trends heading to Israel'),`<p>• <b>${t('סין עוברת לפלאג־אין ולהיברידי כעקיפת מכסים','China pivots to PHEV/hybrid to bypass tariffs')}</b> — ${t('באירופה המכס על חשמליות סיניות הוא 17%–35.3% נוסף על 10% בסיס, אבל היברידיות לא מכוסות. לישראל זה אומר עוד דגמי PHEV סיניים זולים — בדיוק המגמה שכבר הביאה את ה־PHEV ל־24.8% מהשוק.','In Europe, duties on Chinese BEVs add 17%–35.3% over the 10% base, but hybrids are not covered. For Israel that means more cheap Chinese PHEVs — the trend that already took PHEV to 24.8% of the market.')}</p>
+<p>• <b>${t('ייצור סיני בתוך אירופה','Chinese production inside Europe')}</b> — ${t('BYD בונה בהונגריה, צ׳רי בספרד. אם דגמים יגיעו לישראל מאירופה במקום מסין, מבנה המכס והמחיר ישתנה. לעקוב אחרי מקור הייצור בכל הצעת יבואן.','BYD is building in Hungary, Chery in Spain. If models reach Israel from Europe instead of China, duty structure and pricing change. Track production origin in every importer quote.')}</p>
+<p>• <b>${t('אירופה מרככת את יעד 2035','Europe softens the 2035 target')}</b> — ${t('הנציבות הציעה 90% הפחתת CO2 במקום 100%, כך ש־PHEV ומנועי בעירה יישארו אחרי 2035. לישראל: היצע ה־PHEV/היברידי לא ייעלם, ואין סיבה לתמחר אותו כטכנולוגיה גוססת.','The Commission proposed a 90% CO2 cut instead of 100%, keeping PHEV and combustion alive past 2035. For Israel: PHEV/hybrid supply will not vanish; do not price it as a dying technology.')}</p>
+<p>• <b>${t('חשמליות בעולם בשיא, בישראל בנסיגה','BEVs at a global record, retreating in Israel')}</b> — ${t('25.6% בעולם בנובמבר 2026 מול 13.4% בישראל בינואר–נובמבר. הפער מונע ממס: אם ההטבה תוארך או תוחמר אחרי 10.2.2027, הביקוש יזוז מהר.','25.6% worldwide in Nov 2026 vs. 13.4% in Israel Jan–Nov. The gap is tax-driven: if the benefit is extended or cut after 10 Feb 2027, demand will move fast.')}</p>
+${src('Ember נובמבר 2026; מכסי EU ויעד 2035 כפי שדווחו ב־2026','Ember Nov 2026; EU duties and 2035 target as reported in 2026','https://ev.com/news/battery-electric-cars-record-25-6-percent-global-registrations-november-ember')}`)}
+${sec(t('הזדמנויות וסיכונים לפי שחקן','Opportunities & risks by player'),table([t('שחקן','Player'),t('הזדמנות','Opportunity'),t('סיכון / מה לעקוב','Risk / watch')],[
+[t('יבואנים','Importers'),t('PHEV סיני ומותגים חדשים; 47.2% מהשוק כבר סיני','Chinese PHEV and new brands; 47.2% of market already Chinese'),t('פקיעת הטבת החשמלי 10.2.2027; מלאי 0 ק״מ של 19,036 רכבים','BEV benefit expiry 10 Feb 2027; 19,036 zero-km cars')],
+[t('חברות ליסינג','Leasing'),t('38.4% מהמסירות לליסינג/השכרה; היברידיות שומרות ערך','38.4% of deliveries to leasing/rental; hybrids hold value'),t('ערך שיורי חשמלי: ירידה מעל 20% בשנה; ריבית ודולר בתמחור 36–48 חודש','BEV residuals: over 20%/yr depreciation; rate & FX in 36–48m pricing')],
+[t('חברות השכרה','Rental'),t('ביקוש לצי מחושמל זול לתפעול','Demand for cheap-to-run electrified fleets'),t('מכירת צי משומש חשמלי מול ירידת ערך מהירה; תלות במבצעי יבואנים','Selling used BEV fleets into fast depreciation; dependence on importer deals')]],
+src('מבוסס על הנתונים בעמוד זה ומקורותיהם','Based on the data and sources on this page'))+`<p><b>${t('מה לעשות עכשיו','What to do now')}:</b> ${t('לנעול רשימון חשמלי לפני 10.2.2027 או סעיף עדכון מס בחוזה; לתמחר ערך שיורי חשמלי לפי ירידה של 20%+ בשנה הראשונה; להעדיף היברידי/PHEV של מותג מבוסס בעסקאות 48 חודש; ולדרוש מהיבואן מחיר סופי כולל מס בכתב.','Lock BEV customs dates before 10 Feb 2027 or add a tax-update clause; price BEV residuals at 20%+ first-year depreciation; prefer established-brand hybrid/PHEV on 48-month deals; demand a final tax-inclusive price from the importer in writing.')}</p>`)}
+</div>`,
+
 ()=>`<div class="grid">${[['Free','0 ₪',t('חדשות ונתונים בסיסיים','News and basic data')],['Pro','149 ₪',t('היסטוריה, השוואות והתראות','History, comparisons, alerts')],['Business','499 ₪',t('3 משתמשים ודוחות Excel','3 users and Excel reports')],['Enterprise','1,500–4,000 ₪',t('API ודוחות מותאמים','API and custom reports')]].map((p,i)=>sec(p[0],`<p><b dir="ltr">${p[1]}</b> ${t('לחודש','per month')}</p><p>${p[2]}</p><button data-p="${i}">${plan==i?t('✓ נבחר','✓ Selected'):t('בחירת מסלול','Choose plan')}</button>`)).join('')}</div><p><small>${t('מחירים להמחשה ולבדיקה מול לקוחות בלבד. האתר לא מבצע חיוב.','Illustrative prices to be tested with customers. The site charges nothing.')}</small></p>`
 ];
 function render(){const r=document.documentElement;r.lang=L?'en':'he';r.dir=L?'ltr':'rtl';
@@ -112,6 +144,15 @@ nav.innerHTML=pages.map((p,i)=>`<button data-n="${i}" ${i==page?'aria-current="p
 main.innerHTML=`<h1>${pages[page][L]}</h1>`+views[page]()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(b.id=='lang')L=1-L;else if(d.n){page=+d.n}else if(d.b)brand=+d.b;else if(d.q)q=+d.q;else if(d.p)plan=+d.p;render()});
+function sens(){const el=document.getElementById('sens');if(!el)return;const cif=+document.getElementById('cif').value||0,tx=(+document.getElementById('taxr').value||0)/100,fin=+document.getElementById('fin').value||0,n=+document.getElementById('term').value||36;
+const fx10=cif*0.10*(1+tx)*1.18, fx5=cif*0.05*(1+tx)*1.18;
+const pmt=r=>{const i=r/12;return i?fin*i/(1-Math.pow(1+i,-n)):fin/n};
+const base=pmt(0.0475), up=pmt(0.0575), dn=pmt(0.0375);
+el.innerHTML=t('דולר +10 אגורות: +','USD +NIS 0.10: +')+Math.round(fx10).toLocaleString('en')+t(' ₪ למחיר הרכב; דולר ‎-5%‎ (כ־16.5 אגורות): ‎-',' to car price; USD -5% (~NIS 0.165): -')+Math.round(cif*0.165*(1+tx)*1.18).toLocaleString('en')+t(' ₪. ','. ')+
+t('פקיעת הטבת החשמלי: עד +25,960 ₪ כולל מע״מ (22,000+18%). מס ירוק היברידי 2027: +4,500–8,500 ₪ לפני מע״מ לפי דיווחים. ','BEV benefit expiry: up to +NIS 25,960 incl. VAT (22,000+18%). 2027 hybrid green tax: +NIS 4,500–8,500 before VAT per reports. ')+
+t('ריבית +1 נקודת אחוז: תשלום חודשי ','Rate +1pp: monthly payment ')+Math.round(base).toLocaleString('en')+' → '+Math.round(up).toLocaleString('en')+t(' ₪ (+',' (+')+Math.round(up-base).toLocaleString('en')+t(' ₪/חודש); ריבית ‎-1‎ נקודה: ','/month); rate -1pp: ')+Math.round(dn).toLocaleString('en')+' ₪.'}
+document.addEventListener('input',e=>{if(['cif','taxr','fin','term'].includes(e.target.id))sens()});
+const _render=render;render=function(){_render();sens()};
 render();
 </script>
 </body>
