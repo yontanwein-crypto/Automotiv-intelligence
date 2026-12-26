@@ -976,9 +976,10 @@ const _render2=render;render=function(){_render2();calcPricing();qaFilter(QA100,
 render();
 
 /* ===== Car365 Legal & Compliance shell (draft v0.2, 26.12.2026) ===== */
-const LEGAL_VER='0.4 · 26.12.2026';
+const LEGAL_VER='0.5 · 26.12.2026';
 const LDRAFT=()=>t('טיוטה לאישור עורך דין — טרם אושרה משפטית ואינה מהווה ייעוץ משפטי. גרסה ','Draft pending lawyer approval — not legally approved and not legal advice. Version ')+LEGAL_VER;
-const LOP=()=>t('מפעיל האתר: יוני ויינברגר (אדם פרטי), מפעיל האתר Car365 (Car365.co.il). דוא״ל: ','Site operator: Yoni Weinberger (private individual), operator of Car365 (Car365.co.il). Email: ')+'<a href="mailto:Yontan.wein@gmail.com">Yontan.wein@gmail.com</a>'+t('. נכון לגרסה זו האתר מופעל בידי אדם פרטי ואינו פעילות של חברה רשומה; אם תוקם פעילות עסקית, פרטי המפעיל במסמכים אלה יעודכנו לפני תחילתה. Car365 הוא פיתוח פרטי של יוני ויינברגר ואינו מייצג אף חברת ליסינג, יבואן רכב, חברת השכרה או מעסיק; אין לראות בתכני האתר עמדה, הצעה או התחייבות של גוף כזה.',' . As of this version the Site is operated by a private individual and is not the activity of a registered company; if a business activity is established, the operator details in these documents will be updated before it begins. Car365 is a private development by Yoni Weinberger and does not represent any leasing company, vehicle importer, rental company or employer; Site content must not be treated as the position, offer or commitment of any such body.');
+const LOP=()=>t('מפעיל האתר: יוני ויינברגר (אדם פרטי), מפעיל האתר Car365 (Car365.co.il). תחום פעילות: בינה עסקית, מחקר, ניתוח נתונים ומגמות בעולם הרכב. דוא״ל: ','Site operator: Yoni Weinberger (private individual), operator of Car365 (Car365.co.il). Field of activity: business intelligence, research, data analysis and automotive trends. Email: ')+'<a href="mailto:Yontan.wein@gmail.com">Yontan.wein@gmail.com</a>'+t('. נכון לגרסה זו האתר מופעל בידי אדם פרטי ואינו פעילות של חברה רשומה; אם תוקם פעילות עסקית, פרטי המפעיל במסמכים אלה יעודכנו לפני תחילתה. Car365 הוא פיתוח פרטי של יוני ויינברגר ואינו מייצג אף חברת ליסינג, יבואן רכב, חברת השכרה או מעסיק; אין לראות בתכני האתר עמדה, הצעה או התחייבות של גוף כזה.',' . As of this version the Site is operated by a private individual and is not the activity of a registered company; if a business activity is established, the operator details in these documents will be updated before it begins. Car365 is a private development by Yoni Weinberger and does not represent any leasing company, vehicle importer, rental company or employer; Site content must not be treated as the position, offer or commitment of any such body.');
+const LEGAL_HISTORY=[['גרסה 0.5 · 26.12.2026 — השלמת מעטפת משפטית: מתודולוגיית מקורות, שקיפות AI, טופס דיווח, סיווג נתונים, תנאי שירותים מסחריים והיסטוריית גרסאות.','Version 0.5 · 26 Dec 2026 — legal shell completion: sources methodology, AI transparency, report form, data classification, commercial services terms and version history.'],['גרסה 0.4 · 26.12.2026 — הצהרת פיתוח פרטי בכל המסמכים.','Version 0.4 · 26 Dec 2026 — private-development statement in all documents.'],['גרסה 0.3 · 26.12.2026 — כניסה זכורה ומנגנון Cookies.','Version 0.3 · 26 Dec 2026 — remembered login and cookie mechanism.'],['גרסה 0.2 · 26.12.2026 — 11 מסמכים, סעיף AI, הגנת IP מורחבת.','Version 0.2 · 26 Dec 2026 — 11 documents, AI clause, expanded IP protection.'],['גרסה 0.1 · 26.12.2026 — מעטפת משפטית ראשונה, 9 מסמכים.','Version 0.1 · 26 Dec 2026 — first legal shell, 9 documents.']];
 const lh=(h,e)=>`<h3>${t(h,e)}</h3>`;
 const lp=(h,e)=>`<p>${t(h,e)}</p>`;
 const lul=items=>'<ul>'+items.map(i=>`<li>${t(i[0],i[1])}</li>`).join('')+'</ul>';
@@ -1032,7 +1033,7 @@ ${lh('תכנים וניתוחים בסיוע AI','AI-assisted content and analys
 ${lul([['חלק מהניתוחים, התובנות והתשובות באתר עשויים להיווצר או להיות מנוסחים באמצעות מערכות בינה מלאכותית (AI), על בסיס מקורות מצוטטים.','Some analyses, insights and answers on the Site may be generated or drafted using artificial-intelligence (AI) systems, based on cited sources.'],['תוצרים אלה עשויים להכיל שגיאות, אי־דיוקים או מידע שאינו מעודכן, ואינם מהווים התחייבות של Car365 לנכונות המידע.','Such outputs may contain errors, inaccuracies or outdated information, and are not a commitment by Car365 to the correctness of the information.'],['תחזיות, לרבות תחזיות שנוצרו בסיוע AI, אינן מבטיחות את התרחשות התוצאה בפועל.','Forecasts, including AI-assisted forecasts, do not guarantee that the outcome will occur.'],['אין לקבל החלטה עסקית מהותית על בסיס ניתוח AI בלבד, ללא אימות הנתונים מול מקורות רשמיים וגורמים מוסמכים.','No material business decision should be taken on the basis of AI analysis alone, without verifying the data against official sources and competent parties.'],['האחריות לבדיקת הנתונים ולקבלת ההחלטה העסקית היא של המשתמש, בכפוף להוראות הדין ולזכויות שאינן ניתנות להתניה.','Responsibility for checking the data and for the business decision rests with the user, subject to law and to non-waivable rights.']])}`},
 
 ip:{n:['זכויות יוצרים וקניין רוחני','Copyright & Intellectual Property'],b:()=>`
-${lp('© Car365 / יוני ויינברגר. כל הזכויות שמורות, בכפוף לזכויות צדדים שלישיים כמפורט להלן.','© Car365 / Yoni Weinberger. All rights reserved, subject to third-party rights as set out below.')}
+${lp('© 2026 Car365. כל הזכויות שמורות / יוני ויינברגר, בכפוף לזכויות צדדים שלישיים כמפורט להלן.','© 2026 Car365. All Rights Reserved / Yoni Weinberger, subject to third-party rights as set out below.')}
 ${lh('זכויות Car365','Car365 rights')}
 ${lp('מבנה האתר, הממשק והעיצוב, המחשבונים, הנוסחאות והמודלים, הניתוחים העסקיים, הטבלאות והגרפים המקוריים, בסיסי הנתונים שנוצרו על ידי Car365, התוכן המקורי והסיווגים האנליטיים — מוגנים בזכויות יוצרים וקניין רוחני של המפעיל, ככל שהם מקוריים. אין להעתיק, לשכפל, להפיץ, לפרסם מחדש, לכרות או לעשות בהם שימוש מסחרי ללא אישור מראש ובכתב, למעט שימוש הוגן המותר בדין וציטוט קצר עם ייחוס וקישור.','The Site\u2019s structure, interface and design, calculators, formulas and models, business analyses, original tables and charts, databases created by Car365, original content and analytical classifications are protected by the operator\u2019s copyright and intellectual-property rights, insofar as they are original. They may not be copied, reproduced, distributed, republished, scraped or commercially used without prior written permission, except fair use permitted by law and short quotation with attribution and a link.')}
 ${lh('זכויות צדדים שלישיים','Third-party rights')}
@@ -1065,7 +1066,7 @@ ${lh('צדדים שלישיים','Third parties')}
 ${lp('ספק האירוח GitHub Pages ו־Google Fonts עשויים לעבד נתוני גישה טכניים לפי מדיניותם, כמתואר במדיניות הפרטיות. אתרים חיצוניים המקושרים מהאתר עשויים להציב עוגיות משלהם, הכפופות למדיניותם.','The hosting provider GitHub Pages and Google Fonts may process technical access data under their policies, as described in the Privacy Policy. External sites linked from the Site may set their own cookies, subject to their policies.')}
 ${lh('שינויים עתידיים','Future changes')}
 ${lp('אם יתווספו בעתיד עוגיות או טכנולוגיות מעקב, מדיניות זו תעודכן לפני ההפעלה, תתבקש הסכמה מחודשת ככל שיידרש בדין, והרכיבים החדשים לא יופעלו לפני ההסכמה.','If cookies or tracking technologies are added in future, this Policy will be updated before activation, fresh consent will be requested as required by law, and the new components will not be activated before consent.')}`},
-subscription:{n:['תנאי מנויים ותשלומים','Subscription Terms'],b:()=>`
+subscription:{n:['תנאי שירותים מסחריים ומנויים','Commercial Services & Subscription Terms'],b:()=>`
 ${lp('טיוטה בלבד — נכון לגרסה זו אין באתר מנויים פעילים, אין סליקה ואין חיוב. מסלולי המנוי המוצגים באתר הם להמחשה בלבד, אינם הצעה מחייבת, ומחיריהם אינם מחייבים.','Draft only — as of this version the Site has no active subscriptions, no payment processing and no billing. Subscription plans shown on the Site are illustrative only, are not a binding offer, and their prices are not binding.')}
 ${lh('מסגרת עתידית — טרם פעילה','Future framework — not yet active')}
 ${lul([['סוגי מנויים ותכולתם, מחירים כולל/לא כולל מע״מ, ותקופות חיוב;','Subscription types and contents, prices incl./excl. VAT, and billing periods;'],['חידוש אוטומטי או ידני, הודעה מראש על חידוש ושינוי מחיר, כנדרש בדין;','Automatic or manual renewal, advance notice of renewal and price changes, as required by law;'],['ביטול מנוי, הפסקת שירות, שינוי מסלול ותנאי גישה למידע בתשלום;','Cancellation, service termination, plan changes and paid-content access terms;'],['החזרים לפי מדיניות הביטולים וההחזרים והדין;','Refunds under the Cancellation & Refunds Policy and the law;'],['טיפול בתקלות ובהפסקות שירות, לרבות זיכוי או הארכה ככל שייקבע;','Handling of faults and service interruptions, including credit or extension as determined;'],['זהות ספק הסליקה, אמצעי תשלום, חשבוניות ומיסוי.','Payment-provider identity, payment methods, invoicing and taxation.']])}
@@ -1113,14 +1114,14 @@ let legalDoc=null;
 function legalFooterHTML(){
  const links=Object.keys(LEGAL_DOCS).map(k=>`<button type="button" data-legal="${k}">${LEGAL_DOCS[k].n[L]}</button>`).join('');
  return `<div class="legal-foot"><strong>${t('משפטי ותאימות','Legal & Compliance')}</strong><nav aria-label="${t('משפטי ותאימות','Legal and compliance')}">${links}</nav>
- <p class="legal-small">${t('© Car365 · יוני ויינברגר · ','© Car365 · Yoni Weinberger · ')}<a href="mailto:Yontan.wein@gmail.com">Yontan.wein@gmail.com</a> · ${LDRAFT()}</p>
+ <p class="legal-small">${t('© 2026 Car365. כל הזכויות שמורות · יוני ויינברגר · ','© 2026 Car365. All Rights Reserved · Yoni Weinberger · ')}<a href="mailto:Yontan.wein@gmail.com">Yontan.wein@gmail.com</a> · ${LDRAFT()}</p>
  <p class="legal-small"><button type="button" data-cookie-prefs="1" style="background:none;border:0;padding:0;color:var(--teal);text-decoration:underline;cursor:pointer">${t('העדפות Cookies','Cookie preferences')}</button></p>
  <p class="legal-small"><strong>${t('Car365 הוא פיתוח פרטי של יוני ויינברגר ואינו מייצג אף חברת ליסינג, יבואן רכב, חברת השכרה או מעסיק.','Car365 is a private development by Yoni Weinberger and does not represent any leasing company, vehicle importer, rental company or employer.')}</strong></p>
  <p class="legal-small">${t('המידע באתר להעשרה, מחקר ותמיכה בקבלת החלטות בלבד; אינו ייעוץ מקצועי ואינו הצעה מחייבת. נתונים מהותיים מיוחסים למקורם ומסווגים כרשמי, מסחרי, הערכה, חישוב עצמאי או תוכן AI.','Site information is for enrichment, research and decision support only; it is not professional advice or a binding offer. Material figures are source-attributed and classified as official, commercial, estimate, independent calculation or AI content.')}</p></div>`;
 }
 function showLegal(k){
  legalDoc=k;const d=LEGAL_DOCS[k];if(!d)return;
- main.innerHTML=`<p><button type="button" data-legal-back="1">${t('← חזרה','← Back')}</button></p><h1>${d.n[L]}</h1><p class="legal-draft" role="note">${LDRAFT()}</p><div class="legal-doc">${d.b()}</div>`;
+ main.innerHTML=`<p><button type="button" data-legal-back="1">${t('← חזרה','← Back')}</button></p><h1>${d.n[L]}</h1><p class="legal-draft" role="note">${LDRAFT()}</p><div class="legal-doc">${d.b()}<hr><p class="legal-small">${t('גרסת מסמך: ','Document version: ')}${LEGAL_VER} · ${t('עדכון אחרון: 26.12.2026','Last updated: 26 Dec 2026')}</p><h3>${t('היסטוריית שינויים','Change history')}</h3><ul>${LEGAL_HISTORY.map(h=>'<li>'+h[L]+'</li>').join('')}</ul></div>`;
  document.querySelectorAll('nav#nav button').forEach(b=>b.removeAttribute('aria-current'));
  main.setAttribute('tabindex','-1');main.focus({preventScroll:true});window.scrollTo(0,0);
 }
@@ -1178,12 +1179,14 @@ function showCookieUI(openPrefs){
   <p><button type="button" id="ckSave">${t('שמור העדפות','Save preferences')}</button></p>
  </div>
  <p style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0">
-  <button type="button" id="ckEssential">${t('רק חיוניות','Essential only')}</button>
+  <button type="button" id="ckAcceptAll">${t('קבלת הכול','Accept All')}</button>
+  <button type="button" id="ckEssential">${t('דחיית לא־חיוניות','Reject Non-Essential')}</button>
   <button type="button" id="ckManage">${t('ניהול העדפות','Manage preferences')}</button>
   <button type="button" data-legal="cookies">${t('מדיניות Cookies','Cookie Policy')}</button>
  </p>`;
  document.body.appendChild(el);
  el.querySelector('#ckEssential').onclick=()=>saveCookiePrefs(false,false);
+ const ckAll=el.querySelector('#ckAcceptAll');if(ckAll)ckAll.onclick=()=>saveCookiePrefs(true,true);
  el.querySelector('#ckManage').onclick=()=>{el.querySelector('#cookiePrefsBox').hidden=false;};
  const sv=el.querySelector('#ckSave');if(sv)sv.onclick=()=>saveCookiePrefs(el.querySelector('#ckAnalytics').checked,el.querySelector('#ckMarketing').checked);
 }
@@ -1264,6 +1267,8 @@ function showGate(){
  const inp=g.querySelector('#gateCode');inp.focus();
  const go=async()=>{
   const code=inp.value.trim();const err=g.querySelector('#gateErr');
+  try{const lock=+localStorage.getItem('car365_gate_lock')||0;
+   if(Date.now()<lock){err.textContent=t('יותר מדי ניסיונות כניסה שגויים. נסה שוב בעוד ','Too many failed entry attempts. Try again in ')+Math.ceil((lock-Date.now())/1000)+t(' שניות.',' seconds.');return;}}catch(e){}
   if(!/^\d{4}$/.test(code)){err.textContent=t('יש להזין 4 ספרות.','Enter 4 digits.');return;}
   const h=await hashCode(code);
   if(h===adminHash()){return enter({role:'admin',name:t('מנהל מערכת','System admin')},h);}
@@ -1271,12 +1276,14 @@ function showGate(){
   const u=local.find(x=>x.active&&x.hash===h)||EMBEDDED_USERS.find(x=>x.active&&x.hash===h);
   if(u){const lu=local.find(x=>x.hash===h);if(lu){lu.last=new Date().toISOString();saveUsers(local);}
    return enter({role:u.role,name:u.name,org:userKind(u)==='org'?(u.org||''):''},h);}
-  err.textContent=t('קוד שגוי או שהגישה בוטלה.','Wrong code, or access was revoked.');inp.select();
+  try{const n=(+localStorage.getItem('car365_gate_fails')||0)+1;localStorage.setItem('car365_gate_fails',String(n));
+   if(n>=5){localStorage.setItem('car365_gate_lock',String(Date.now()+60000));localStorage.setItem('car365_gate_fails','0');}}catch(e){}
+  err.textContent=t('קוד שגוי או שהגישה בוטלה. הגישה היא בקוד אישי מאושר בלבד.','Wrong code, or access was revoked. Access is by approved personal code only.');inp.select();
  };
  g.querySelector('#gateBtn').onclick=go;
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
 }
-function enter(s,hash){session=s;
+function enter(s,hash){session=s;try{localStorage.removeItem('car365_gate_fails');localStorage.removeItem('car365_gate_lock');}catch(e){}
  try{localStorage.setItem(REMEMBER_KEY,JSON.stringify({v:1,role:s.role,name:s.name,org:s.org||'',hash:hash||'',at:new Date().toISOString()}))}catch(e){}
  try{sessionStorage.setItem('car365_session',JSON.stringify(s))}catch(e){}
  const g=document.getElementById('gate');if(g)g.remove();
@@ -1900,6 +1907,171 @@ render=function(){
  injectKpiStrip();
  declutter();
  enhanceRegistry();
+};
+render();
+</script>
+
+
+<style>
+.cls-legend{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 14px;font-size:13px}
+.cls-tag{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:700;background:var(--card)}
+.ai-badge{display:inline-block;background:linear-gradient(135deg,#7c5cff,#1e7bff);color:#fff;border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px;margin:4px 0}
+.fc-note{border-inline-start:4px solid #f59e0b;background:color-mix(in srgb,#f59e0b 10%,var(--card));border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.rep-form{display:grid;gap:10px}.rep-form label{display:flex;flex-direction:column;gap:4px;font-weight:700}
+.rep-form input,.rep-form select,.rep-form textarea{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+</style>
+<script>
+/* ===== Legal specification completion (v0.5, 26.12.2026) =====
+   Adapted to Car365 reality and Yoni's decisions: sources admin-only,
+   personal approved codes only, drafts pending lawyer approval. */
+(function(){
+ const sec=(h,e,items)=>`<h3>${t(h,e)}</h3>`+lul(items);
+ const wrap=(key,html)=>{if(!LEGAL_DOCS[key])return;const orig=LEGAL_DOCS[key].b;LEGAL_DOCS[key].b=()=>orig()+html;};
+ wrap('terms',
+  sec('8. דיוק נתונים, תחזיות וניתוחים','8. Data accuracy, forecasts and analyses',[
+   ['הנתונים מסווגים לפי מקורם: נתון רשמי, נתון צד שלישי, הערכה, ניתוח שנוצר ב־AI, תחזית או נתון נגזר. הסיווג ותאריך העדכון מוצגים ליד הנתונים; שם המקור והקישור אליו גלויים למנהל המערכת בלבד. אין התחייבות לדיוק מלא או לעדכניות בכל רגע, ומידע מהותי יש לאמת מול מקור רשמי לפני החלטה.','Data is classified by origin: Official Data, Third-Party Data, Estimated, AI Generated Analysis, Forecast or Derived Data. Classification and update date are shown beside the data; the source name and link are visible to the system admin only. There is no commitment to full accuracy or moment-to-moment currency, and material information should be verified against an official source before a decision.'],
+   ['תחזית זו מבוססת על נתונים והנחות עבודה במועד הפקתה ואינה מהווה התחייבות לתוצאה עתידית.','This forecast is based on data and working assumptions at the time it was produced and is not a commitment to a future outcome.']])+
+  sec('9. שימוש מסחרי אסור ושיתוף גישה','9. Prohibited commercial use and access sharing',[
+   ['אסורים: שימוש מסחרי בלא רישיון, כריית מידע (data mining), שאיבה אוטומטית (scraping), שימוש בבוטים, עקיפת בקרות גישה, שיתוף קוד גישה אישי עם אחרים או העברתו, והצגת תכני האתר כשל המשתמש.','Prohibited: commercial use without a licence, data mining, automated scraping, use of bots, bypassing access controls, sharing or transferring a personal access code, and presenting Site content as the user’s own.'],
+   ['קוד הגישה אישי; המשתמש אחראי לשמירתו ולכל שימוש שנעשה בו. המפעיל רשאי להשעות או להפסיק גישה במקרה של הפרת תנאים אלה, בכפוף לדין.','The access code is personal; the user is responsible for keeping it and for any use made of it. The operator may suspend or terminate access for breach of these Terms, subject to law.']])+
+  sec('10. קישורים חיצוניים','10. External links',[
+   ['קישורים לאתרים חיצוניים ניתנים לנוחות בלבד; המפעיל אינו אחראי לתוכנם, לזמינותם או למדיניות הפרטיות שלהם, ואין בקישור משום אישור או שותפות.','Links to external sites are for convenience only; the operator is not responsible for their content, availability or privacy policies, and a link is not an endorsement or partnership.']])+
+  sec('11. הגבלת אחריות — הבהרה','11. Liability limitation — clarification',[
+   ['הגבלת האחריות במסמכי האתר חלה בכפוף לדין החל ואינה חלה על נזק שנגרם בזדון או ברשלנות רבתי, או על אחריות שאין להגבילה לפי דין. הדין החל הוא דין מדינת ישראל, בכפוף להוראות דין מחייבות החלות על המשתמש.','The liability limitation in the Site documents applies subject to applicable law and does not apply to damage caused intentionally or by gross negligence, or to liability that cannot be limited by law. Governing law is the law of the State of Israel, subject to mandatory law applicable to the user.']]));
+ wrap('privacy',
+  sec('9. מסגרת שירות עתידית — טרם פעילה','9. Future service framework — not yet active',[
+   ['אם יופעלו בעתיד חשבונות, מנויים או טפסים, ייאספו רק סוגי המידע שיפורטו אז במדיניות מעודכנת: פרטי קשר, פרטי חשבון, נתוני שימוש, ופרטי תשלום באמצעות ספק סליקה חיצוני בלבד. המטרות, ספקי הצד השלישי, העברות מחוץ לישראל, תקופות השמירה ואמצעי האבטחה יפורטו לפני ההפעלה, ולא יופעל איסוף לפני עדכון המדיניות וקבלת הסכמות כדין.','If accounts, subscriptions or forms are activated in future, only the data types detailed then in an updated policy will be collected: contact details, account details, usage data, and payment details via an external payment provider only. Purposes, third-party providers, transfers outside Israel, retention periods and security measures will be detailed before activation, and no collection will start before the policy is updated and consents obtained as required by law.'],
+   ['המדיניות בנויה לפי חוק הגנת הפרטיות, התשמ״א–1981, תקנות הגנת הפרטיות (אבטחת מידע), התשע״ז–2017, ותיקון 13 לחוק. נכון לגרסה זו אין באתר מאגר מידע של משתמשים בשרת המפעיל; רישום המשתמשים והקודים נשמר בדפדפן המנהל, והכניסה הזכורה והעדפות ה־Cookies בדפדפן המשתמש.','This policy is structured under the Privacy Protection Law, 1981, the Privacy Protection (Data Security) Regulations, 2017, and Amendment 13. As of this version there is no user database on an operator server; the user/code registry is kept in the admin browser, and remembered login and cookie preferences in the user’s browser.'],
+   ['דיוור שיווקי, אם יופעל בעתיד, יישלח רק בהסכמה נפרדת ומפורשת, עם אפשרות הסרה בכל הודעה. כיום לא נשלח דיוור שיווקי מהאתר.','Marketing mail, if activated in future, will be sent only with separate explicit consent, with an unsubscribe option in every message. No marketing mail is sent from the Site today.'],
+   ['למשתמש זכות לעיין במידע עליו, לבקש תיקונו או מחיקתו כדין, בפנייה למפעיל בדוא״ל שלעיל. שינויי מדיניות מהותיים יפורסמו באתר עם מספר גרסה ותאריך.','Users have the right to access information about them and request its correction or deletion as provided by law, by contacting the operator at the email above. Material policy changes will be published on the Site with a version number and date.']]));
+ wrap('disclaimer',
+  sec('הבהרות נוספות','Further clarifications',[
+   ['המידע באתר הוא בינה עסקית בלבד. אינו ייעוץ משפטי, פיננסי, השקעות, מיסוי או ייעוץ עסקי אישי, אינו המלצה לקנות, למכור או להתקשר בעסקה, ואינו חוות דעת מקצועית מחייבת.','Site information is business intelligence only. It is not legal, financial, investment, tax or personal business advice, not a recommendation to buy, sell or enter a transaction, and not a binding professional opinion.'],
+   ['תחזית זו מבוססת על נתונים והנחות עבודה במועד הפקתה ואינה מהווה התחייבות לתוצאה עתידית.','This forecast is based on data and working assumptions at the time it was produced and is not a commitment to a future outcome.'],
+   ['האחריות לבדיקת המידע ולקבלת ההחלטה היא של המשתמש, בכפוף לדין החל; הגבלת האחריות אינה חלה על זדון או רשלנות רבתי.','Responsibility for checking information and making decisions rests with the user, subject to applicable law; the liability limitation does not apply to intent or gross negligence.']]));
+ wrap('ip',
+  sec('הבהרות קניין רוחני','Intellectual-property clarifications',[
+   ['עובדות ונתונים סטטיסטיים ציבוריים אינם בבעלות בלעדית של האתר רק מעצם הצגתם. זכויות צדדים שלישיים בנתונים, בתמונות, במפות, במאגרים ובסימני מסחר נשארות של בעליהן; אין להציג תוכן חיצוני כתוכן האתר, ואין שימוש בלוגו או בסימן מסחר של צד שלישי באופן המרמז על שותפות או חסות. שימוש בתמונות, מפות ומאגרים כפוף לרישיון ולהרשאה מתאימים.','Facts and public statistics are not exclusively owned by the Site merely by being displayed. Third-party rights in data, images, maps, databases and trademarks remain with their owners; external content must not be presented as Site content, and no third-party logo or trademark is used in a way implying partnership or sponsorship. Use of images, maps and databases is subject to an appropriate licence and permission.'],
+   ['© 2026 Car365. כל הזכויות שמורות.','© 2026 Car365. All Rights Reserved.']]));
+ wrap('accessibility',
+  sec('תקן ומצב בדיקה','Standard and audit status',[
+   ['האתר טרם עבר ביקורת נגישות מקצועית, ואין הצהרה על עמידה מלאה בתקן הישראלי 5568 או ב־WCAG AA. ההתאמות שנבדקו: ניווט מקלדת ומיקוד גלוי, ניגודיות מחושבת, כותרות ותוויות, דילוג לתוכן, הפחתת תנועה, מובייל ו־RTL/LTR. נתקלתם בבעיית נגישות? דווחו בטופס «צור קשר ודיווח על בעיה» או בדוא״ל המפעיל.','The Site has not yet undergone a professional accessibility audit, and no claim of full compliance with Israeli Standard 5568 or WCAG AA is made. Checked adaptations: keyboard navigation and visible focus, calculated contrast, headings and labels, skip-to-content, reduced motion, mobile and RTL/LTR. Hit an accessibility problem? Report it via the “Contact & Report an Issue” form or the operator email.']]));
+ wrap('cookies',
+  sec('מטרות והסכמה','Purposes and consent',[
+   ['קטגוריות: חיוניות (הפעלת האתר, כניסה זכורה, שמירת העדפות), סטטיסטיות/אנליטיות ושיווקיות. נכון לגרסה זו אין באתר כלי אנליטיקה או שיווק פעילים, ורכיב לא־חיוני לא יופעל לפני הסכמה ועדכון מדיניות זו. בביקור ראשון מוצג באנר עם «קבלת הכול», «דחיית לא־חיוניות» ו«ניהול העדפות»; הבחירה נרשמת בדפדפן עם תאריך וגרסת מדיניות, וניתן לשנותה בכל עת מתחתית העמוד.','Categories: essential (site operation, remembered login, preference storage), statistical/analytics and marketing. As of this version no analytics or marketing tools are active on the Site, and a non-essential component will not be activated before consent and an update of this policy. On first visit a banner offers “Accept All”, “Reject Non-Essential” and “Manage Preferences”; the choice is recorded in the browser with date and policy version, and can be changed anytime from the page footer.']]));
+ wrap('subscription',
+  sec('עקרונות שירות מסחרי עתידי','Future commercial-service principles',[
+   ['לפני הפעלת שירות בתשלום יפורסמו: שם השירות, תוכנו והיקפו, מחיר כולל או לא כולל מס, תקופת מנוי, חידוש, ביטול והחזרים, מגבלת משתמשים, ותנאי רישיון לנתונים ולדוחות. מנוי אישי אינו מקנה זכות הפצה לכל הארגון; העברת דוחות לצד שלישי מוגבלת לתנאי הרישיון. קיימת הבחנה בין צרכן פרטי ללקוח עסקי, בכפוף לדין מחייב ולחוק הגנת הצרכן. כיום אין שירות בתשלום פעיל ואין חיוב.','Before any paid service is activated, the following will be published: service name, content and scope, price including or excluding tax, subscription period, renewal, cancellation and refunds, user limits, and data/report licence terms. A personal subscription does not grant organisation-wide distribution rights; transferring reports to third parties is limited by the licence terms. A distinction applies between private consumers and business customers, subject to mandatory law and the Consumer Protection Law. No paid service or billing is active today.'],
+   ['דפוס הרשמה עתידי (טרם פעיל): קישורים לתנאים ולמדיניות הפרטיות, תיבת אישור פעילה של המשתמש, הסכמת דיוור שיווקי נפרדת ולא מסומנת מראש, ותיעוד גרסת המסמכים ומועד ההסכמה.','Future registration pattern (not yet active): links to the Terms and Privacy Policy, an active user approval checkbox, separate unticked marketing consent, and logging of document version and consent time.']]));
+ LEGAL_DOCS.methodology={n:['מקורות מידע ומתודולוגיה','Data Sources & Methodology'],b:()=>`
+  <p>${LOP()}</p>
+  ${sec('עקרונות שקיפות וסיווג','Transparency and classification principles',[
+   ['כל נתון מהותי מסווג באחד מהסיווגים: נתון רשמי (Official Data), נתון צד שלישי (Third-Party Data), הערכה (Estimated), ניתוח שנוצר ב־AI (AI Generated Analysis), תחזית (Forecast), נתון נגזר/מחושב (Derived Data). הסיווג ותאריך העדכון מוצגים ליד הנתונים בכל מסך נתונים.','Every material figure is classified as one of: Official Data, Third-Party Data, Estimated, AI Generated Analysis, Forecast, or Derived Data. The classification and update date are shown beside the data on every data screen.'],
+   ['לפי החלטת מפעיל האתר, שם המקור, הקישור אליו ומרשם המקורות גלויים למנהל המערכת בלבד ואינם מוצגים למשתמשים רגילים. למשתמש מוצגים הסיווג, תאריך העדכון וההסתייגות.','By the site operator’s decision, the source name, its link and the sources register are visible to the system admin only and are not shown to regular users. Users see the classification, update date and disclaimer.'],
+   ['לפני חיבור כל מאגר נתונים נבדקים: רישיון שימוש מסחרי, עיבוד, הצגה מחדש, שמירה, חובת קרדיט ומגבלות. גישה חופשית ברשת אינה היתר שימוש, ואין שאיבה אוטומטית בניגוד לתנאי המקור או לרישיון. סטטוס הרישיונות במרשם המנהל הוא «טעון בדיקה» עד לאישור בכתב.','Before connecting any database, the following are checked: commercial-use licence, processing, redisplay, storage, credit duty and limits. Free online access is not permission to use, and there is no automated scraping contrary to source terms or licence. Licence status in the admin register is “to verify” until confirmed in writing.'],
+   ['מצאתם נתון שגוי או לא מעודכן? דווחו בטופס «צור קשר ודיווח על בעיה» עם קישור למקור רשמי חלופי, והדיווח ייבדק ויתועד.','Found wrong or outdated data? Report it via the “Contact & Report an Issue” form with a link to an alternative official source, and the report will be checked and documented.']])}`};
+ LEGAL_DOCS.aiTransparency={n:['שקיפות AI','AI Transparency Policy'],b:()=>`
+  <p>${LOP()}</p>
+  ${sec('שימוש ב־AI באתר','AI use on the Site',[
+   ['חלק מהעיבוד, הניתוח, הסיווג, התובנות, הסיכומים והתחזיות באתר נוצרים או נעזרים במערכות בינה מלאכותית. תוצרים אלה מסומנים «ניתוח שנוצר ב־AI» (AI Generated Analysis) במקום הופעתם, עם תאריך הניתוח, ומופרדים מנתוני המקור.','Some processing, analysis, classification, insights, summaries and forecasts on the Site are generated or assisted by artificial-intelligence systems. Such outputs are marked “AI Generated Analysis” where they appear, with the analysis date, and are separated from source data.'],
+   ['תוצרי AI עשויים להכיל שגיאות, אי־דיוקים או מידע שאינו מעודכן, ואינם נתון רשמי או מאומת אלא אם צוין כך במפורש. אין להציג תוכן AI כנתון ממשלתי או כנתון צד שלישי רשמי. תוצר מסחרי או מקצועי מהותי מחייב בדיקה מול מקור רשמי לפני שימוש.','AI outputs may contain errors, inaccuracies or outdated information, and are not official or verified data unless explicitly stated. AI content must not be presented as official government or third-party data. A material commercial or professional output requires checking against an official source before use.'],
+   ['תחזית זו מבוססת על נתונים והנחות עבודה במועד הפקתה ואינה מהווה התחייבות לתוצאה עתידית.','This forecast is based on data and working assumptions at the time it was produced and is not a commitment to a future outcome.'],
+   ['אין להזין מידע אישי של משתמשים למערכת AI חיצונית בלא בסיס חוקי, שקיפות והגנות מתאימות. נכון לגרסה זו תשובות ה־AI באתר נבנות בצד הדפדפן מתוכן האתר, בלי שליחת שאלות לשרת חיצוני. דיווח על טעות בתוצר AI: בטופס «צור קשר ודיווח על בעיה».','Users’ personal data must not be fed to an external AI system without a legal basis, transparency and appropriate protections. As of this version, AI answers on the Site are built in the browser from Site content, without sending questions to an external server. Report an AI-output error via the “Contact & Report an Issue” form.']])}`};
+ LEGAL_DOCS.contact={n:['צור קשר ודיווח על בעיה','Contact & Report an Issue'],b:()=>`
+  <p>${LOP()}</p>
+  <p>${t('לדיווח על נתון שגוי או לא מעודכן, מקור שגוי, זכויות יוצרים, פרטיות, נגישות או בעיה טכנית — מלאו את הטופס. האתר סטטי וללא שרת: הדיווח נשמר בדפדפן שלכם, ובסיום יוצג קישור לשליחתו בדוא״ל למפעיל עם התוכן מוכן. רק שליחת הדוא״ל מעבירה את הדיווח למפעיל.','To report wrong or outdated data, a wrong source, copyright, privacy, accessibility or a technical issue — fill in the form. The Site is static with no server: the report is stored in your browser, and at the end a link will be shown to email it to the operator with the content ready. Only sending the email delivers the report to the operator.')}</p>
+  <form id="reportForm" class="rep-form">
+   <label>${t('שם (לא חובה)','Name (optional)')}<input id="repName" autocomplete="name"></label>
+   <label>${t('דוא״ל לתשובה (חובה)','Email for reply (required)')}<input id="repEmail" type="email" required autocomplete="email"></label>
+   <label>${t('קישור לעמוד הרלוונטי','Relevant page link')}<input id="repPage" type="url" placeholder="https://"></label>
+   <label>${t('סוג הבעיה','Issue type')}<select id="repType">
+    <option value="wrong-data">${t('נתון שגוי','Wrong data')}</option>
+    <option value="outdated">${t('נתון לא מעודכן','Outdated data')}</option>
+    <option value="wrong-source">${t('מקור שגוי','Wrong source')}</option>
+    <option value="copyright">${t('זכויות יוצרים','Copyright')}</option>
+    <option value="privacy">${t('פרטיות','Privacy')}</option>
+    <option value="accessibility">${t('נגישות','Accessibility')}</option>
+    <option value="technical">${t('טכני','Technical')}</option>
+    <option value="other">${t('אחר','Other')}</option></select></label>
+   <label>${t('פירוט','Details')}<textarea id="repDetails" rows="4" required></textarea></label>
+   <label>${t('קישור למקור חלופי / רשמי','Alternative / official source link')}<input id="repAlt" type="url" placeholder="https://"></label>
+   <label style="flex-direction:row;align-items:flex-start;gap:8px"><input id="repAck" type="checkbox" required style="margin-top:4px"><span>${t('אני מאשר/ת שהפרטים שמסרתי ישמשו לטיפול בדיווח, לפי מדיניות הפרטיות.','I acknowledge the details I provided will be used to handle the report, per the Privacy Policy.')}</span></label>
+   <button type="submit">${t('שמירת דיווח והכנת דוא״ל למפעיל','Save report & prepare email to operator')}</button>
+  </form>
+  <div id="repResult" aria-live="polite"></div>
+  <p class="note">${t('תהליך טיפול פנימי: כל דיווח מתועד עם מועד, סוג וסטטוס; נבדק מול מקור רשמי; התוצאה והסגירה נרשמות באזור המנהל; נתון שהוכח כשגוי יתוקן או יסומן.','Internal handling process: every report is documented with date, type and status; checked against an official source; the result and closure are recorded in the Admin Area; data proven wrong will be corrected or marked.')}</p>`};
+})();
+const REP_KEY='car365_reports_v1';
+const repLoad=()=>{try{return JSON.parse(localStorage.getItem(REP_KEY)||'[]')}catch(e){return[]}};
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='reportForm')return;e.preventDefault();
+ const g=id=>document.getElementById(id).value.trim();
+ const rep={id:'r'+Date.now().toString(36),name:g('repName'),email:g('repEmail'),page:g('repPage'),
+  type:document.getElementById('repType').value,details:g('repDetails'),alt:g('repAlt'),
+  at:new Date().toISOString(),status:'new',result:'',closed:false};
+ try{const l=repLoad();l.unshift(rep);localStorage.setItem(REP_KEY,JSON.stringify(l.slice(0,200)));}catch(err){}
+ const body=[t('דיווח על בעיה — Car365','Issue report — Car365'),'',
+  t('שם: ','Name: ')+rep.name,t('דוא״ל: ','Email: ')+rep.email,
+  t('עמוד: ','Page: ')+rep.page,t('סוג: ','Type: ')+rep.type,
+  t('פירוט: ','Details: ')+rep.details,t('מקור חלופי: ','Alternative source: ')+rep.alt].join('\n');
+ const mail='mailto:Yontan.wein@gmail.com?subject='+encodeURIComponent('Car365 report: '+rep.type)+'&body='+encodeURIComponent(body);
+ const out=document.getElementById('repResult');
+ if(out)out.innerHTML='<p class="reg-saved">✅ '+t('הדיווח נשמר בדפדפן זה. כדי שיגיע למפעיל, לחצו לשליחה בדוא״ל:','The report was saved in this browser. For it to reach the operator, click to email it:')+' <a href="'+mail+'">'+t('שליחת הדיווח בדוא״ל למפעיל','Email the report to the operator')+'</a></p>';
+ e.target.reset();
+});
+function reportsAdminHTML(){
+ const list=repLoad();
+ const rows=list.map((r,i)=>`<tr><td dir="ltr">${(r.at||'').slice(0,16).replace('T',' ')}</td>
+  <td>${String(r.type||'').replace(/</g,'&lt;')}</td>
+  <td><b>${String(r.name||'').replace(/</g,'&lt;')}</b><br><small>${String(r.email||'').replace(/</g,'&lt;')}</small><br>${String(r.details||'').replace(/</g,'&lt;')}${r.alt?'<br><small>'+String(r.alt).replace(/</g,'&lt;')+'</small>':''}</td>
+  <td><select data-rep-status="${i}">
+   ${['new','checking','fixed','rejected','closed'].map(st=>`<option value="${st}" ${r.status===st?'selected':''}>${st}</option>`).join('')}</select></td>
+  <td><input data-rep-result="${i}" value="${String(r.result||'').replace(/"/g,'&quot;')}" placeholder="${t('תוצאת בדיקה','Check result')}"></td>
+  <td><label><input type="checkbox" data-rep-closed="${i}" ${r.closed?'checked':''}> ${t('נסגר','Closed')}</label></td></tr>`).join('');
+ return `<div class="card"><h2>${t('דיווחי בעיות שהתקבלו','Issue reports received')} (${list.length})</h2>
+ <p class="note">${t('דיווחים מטופס «צור קשר ודיווח על בעיה» שנשמרו בדפדפן זה. מגבלה: בלי שרת, דיווחים ממכשירי משתמשים מגיעים אליך בדוא״ל בלבד. עדכן כאן סטטוס, תוצאת בדיקה וסגירה לכל דיווח.','Reports from the “Contact & Report an Issue” form stored in this browser. Limit: with no server, reports from user devices reach you by email only. Update status, check result and closure for each report here.')}</p>
+ <div class="scroll"><table><thead><tr><th>${t('מועד','Date')}</th><th>${t('סוג','Type')}</th><th>${t('דיווח','Report')}</th><th>${t('סטטוס','Status')}</th><th>${t('תוצאה','Result')}</th><th>${t('סגירה','Closure')}</th></tr></thead>
+ <tbody>${rows||`<tr><td colspan="6">${t('עדיין לא התקבלו דיווחים בדפדפן זה.','No reports received in this browser yet.')}</td></tr>`}</tbody></table></div></div>`;
+}
+document.addEventListener('change',e=>{
+ const st=e.target.closest('[data-rep-status]'),rs=e.target.closest('[data-rep-result]'),cl=e.target.closest('[data-rep-closed]');
+ if(!st&&!rs&&!cl)return;const list=repLoad();
+ if(st&&list[+st.dataset.repStatus])list[+st.dataset.repStatus].status=st.value;
+ if(rs&&list[+rs.dataset.repResult])list[+rs.dataset.repResult].result=rs.value;
+ if(cl&&list[+cl.dataset.repClosed]){list[+cl.dataset.repClosed].closed=cl.checked;if(cl.checked)list[+cl.dataset.repClosed].status='closed';}
+ try{localStorage.setItem(REP_KEY,JSON.stringify(list));}catch(err){}
+});
+const _renderLegalSpec=render;
+render=function(){
+ _renderLegalSpec();
+ const mainEl=document.getElementById('main');if(!mainEl)return;
+ if(typeof session!=='undefined'&&!session)return;
+ const isAdminPage=pages[page]&&pages[page][0]==='אזור מנהל';
+ if(isAdminPage&&typeof isAdmin==='function'&&isAdmin()&&!document.getElementById('reportsAdmin')){
+  const holder=document.createElement('div');holder.innerHTML=reportsAdminHTML();
+  const repEl=holder.firstElementChild;if(repEl){repEl.id='reportsAdmin';mainEl.appendChild(repEl);}}
+ if(isAdminPage||legalDoc)return;
+ /* classification legend + update date + short disclaimer on data screens */
+ if(!mainEl.querySelector('.cls-legend')){
+  const legend=document.createElement('div');legend.className='cls-legend';
+  legend.setAttribute('aria-label',t('סיווג נתונים','Data classification'));
+  legend.innerHTML='<b>'+t('סיווג נתונים:','Data classification:')+'</b>'+
+   [t('נתון רשמי','Official Data'),t('נתון צד שלישי','Third-Party Data'),t('הערכה','Estimated'),
+    t('ניתוח שנוצר ב־AI','AI Generated Analysis'),t('תחזית','Forecast'),t('נתון נגזר','Derived Data')]
+   .map(x=>'<span class="cls-tag">'+x+'</span>').join('')+
+   '<span>'+t('עודכן 26.12.2026 · מידע עסקי בלבד, אינו ייעוץ מקצועי; מידע מהותי יש לאמת מול מקור רשמי.','Updated 26 Dec 2026 · Business information only, not professional advice; verify material information against an official source.')+'</span>';
+  const h1=mainEl.querySelector('h1');if(h1)h1.after(legend);else mainEl.prepend(legend);}
+ /* forecast notice on decision/executive screens */
+ if((page===6||page===7)&&!mainEl.querySelector('.fc-note')){
+  const fc=document.createElement('div');fc.className='fc-note';fc.setAttribute('role','note');
+  fc.textContent=t('תחזית זו מבוססת על נתונים והנחות עבודה במועד הפקתה ואינה מהווה התחייבות לתוצאה עתידית.','This forecast is based on data and working assumptions at the time it was produced and is not a commitment to a future outcome.');
+  const legend=mainEl.querySelector('.cls-legend');if(legend)legend.after(fc);else mainEl.prepend(fc);}
+ /* AI marking on open-question / analyst surfaces */
+ const oq=document.getElementById('oqCard');
+ if(oq&&!oq.querySelector('.ai-badge')){
+  const badge=document.createElement('span');badge.className='ai-badge';
+  badge.textContent=t('ניתוח שנוצר ב־AI','AI Generated Analysis')+' · 26.12.2026';
+  const h2=oq.querySelector('h2');if(h2)h2.after(badge);}
 };
 render();
 </script>
