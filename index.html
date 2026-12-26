@@ -52,6 +52,47 @@ td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white
 .skip-link{position:absolute;inset-inline-start:8px;top:-48px;background:var(--navy);color:#fff;padding:8px 14px;border-radius:6px;z-index:10}
 .skip-link:focus{top:8px}
 @media print{header,nav#nav,.demo{display:none!important}.legal-foot{border-top:2px solid #000}.legal-note,.legal-draft{border:1px solid #000;background:none}body{background:#fff;color:#000}}
+
+/* ===== Car365 premium UI + access layer ===== */
+:root{--blue:#1e7bff;--cyan:#19c2d8;--grad:linear-gradient(135deg,#071a33,#0b2f5e 55%,#0a5c7a);--shadow:0 10px 30px rgba(7,26,51,.12)}
+body{background:radial-gradient(900px 420px at 85% -80px,rgba(30,123,255,.20),transparent 60%),radial-gradient(700px 380px at 5% 0,rgba(25,194,216,.16),transparent 55%),var(--bg)}
+header{background:var(--grad);padding:16px 20px;position:sticky;top:0;z-index:30;box-shadow:0 8px 24px rgba(7,26,51,.28)}
+header b{font-size:21px;letter-spacing:.2px}.spin360{color:#4db2ff!important}
+.demo{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(8px)}
+.wrap{max-width:1240px;margin:0 auto;width:100%}
+nav{position:sticky;top:64px;z-index:25;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:10px 14px;gap:6px;scrollbar-width:thin}
+nav button{border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--card);font-weight:500;transition:.18s}
+nav button:hover{transform:translateY(-1px);border-color:var(--blue)}
+nav button[aria-current=page]{background:linear-gradient(135deg,var(--blue),#0a5c7a);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(30,123,255,.35)}
+main{max-width:1240px;margin:0 auto;width:100%;padding:18px 18px 40px}
+h1{font-size:clamp(24px,3.4vw,36px);letter-spacing:-.4px;margin:8px 0 16px}
+h2{font-size:17px}
+section,.card{background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.grid{gap:16px}
+.kpis{border:0;gap:12px}.kpis div{background:var(--grad);color:#fff;border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.kpis strong{font-size:24px}.kpis small{opacity:.85;color:#dbeafe}
+button,select,input,textarea{border-radius:10px;padding:9px 12px}
+button{font-weight:500}button:hover{border-color:var(--blue)}
+table{border-collapse:separate;border-spacing:0}th{background:color-mix(in srgb,var(--blue) 12%,var(--card));text-align:start}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.row i{background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:99px}
+details{border-radius:12px}summary{padding:6px 4px}
+.legal-foot{max-width:1240px;margin:0 auto}
+#userChip{display:flex;gap:8px;align-items:center;font-size:13px;color:#dbeafe}
+#userChip button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
+#gate{position:fixed;inset:0;z-index:200;background:radial-gradient(800px 500px at 80% 0,rgba(30,123,255,.45),transparent 60%),linear-gradient(150deg,#04101f,#0b2f5e 60%,#083a52);display:flex;align-items:center;justify-content:center;padding:18px;color:#fff}
+.gate-card{width:min(430px,100%);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:24px;padding:30px 26px;backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.4);text-align:center}
+.gate-logo{font-size:40px;font-weight:700;direction:ltr}.gate-logo .spin360{color:#4db2ff}
+.gate-sub{opacity:.85;margin:4px 0 20px}
+#gateCode{width:190px;text-align:center;font-size:34px;letter-spacing:14px;font-weight:700;padding:12px 6px 12px 20px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff}
+#gateBtn{margin-top:16px;width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+#gateErr{color:#ffb4c0;min-height:22px;margin-top:10px;font-weight:500}
+.gate-note{font-size:12.5px;opacity:.75;margin-top:14px;line-height:1.55}
+.admin-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.admin-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.warn{background:color-mix(in srgb,#f59e0b 14%,var(--card));border:1px solid #f59e0b;border-radius:14px;padding:14px}
+@media(max-width:640px){nav{top:60px}main{padding:14px 12px 32px}section,.card{padding:14px;border-radius:15px}#userChip span{display:none}}
+@media print{#gate,nav,header .chipwrap{display:none!important}}
 </style>
 </head>
 <body>
@@ -1149,6 +1190,199 @@ document.addEventListener('click',e=>{
 });
 if(!cookiePrefs())showCookieUI(false);
 
+</script>
+
+<script>
+/* ===== Car365 access gate, roles, admin area, source visibility =====
+   HONEST LIMIT: static site, no backend. This gate is a client-side
+   access layer, not real security. Codes are stored hashed for
+   validation; the admin registry lives in the admin browser. */
+const ADMIN_HASH='3e07c8fe3b44c4f67e40d9e55fa3ea4878d10e4d8cd6e536190c34f7b9e1dcbb';
+const EMBEDDED_USERS=[]; /* published users: {name,org,role,hash,active,created} */
+const ROLES={
+ admin:{n:['מנהל מערכת','System admin'],pages:[0,1,2,3,4,5,6,7,8,9,10,11,12]},
+ exec:{n:['מנהל / מנכ״ל','Executive / CEO'],pages:[0,1,2,3,4,6,7,8,9,11]},
+ safety:{n:['קצין בטיחות / קצין רכב','Fleet safety / vehicle officer'],pages:[0,4,8,10,11]},
+ dealer:{n:['יבואן / ליסינג / השכרה','Importer / leasing / rental'],pages:[0,1,3,4,6,7,8,11]},
+ analyst:{n:['אנליסט / יועץ','Analyst / consultant'],pages:[0,1,2,4,5,6,8,11]},
+ enduser:{n:['משתמש קצה / פרטי','End user / private'],pages:[0,1,4,5,9,11]}
+};
+let session=null;try{session=JSON.parse(sessionStorage.getItem('car365_session')||'null')}catch(e){}
+const isAdmin=()=>session&&session.role==='admin';
+async function hashCode(c){const v='car365:'+c;
+ if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+ let h=0;for(const ch of v)h=(h*31+ch.charCodeAt(0))>>>0;return 'fb'+h.toString(16);}
+function loadUsers(){try{return JSON.parse(localStorage.getItem('car365_users_v1')||'[]')}catch(e){return[]}}
+function saveUsers(u){try{localStorage.setItem('car365_users_v1',JSON.stringify(u))}catch(e){}}
+function adminHash(){try{return localStorage.getItem('car365_admin_hash')||ADMIN_HASH}catch(e){return ADMIN_HASH}}
+
+pages.push(['אזור מנהל','Admin Area']);
+views.push(adminView);
+
+function showGate(){
+ if(document.getElementById('gate'))return;
+ const g=document.createElement('div');g.id='gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');
+ g.innerHTML=`<div class="gate-card">
+  <div class="gate-logo">Car<span class="spin360">365</span></div>
+  <p class="gate-sub">${t('בינה עסקית לעולם הרכב · כניסה בקוד אישי','Automotive business intelligence · personal code entry')}</p>
+  <label for="gateCode">${t('קוד כניסה בן 4 ספרות','4-digit access code')}</label><br>
+  <input id="gateCode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" aria-label="${t('קוד כניסה בן 4 ספרות','4-digit access code')}">
+  <button id="gateBtn" type="button">${t('כניסה','Enter')}</button>
+  <div id="gateErr" role="alert"></div>
+  <p class="gate-note">${t('הגישה ניתנת רק למי שהונפק לו קוד בידי מנהל המערכת.','Access is only for people issued a code by the system admin.')}</p>
+ </div>`;
+ document.body.appendChild(g);
+ const inp=g.querySelector('#gateCode');inp.focus();
+ const go=async()=>{
+  const code=inp.value.trim();const err=g.querySelector('#gateErr');
+  if(!/^\d{4}$/.test(code)){err.textContent=t('יש להזין 4 ספרות.','Enter 4 digits.');return;}
+  const h=await hashCode(code);
+  if(h===adminHash()){return enter({role:'admin',name:t('מנהל מערכת','System admin')});}
+  const local=loadUsers();
+  const u=local.find(x=>x.active&&x.hash===h)||EMBEDDED_USERS.find(x=>x.active&&x.hash===h);
+  if(u){const lu=local.find(x=>x.hash===h);if(lu){lu.last=new Date().toISOString();saveUsers(local);}
+   return enter({role:u.role,name:u.name,org:u.org||''});}
+  err.textContent=t('קוד שגוי או שהגישה בוטלה.','Wrong code, or access was revoked.');inp.select();
+ };
+ g.querySelector('#gateBtn').onclick=go;
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+}
+function enter(s){session=s;try{sessionStorage.setItem('car365_session',JSON.stringify(s))}catch(e){}
+ const g=document.getElementById('gate');if(g)g.remove();
+ page=ROLES[s.role].pages[0];render();}
+function logout(){session=null;try{sessionStorage.removeItem('car365_session')}catch(e){}render();showGate();}
+
+function adminView(){
+ if(!isAdmin())return `<div class="card"><p>${t('אזור זה זמין למנהל המערכת בלבד.','This area is for the system admin only.')}</p></div>`;
+ const users=loadUsers();
+ const roleOpts=Object.keys(ROLES).filter(r=>r!=='admin').map(r=>`<option value="${r}">${ROLES[r].n[L]}</option>`).join('');
+ const rows=users.map((u,i)=>`<tr><td><b>${u.name}</b>${u.org?'<br><small>'+u.org+'</small>':''}</td>
+  <td>${ROLES[u.role]?ROLES[u.role].n[L]:u.role}</td><td dir="ltr"><b>${u.code||'••••'}</b></td>
+  <td>${u.active?t('פעיל','Active'):t('מושבת','Disabled')}</td>
+  <td dir="ltr">${(u.created||'').slice(0,10)}</td><td dir="ltr">${u.last?u.last.slice(0,16).replace('T',' '):'—'}</td>
+  <td>${u.notes||''}</td>
+  <td style="white-space:nowrap"><button data-adm="edit" data-i="${i}">${t('עריכה','Edit')}</button>
+  <button data-adm="toggle" data-i="${i}">${u.active?t('השבתה','Disable'):t('הפעלה','Enable')}</button>
+  <button data-adm="del" data-i="${i}">${t('מחיקה','Delete')}</button></td></tr>`).join('');
+ return `
+ <div class="warn"><b>${t('מגבלת אבטחה — חשוב לדעת:','Security limit — important:')}</b>
+ ${t('האתר סטטי וללא שרת, ולכן שער הקוד הוא שכבת גישה בצד הדפדפן בלבד, לא אבטחה אמיתית. אדם טכני יכול לבחון את קוד העמוד. הקודים מאומתים מול גיבוב (hash), רישום המשתמשים נשמר בדפדפן המנהל, והמקורות מוסתרים מהממשק אך עדיין קיימים בקוד העמוד. לאבטחה אמיתית נדרש מעבר לשרת עם התחברות משתמשים.','This is a static site with no server, so the code gate is a browser-side access layer only, not real security. A technical person can inspect the page code. Codes are validated against hashes, the user registry is kept in the admin browser, and sources are hidden from the interface but still exist in the page code. Real security requires moving to a server with user sign-in.')}</div>
+ <div class="card"><h2>${t('הגדרת משתמשים — הנפקת קוד 4 ספרות','User definitions — issue a 4-digit code')}</h2>
+  <form id="admForm" class="admin-form">
+   <input type="hidden" id="admIdx" value="-1">
+   <label>${t('שם מלא','Full name')}<input id="admName" required></label>
+   <label>${t('ארגון / חברה','Organisation')}<input id="admOrg"></label>
+   <label>${t('סוג משתמש','User type')}<select id="admRole">${roleOpts}</select></label>
+   <label>${t('קוד 4 ספרות (ריק = יצירה אוטומטית)','4-digit code (blank = auto-generate)')}<input id="admCode" inputmode="numeric" maxlength="4" pattern="[0-9]{0,4}"></label>
+   <label>${t('הערות','Notes')}<input id="admNotes"></label>
+   <button type="submit">${t('שמירת משתמש','Save user')}</button>
+  </form>
+  <p class="note">${t('הקוד יעבוד מיד בדפדפן זה. כדי שיעבוד במכשיר של המשתמש, יש לפרסם את המשתמשים לאתר: לחץ «הפקת בלוק פרסום», שלח את הבלוק לפיצי, והוא יוטמע בעדכון הבא. עד אז הקוד אינו פעיל במכשירים אחרים.','The code works immediately in this browser. For it to work on the user\u2019s device, publish the users to the site: click \u201cGenerate publish block\u201d, send the block to Pitsi, and it will be embedded in the next update. Until then the code is not active on other devices.')}</p>
+ </div>
+ <div class="card"><h2>${t('משתמשים שהונפק להם קוד','Users issued a code')} (${users.length})</h2>
+  <div class="scroll"><table><thead><tr><th>${t('שם','Name')}</th><th>${t('סוג','Type')}</th><th>${t('קוד','Code')}</th><th>${t('סטטוס','Status')}</th><th>${t('נוצר','Created')}</th><th>${t('כניסה אחרונה','Last entry')}</th><th>${t('הערות','Notes')}</th><th></th></tr></thead>
+  <tbody>${rows||`<tr><td colspan="8">${t('עדיין לא הונפקו קודים.','No codes issued yet.')}</td></tr>`}</tbody></table></div>
+  <p style="display:flex;gap:8px;flex-wrap:wrap">
+   <button data-adm="export">${t('ייצוא גיבוי (JSON)','Export backup (JSON)')}</button>
+   <button data-adm="publish">${t('הפקת בלוק פרסום לאתר','Generate publish block')}</button>
+   <button data-adm="print">${t('הדפסת רשימה','Print list')}</button>
+  </p>
+  <label style="display:block">${t('ייבוא / בלוק פרסום','Import / publish block')}
+   <textarea id="admIO" rows="5" style="width:100%" dir="ltr"></textarea></label>
+  <p><button data-adm="import">${t('ייבוא מהתיבה','Import from box')}</button></p>
+ </div>
+ <div class="card"><h2>${t('קוד מנהל','Admin code')}</h2>
+  <form id="admChange" class="admin-form">
+   <label>${t('קוד מנהל חדש, 4 ספרות','New admin code, 4 digits')}<input id="admNewCode" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></label>
+   <button type="submit">${t('החלפת קוד מנהל','Change admin code')}</button>
+  </form>
+  <p class="note">${t('ההחלפה נשמרת בדפדפן זה. במכשיר אחר עדיין יידרש הקוד הראשוני עד לפרסום עדכון לאתר.','The change is stored in this browser. On another device the initial code is still required until an update is published to the site.')}</p>
+ </div>
+ <div class="card"><h2>${t('מקורות מידע — למנהל בלבד','Data sources — admin only')}</h2>
+  <p class="note">${t('המקורות, הקישורים ומרשם המקורות גלויים כאן ובמסכי המנהל בלבד, ומוסתרים מממשק המשתמשים הרגילים.','Sources, links and the sources register are visible here and in admin screens only, and hidden from regular user interfaces.')}</p>
+  ${LEGAL_DOCS.sources.b()}
+ </div>`;
+}
+async function admSave(e){e.preventDefault();
+ const idx=+document.getElementById('admIdx').value;
+ const name=document.getElementById('admName').value.trim();if(!name)return;
+ let code=document.getElementById('admCode').value.trim();
+ const users=loadUsers();
+ if(!code&&idx>=0)code=users[idx].code;
+ if(!code){do{code=String(Math.floor(1000+Math.random()*9000))}while(users.some(u=>u.code===code));}
+ if(!/^\d{4}$/.test(code)){alert(t('קוד חייב להיות 4 ספרות.','Code must be 4 digits.'));return;}
+ if(users.some((u,i)=>u.code===code&&i!==idx)){alert(t('הקוד כבר הונפק למשתמש אחר.','This code is already issued to another user.'));return;}
+ const rec={name,org:document.getElementById('admOrg').value.trim(),
+  role:document.getElementById('admRole').value,code,hash:await hashCode(code),
+  notes:document.getElementById('admNotes').value.trim(),
+  active:idx>=0?users[idx].active:true,
+  created:idx>=0?users[idx].created:new Date().toISOString(),
+  last:idx>=0?users[idx].last:null};
+ if(idx>=0)users[idx]=rec;else users.push(rec);
+ saveUsers(users);render();
+ alert(t('נשמר. הקוד של ','Saved. The code for ')+name+t(' הוא ',' is ')+code);}
+document.addEventListener('submit',e=>{
+ if(e.target.id==='admForm')admSave(e);
+ if(e.target.id==='admChange'){e.preventDefault();
+  const c=document.getElementById('admNewCode').value.trim();
+  if(!/^\d{4}$/.test(c))return;
+  hashCode(c).then(h=>{try{localStorage.setItem('car365_admin_hash',h)}catch(err){}
+   alert(t('קוד המנהל הוחלף בדפדפן זה.','Admin code changed in this browser.'));render();});}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-adm]');if(!b)return;
+ const users=loadUsers(),i=+b.dataset.i,act=b.dataset.adm;
+ if(act==='del'){if(confirm(t('למחוק את המשתמש ולבטל את קודו?','Delete this user and revoke their code?'))){users.splice(i,1);saveUsers(users);render();}}
+ else if(act==='toggle'){users[i].active=!users[i].active;saveUsers(users);render();}
+ else if(act==='edit'){const u=users[i];
+  document.getElementById('admIdx').value=i;document.getElementById('admName').value=u.name;
+  document.getElementById('admOrg').value=u.org||'';document.getElementById('admRole').value=u.role;
+  document.getElementById('admCode').value=u.code||'';document.getElementById('admNotes').value=u.notes||'';
+  window.scrollTo(0,0);}
+ else if(act==='export'){document.getElementById('admIO').value=JSON.stringify(users,null,1);
+  alert(t('הגיבוי בתיבה למטה. שמור אותו במקום בטוח — הוא מכיל קודים.','Backup is in the box below. Keep it somewhere safe — it contains codes.'));}
+ else if(act==='publish'){const pub=users.filter(u=>u.active).map(u=>({name:u.name,org:u.org,role:u.role,hash:u.hash,active:true,created:u.created}));
+  document.getElementById('admIO').value='EMBEDDED_USERS = '+JSON.stringify(pub)+';';
+  alert(t('בלוק הפרסום בתיבה למטה (גיבובים בלבד, בלי קודים גלויים). שלח אותו לפיצי להטמעה באתר.','Publish block is in the box below (hashes only, no visible codes). Send it to Pitsi to embed in the site.'));}
+ else if(act==='import'){try{const v=JSON.parse(document.getElementById('admIO').value);
+   if(!Array.isArray(v))throw 0;saveUsers(v);render();alert(t('יובא בהצלחה.','Imported successfully.'));}
+  catch(err){alert(t('התיבה אינה מכילה JSON תקין של משתמשים.','The box does not contain valid users JSON.'));}}
+ else if(act==='print'){window.print();}
+});
+
+function scrubSources(){
+ if(isAdmin())return;
+ document.querySelectorAll('main small, main p.note, main li').forEach(el=>{
+  const tx=el.textContent||'';
+  if(/^\s*(מקור:|Source:)/.test(tx)||tx.includes('מקור: ')&&el.tagName==='SMALL')el.style.display='none';});
+ document.querySelectorAll('main a[href^="http"]').forEach(a=>{
+  const holder=a.closest('small,p,li');if(holder&&/מקור|Source/.test(holder.textContent))holder.style.display='none';});
+ document.querySelectorAll('[data-legal="sources"],[data-legal="dataTerms"]').forEach(b=>b.style.display='none');
+ const demoEl=document.getElementById('demo');
+ if(demoEl)demoEl.textContent=t('Car365 · נתונים אמיתיים, ינואר–נובמבר 2026. עודכן 26.12.2026. מסלולי המנוי להמחשה בלבד.','Car365 · Real data, Jan–Nov 2026. Updated 26 Dec 2026. Subscription plans are illustrative only.');
+}
+const _renderAccess=render;
+render=function(){
+ if(session&&ROLES[session.role]&&!ROLES[session.role].pages.includes(page))page=ROLES[session.role].pages[0];
+ if(!isAdmin()&&(legalDoc==='sources'||legalDoc==='dataTerms'))legalDoc=null;
+ _renderAccess();
+ /* filter nav by role */
+ if(session&&ROLES[session.role]){
+  document.querySelectorAll('nav#nav button').forEach(b=>{
+   if(!ROLES[session.role].pages.includes(+b.dataset.n))b.style.display='none';});
+ }
+ /* user chip + logout in header */
+ const hdr=document.querySelector('header');
+ let chip=document.getElementById('userChip');
+ if(session&&hdr){if(!chip){chip=document.createElement('div');chip.id='userChip';chip.className='chipwrap';hdr.appendChild(chip);}
+  chip.innerHTML=`<span>${session.name}${session.org?' · '+session.org:''} · ${ROLES[session.role].n[L]}</span><button type="button" id="logoutBtn">${t('יציאה','Log out')}</button>`;
+  chip.querySelector('#logoutBtn').onclick=logout;}
+ else if(chip)chip.remove();
+ scrubSources();
+ if(!session)showGate();
+};
+render();
 </script>
 </body>
 </html>
