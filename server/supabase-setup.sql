@@ -1,14 +1,24 @@
 -- Car365 real server (Supabase / Postgres) — run ONCE in Supabase SQL Editor.
 -- Safe to re-run: creates objects if missing, replaces functions.
 -- No secrets in this file. A random pepper is generated inside the DB.
-create extension if not exists pgcrypto;
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+-- If an earlier run installed pgcrypto in another schema, move it so
+-- extensions.gen_random_bytes() below always resolves.
+do $$
+begin
+ if exists(select 1 from pg_extension e join pg_namespace n on n.oid=e.extnamespace
+           where e.extname='pgcrypto' and n.nspname<>'extensions') then
+  alter extension pgcrypto set schema extensions;
+ end if;
+end $$;
 create schema if not exists car365_private;
 revoke all on schema car365_private from public, anon, authenticated;
 
 create table if not exists car365_private.config(
   id int primary key check(id=1), pepper text not null);
 insert into car365_private.config(id,pepper)
-values(1, encode(gen_random_bytes(32),'hex'))
+values(1, encode(extensions.gen_random_bytes(32),'hex'))
 on conflict(id) do nothing;
 
 create table if not exists car365_private.admins(
@@ -50,21 +60,21 @@ alter table car365_private.login_attempts enable row level security;
 revoke all on all tables in schema car365_private from public, anon, authenticated;
 
 create or replace function car365_private.hash_code(p_salt text,p_code text) returns text
-language sql stable security definer set search_path=car365_private,public as $$
+language sql stable security definer set search_path=car365_private,public,extensions as $$
  select encode(sha256(convert_to((select pepper from car365_private.config where id=1)||':'||p_salt||':'||p_code,'UTF8')),'hex') $$;
 create or replace function car365_private.new_salt() returns text
-language sql volatile security definer set search_path=car365_private,public as $$
- select encode(gen_random_bytes(16),'hex') $$;
+language sql volatile security definer set search_path=car365_private,public,extensions as $$
+ select encode(extensions.gen_random_bytes(16),'hex') $$;
 create or replace function car365_private.code_taken(p_code text,p_exclude uuid default null) returns boolean
-language plpgsql stable security definer set search_path=car365_private,public as $$
+language plpgsql stable security definer set search_path=car365_private,public,extensions as $$
 begin
  if exists(select 1 from car365_private.admins a where a.code_hash=car365_private.hash_code(a.code_salt,p_code)) then return true; end if;
  return exists(select 1 from car365_private.users u where (p_exclude is null or u.id<>p_exclude)
    and u.code_hash=car365_private.hash_code(u.code_salt,p_code));
 end $$;
 create or replace function car365_private.make_session(p_type text,p_id uuid) returns text
-language plpgsql volatile security definer set search_path=car365_private,public as $$
-declare v_token text:=encode(gen_random_bytes(32),'hex');
+language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
+declare v_token text:=encode(extensions.gen_random_bytes(32),'hex');
 begin
  insert into car365_private.sessions(token_hash,subject_type,subject_id,expires_at)
  values(encode(sha256(convert_to(v_token,'UTF8')),'hex'),p_type,p_id,now()+interval '180 days');
@@ -72,25 +82,25 @@ begin
 end $$;
 create or replace function car365_private.session_subject(p_token text)
 returns table(subject_type text,subject_id uuid)
-language sql stable security definer set search_path=car365_private,public as $$
+language sql stable security definer set search_path=car365_private,public,extensions as $$
  select s.subject_type,s.subject_id from car365_private.sessions s
  where s.token_hash=encode(sha256(convert_to(coalesce(p_token,''),'UTF8')),'hex')
    and s.revoked_at is null and s.expires_at>now() limit 1 $$;
 create or replace function car365_private.require_admin(p_token text) returns uuid
-language plpgsql stable security definer set search_path=car365_private,public as $$
+language plpgsql stable security definer set search_path=car365_private,public,extensions as $$
 declare v_id uuid;
 begin
  select subject_id into v_id from car365_private.session_subject(p_token) where subject_type='admin';
  if v_id is null then raise exception 'admin_required'; end if; return v_id;
 end $$;
 create or replace function car365_private.user_json(u car365_private.users) returns jsonb
-language sql stable security definer set search_path=car365_private,public as $$
+language sql stable security definer set search_path=car365_private,public,extensions as $$
  select jsonb_build_object('id',u.id,'name',u.name,'kind',u.kind,'org',u.org,'role',u.role,
   'code',u.code_plain,'hash','srv:'||u.id::text,'notes',u.notes,'active',u.active,
   'entry_count',u.entry_count,'first',u.first_entry_at,'last',u.last_entry_at,
   'created',u.created_at,'published',true) $$;
 create or replace function car365_private.record_entry(p_type text,p_id uuid,p_name text,p_device text) returns void
-language plpgsql volatile security definer set search_path=car365_private,public as $$
+language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
 begin
  insert into car365_private.entries(subject_type,subject_id,subject_name,device)
  values(p_type,p_id,coalesce(p_name,''),left(coalesce(p_device,''),200));
@@ -102,12 +112,12 @@ end $$;
 
 -- ===== Public RPC API (anon key; every function enforces its own auth) =====
 create or replace function public.car365_status() returns jsonb
-language sql stable security definer set search_path=car365_private,public as $$
+language sql stable security definer set search_path=car365_private,public,extensions as $$
  select jsonb_build_object('ok',true,'server',true,
   'admin_exists',exists(select 1 from car365_private.admins)) $$;
 
 create or replace function public.car365_setup_admin(p_code text,p_name text default 'מנהל מערכת') returns jsonb
-language plpgsql volatile security definer set search_path=car365_private,public as $$
+language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
 declare v_salt text; v_id uuid;
 begin
  if exists(select 1 from car365_private.admins) then return jsonb_build_object('ok',false,'error','admin_exists'); end if;
@@ -121,7 +131,7 @@ begin
 end $$;
 
 create or replace function public.car365_login(p_code text,p_fingerprint text default '',p_device text default '') returns jsonb
-language plpgsql volatile security definer set search_path=car365_private,public as $$
+language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
 declare v_fp text:=left(coalesce(nullif(p_fingerprint,''),'unknown'),200);
  v_fails int; a record; u record;
 begin
@@ -152,7 +162,7 @@ begin
 end $$;
 
 create or replace function public.car365_validate(p_token text,p_count boolean default false,p_device text default '') returns jsonb
-language plpgsql volatile security definer set search_path=car365_private,public as $$
+language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
 declare s record; a record; u record;
 begin
  select * into s from car365_private.session_subject(p_token);
@@ -172,13 +182,13 @@ begin
 end $$;
 
 create or replace function public.car365_logout(p_token text) returns jsonb
-language sql volatile security definer set search_path=car365_private,public as $$
+language sql volatile security definer set search_path=car365_private,public,extensions as $$
  update car365_private.sessions set revoked_at=now()
  where token_hash=encode(sha256(convert_to(coalesce(p_token,''),'UTF8')),'hex');
  select jsonb_build_object('ok',true) $$;
 
 create or replace function public.car365_admin_list(p_token text) returns jsonb
-language plpgsql stable security definer set search_path=car365_private,public as $$
+language plpgsql stable security definer set search_path=car365_private,public,extensions as $$
 begin
  perform car365_private.require_admin(p_token);
  return jsonb_build_object('ok',true,'users',coalesce((
@@ -189,7 +199,7 @@ end $$;
 
 create or replace function public.car365_admin_upsert(p_token text,p_id uuid,p_name text,p_kind text,
  p_org text,p_role text,p_code text,p_notes text) returns jsonb
-language plpgsql volatile security definer set search_path=car365_private,public as $$
+language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
 declare v_salt text; u record;
 begin
  perform car365_private.require_admin(p_token);
@@ -219,7 +229,7 @@ begin
 end $$;
 
 create or replace function public.car365_admin_set_active(p_token text,p_id uuid,p_active boolean) returns jsonb
-language plpgsql volatile security definer set search_path=car365_private,public as $$
+language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
 declare u record;
 begin
  perform car365_private.require_admin(p_token);
@@ -231,7 +241,7 @@ begin
 end $$;
 
 create or replace function public.car365_admin_delete(p_token text,p_id uuid) returns jsonb
-language plpgsql volatile security definer set search_path=car365_private,public as $$
+language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
 begin
  perform car365_private.require_admin(p_token);
  update car365_private.sessions set revoked_at=now()
@@ -241,7 +251,7 @@ begin
 end $$;
 
 create or replace function public.car365_admin_change_code(p_token text,p_code text) returns jsonb
-language plpgsql volatile security definer set search_path=car365_private,public as $$
+language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
 declare v_admin uuid; v_salt text;
 begin
  v_admin:=car365_private.require_admin(p_token);
