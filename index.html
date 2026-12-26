@@ -1274,7 +1274,7 @@ function showGate(){
   if(h===adminHash()){return enter({role:'admin',name:t('מנהל מערכת','System admin')},h);}
   const local=loadUsers();
   const u=local.find(x=>x.active&&x.hash===h)||EMBEDDED_USERS.find(x=>x.active&&x.hash===h);
-  if(u){const lu=local.find(x=>x.hash===h);if(lu){lu.last=new Date().toISOString();saveUsers(local);}
+  if(u){const lu=local.find(x=>x.hash===h);if(lu){const now=new Date().toISOString();if(!lu.first)lu.first=now;lu.last=now;saveUsers(local);}
    return enter({role:u.role,name:u.name,org:userKind(u)==='org'?(u.org||''):''},h);}
   try{const n=(+localStorage.getItem('car365_gate_fails')||0)+1;localStorage.setItem('car365_gate_fails',String(n));
    if(n>=5){localStorage.setItem('car365_gate_lock',String(Date.now()+60000));localStorage.setItem('car365_gate_fails','0');}}catch(e){}
@@ -1368,7 +1368,7 @@ async function admSave(e){e.preventDefault();
   notes:document.getElementById('admNotes').value.trim(),
   active:idx>=0?users[idx].active:true,
   created:idx>=0?users[idx].created:new Date().toISOString(),
-  last:idx>=0?users[idx].last:null};
+  first:idx>=0?(users[idx].first||null):null,last:idx>=0?users[idx].last:null};
  const oldHash=idx>=0?users[idx].hash:null;
  if(idx>=0)users[idx]=rec;else users.push(rec);
  saveUsers(users);
@@ -1751,7 +1751,7 @@ function regRowsHTML(){
     <button type="button" data-reg-show="${i}" aria-label="${shown?t('הסתרת סיסמה','Hide password'):t('הצגת סיסמה','Show password')}">${shown?'🙈':'👁'}</button></td>
    <td><span class="reg-status ${u.active?'on':'off'}">${u.active?t('פעיל','Active'):t('מושבת','Disabled')}</span></td>
    <td dir="ltr">${regEsc((u.created||'').slice(0,10)||'—')}</td>
-   <td dir="ltr">${u.last?regEsc(u.last.slice(0,16).replace('T',' ')):'—'}</td>
+   <td dir="ltr">${u.last?regEsc(u.last.slice(0,16).replace('T',' ')):'—'}${u.first?'<br><small>'+t('ראשונה: ','First: ')+regEsc(u.first.slice(0,16).replace('T',' '))+'</small>':''}</td>
    <td>${regEsc(u.notes||'')}</td>
    <td><span class="reg-actions">
     <button data-adm="edit" data-i="${i}">${t('עריכה','Edit')}</button>
@@ -2073,6 +2073,138 @@ render=function(){
   badge.textContent=t('ניתוח שנוצר ב־AI','AI Generated Analysis')+' · 26.12.2026';
   const h2=oq.querySelector('h2');if(h2)h2.after(badge);}
 };
+render();
+</script>
+
+
+<style>
+/* ===== Simple admin user form (screenshot pattern, 26.12.2026) ===== */
+#userRegistry{background:linear-gradient(160deg,#101d4d,#16265e 55%,#0d183f);color:#eef4ff;border:1px solid #3550a8!important;border-radius:24px;box-shadow:0 18px 44px rgba(8,18,60,.35)}
+#userRegistry h2,#userRegistry h3{color:#fff}
+#userRegistry .note,#userRegistry p,#userRegistry li,#userRegistry label{color:#c9d6f7}
+#userRegistry .simple-sub{color:#9fb4e8;margin:-6px 0 14px;font-weight:700}
+#userRegistry .simple-card{background:rgba(255,255,255,.055);border:1px solid rgba(140,170,255,.45);border-radius:20px;padding:20px;margin:14px 0}
+#userRegistry .admin-form{display:grid;gap:16px}
+#userRegistry .admin-form label{display:flex;flex-direction:column;gap:7px;font-weight:800;font-size:16px;color:#eef4ff}
+#userRegistry .admin-form input,#userRegistry .admin-form select,#userRegistry textarea,#userRegistry .reg-controls input,#userRegistry .reg-controls select{background:rgba(8,16,48,.55);border:1px solid rgba(150,180,255,.55);border-radius:14px;color:#fff;padding:14px 16px;font-size:17px;min-height:54px;width:100%;box-sizing:border-box}
+#userRegistry .admin-form input:focus,#userRegistry .admin-form select:focus{outline:3px solid #6ea8ff;outline-offset:1px}
+#admCode{letter-spacing:.35em;text-align:center;font-size:22px!important;font-weight:800}
+.simple-code-row{display:flex;gap:10px;align-items:end}
+.simple-code-row label{flex:1}
+#admRandom{min-height:54px;border-radius:14px;padding:12px 18px;background:rgba(140,170,255,.22);color:#fff;border:1px solid rgba(150,180,255,.6);font-weight:800;cursor:pointer;white-space:nowrap}
+#userRegistry .admin-form button[type=submit]{background:linear-gradient(135deg,#2f7bff,#1e5cff);color:#fff;border:0;border-radius:16px;padding:16px 22px;font-size:19px;font-weight:900;cursor:pointer;min-height:58px;box-shadow:0 10px 26px rgba(47,123,255,.45)}
+#userRegistry details.simple-more{border:1px dashed rgba(150,180,255,.5);border-radius:16px;padding:8px 16px}
+#userRegistry details.simple-more>summary{cursor:pointer;font-weight:800;padding:12px 2px;min-height:44px;color:#c9d6f7}
+#userRegistry details.simple-more .admin-form{padding:8px 0 14px}
+#userRegistry table{color:#eef4ff}
+#userRegistry th{background:rgba(8,16,48,.75)!important;color:#c9d6f7}
+#userRegistry td{border-color:rgba(140,170,255,.25)}
+#userRegistry .reg-stat{background:rgba(255,255,255,.06);border-color:rgba(140,170,255,.4);color:#eef4ff}
+#userRegistry button{border-radius:12px}
+#userRegistry .users-summary{color:#9fb4e8;font-weight:700;margin:-4px 0 10px}
+@media(max-width:560px){#userRegistry .simple-card{padding:16px}.simple-code-row{flex-direction:column;align-items:stretch}#admRandom{width:100%}}
+@media print{#userRegistry{background:#fff;color:#000}#userRegistry h2,#userRegistry h3,#userRegistry .note,#userRegistry p,#userRegistry label{color:#000}}
+</style>
+<script>
+/* ===== Simple admin: username + 4-digit code + save (26.12.2026) =====
+   Advanced options (role, private/organisation, org name, notes) and
+   secondary tools (search, backup, publish block, print) are collapsed.
+   Defaults: private individual, end-user role. */
+function admRandomCode(focusIt){
+ const users=loadUsers();let c;
+ do{c=String(Math.floor(1000+Math.random()*9000))}while(users.some(u=>u.code===c));
+ const inp=document.getElementById('admCode');if(inp){inp.value=c;if(focusIt){inp.focus();inp.select();}}
+}
+function simplifyAdmin(){
+ if(typeof isAdmin!=='function'||!isAdmin())return;
+ const card=document.getElementById('userRegistry');if(!card||card.dataset.simpleDone)return;
+ const form=document.getElementById('admForm');if(!form)return;
+ card.dataset.simpleDone='1';
+ const users=loadUsers();
+ const h2=card.querySelector('h2');
+ if(h2)h2.textContent=t('ניהול משתמשים והרשאות','User & permission management');
+ if(h2&&!card.querySelector('.simple-sub')){
+  const sub=document.createElement('p');sub.className='simple-sub';
+  sub.textContent=t('למנהל המערכת בלבד · שם משתמש וקוד, וזהו.','System admin only · username and code, that is it.');
+  h2.after(sub);}
+ card.querySelectorAll('.reg-steps').forEach(el=>el.style.display='none');
+ /* --- simple form card --- */
+ const nameInp=document.getElementById('admName'),codeInp=document.getElementById('admCode');
+ const nameLabel=nameInp.closest('label'),codeLabel=codeInp.closest('label');
+ nameLabel.childNodes[0].textContent=t('שם המשתמש','Username');
+ nameInp.placeholder=t('לדוגמה: דנה לוי','e.g. Dana Levi');nameInp.autocomplete='off';
+ codeLabel.childNodes[0].textContent=t('קוד אישי, ארבע ספרות','Personal code, four digits');
+ codeInp.placeholder='••••';codeInp.required=true;codeInp.pattern='[0-9]{4}';
+ const codeRow=document.createElement('div');codeRow.className='simple-code-row';
+ codeLabel.before(codeRow);codeRow.appendChild(codeLabel);
+ const rnd=document.createElement('button');rnd.type='button';rnd.id='admRandom';
+ rnd.textContent=t('קוד אקראי','Random code');rnd.onclick=()=>admRandomCode(true);
+ codeRow.appendChild(rnd);
+ /* advanced fields collapsed */
+ const adv=document.createElement('details');adv.className='simple-more';adv.id='admAdvanced';
+ adv.innerHTML='<summary>'+t('אפשרויות נוספות (לא חובה)','More options (optional)')+'</summary>';
+ const advForm=document.createElement('div');advForm.className='admin-form';adv.appendChild(advForm);
+ ['admKind','admOrg','admRole','admNotes'].forEach(id=>{
+  const el=document.getElementById(id);if(el)advForm.appendChild(el.closest('label'));});
+ const submitBtn=form.querySelector('button[type=submit]');
+ submitBtn.textContent=t('שמירה והפעלה','Save & activate');
+ submitBtn.before(adv);
+ /* defaults: private individual + end-user role; prefill a random code */
+ const kind=document.getElementById('admKind');if(kind)kind.value='private';
+ const role=document.getElementById('admRole');if(role)role.value='enduser';
+ if(typeof admKindChange==='function')admKindChange();
+ if(!codeInp.value)admRandomCode();
+ /* wrap form in simple card with heading */
+ const h3add=[...card.querySelectorAll('h3')].find(h=>/הוספת משתמש|Add a user/.test(h.textContent));
+ if(h3add)h3add.textContent=t('משתמש חדש','New user');
+ const simpleCard=document.createElement('div');simpleCard.className='simple-card';
+ if(h3add)h3add.before(simpleCard);else form.before(simpleCard);
+ if(h3add)simpleCard.appendChild(h3add);
+ simpleCard.appendChild(form);
+ /* publish note: keep, small, under the simple card */
+ const notes=[...card.querySelectorAll(':scope > p.note')];
+ notes.forEach(n=>{if(/אין קוד כללי|no general/.test(n.textContent))n.style.display='none';});
+ /* --- users list heading + summary --- */
+ const h3users=[...card.querySelectorAll('h3')].find(h=>/המשתמשים השמורים|Users saved/.test(h.textContent));
+ if(h3users){
+  h3users.textContent=t('משתמשים','Users');
+  const active=users.filter(u=>u.active).length;
+  const sum=document.createElement('p');sum.className='users-summary';
+  sum.textContent=users.length+' '+t('משתמשים','users')+', '+active+' '+t('פעילים','active');
+  h3users.after(sum);}
+ /* --- secondary tools collapsed below the list --- */
+ const scrollBox=card.querySelector('.scroll');
+ const secondary=document.createElement('details');secondary.className='simple-more';
+ secondary.innerHTML='<summary>'+t('חיפוש, גיבוי, פרסום והדפסה','Search, backup, publish & print')+'</summary>';
+ const secBody=document.createElement('div');secondary.appendChild(secBody);
+ if(scrollBox)scrollBox.after(secondary);else card.appendChild(secondary);
+ /* move intro (stats/controls/warning), action buttons, IO box into secondary */
+ [...card.children].forEach(el=>{
+  if(el===secondary||el===simpleCard||el===h2)return;
+  if(el.querySelector&&el.querySelector('.reg-controls'))secBody.appendChild(el);});
+ const io=document.getElementById('admIO');
+ if(io){const lbl=io.closest('label');
+  card.querySelectorAll('[data-adm="export"],[data-adm="publish"],[data-adm="print"],[data-adm="import"]').forEach(b=>{
+   const holder=b.closest('p')||b;if(holder.parentNode===card)secBody.appendChild(holder);});
+  if(lbl&&lbl.parentNode===card)secBody.appendChild(lbl);
+  const imp=card.querySelector('[data-adm="import"]');
+  if(imp){const holder=imp.closest('p')||imp;if(holder.parentNode===card)secBody.appendChild(holder);}}
+ notes.forEach(n=>{if(n.style.display!=='none'&&n.parentNode===card)secBody.appendChild(n);});
+ /* saved banner: show right under the simple card */
+ const banner=document.getElementById('regSavedBanner');
+ if(banner)simpleCard.after(banner);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-adm="edit"]');if(!b)return;
+ setTimeout(()=>{const adv=document.getElementById('admAdvanced');if(adv)adv.open=true;
+  const form=document.getElementById('admForm');
+  const sb=form&&form.querySelector('button[type=submit]');
+  if(sb)sb.textContent=t('שמירת שינויים','Save changes');
+  const h3=form&&form.closest('.simple-card')&&form.closest('.simple-card').querySelector('h3');
+  if(h3)h3.textContent=t('עריכת משתמש','Edit user');},0);
+});
+const _renderSimpleAdmin=render;
+render=function(){_renderSimpleAdmin();simplifyAdmin();};
 render();
 </script>
 
