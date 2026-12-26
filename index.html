@@ -656,7 +656,7 @@ const _pmView=views.pop();views.splice(8,0,_pmView);const _execView=views[7];vie
 
 function render(){const r=document.documentElement;r.lang=L?'en':'he';r.dir=L?'ltr':'rtl';
 lang.textContent=L?'עברית':'English';
-demo.textContent=t('Car365 · נתונים אמיתיים, ינואר–נובמבר 2026, ממקורות מצוטטים בכל חלק. עודכן 26.12.2026. מסלולי המנוי להמחשה בלבד.','Car365 · Real data, Jan–Nov 2026, from sources cited in each section. Updated 26 Dec 2026. Subscription plans are illustrative only.');
+demo.textContent=t('Car365 · נתונים אמיתיים, ינואר–נובמבר 2026, ממקורות מצוטטים בכל חלק. עודכן 26.12.2026. מסלולי המנוי להמחשה בלבד. פיתוח פרטי — אינו מייצג אף חברת ליסינג.','Car365 · Real data, Jan–Nov 2026, from sources cited in each section. Updated 26 Dec 2026. Subscription plans are illustrative only. Private development — does not represent any leasing company.');
 nav.innerHTML=pages.map((p,i)=>`<button data-n="${i}" ${i==page?'aria-current="page"':''}>${p[L]}</button>`).join('');
 main.innerHTML=`<h1>${pages[page][L]}</h1>`+views[page]()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -976,9 +976,9 @@ const _render2=render;render=function(){_render2();calcPricing();qaFilter(QA100,
 render();
 
 /* ===== Car365 Legal & Compliance shell (draft v0.2, 26.12.2026) ===== */
-const LEGAL_VER='0.3 · 26.12.2026';
+const LEGAL_VER='0.4 · 26.12.2026';
 const LDRAFT=()=>t('טיוטה לאישור עורך דין — טרם אושרה משפטית ואינה מהווה ייעוץ משפטי. גרסה ','Draft pending lawyer approval — not legally approved and not legal advice. Version ')+LEGAL_VER;
-const LOP=()=>t('מפעיל האתר: יוני ויינברגר (אדם פרטי), מפעיל האתר Car365 (Car365.co.il). דוא״ל: ','Site operator: Yoni Weinberger (private individual), operator of Car365 (Car365.co.il). Email: ')+'<a href="mailto:Yontan.wein@gmail.com">Yontan.wein@gmail.com</a>'+t('. נכון לגרסה זו האתר מופעל בידי אדם פרטי ואינו פעילות של חברה רשומה; אם תוקם פעילות עסקית, פרטי המפעיל במסמכים אלה יעודכנו לפני תחילתה.',' . As of this version the Site is operated by a private individual and is not the activity of a registered company; if a business activity is established, the operator details in these documents will be updated before it begins.');
+const LOP=()=>t('מפעיל האתר: יוני ויינברגר (אדם פרטי), מפעיל האתר Car365 (Car365.co.il). דוא״ל: ','Site operator: Yoni Weinberger (private individual), operator of Car365 (Car365.co.il). Email: ')+'<a href="mailto:Yontan.wein@gmail.com">Yontan.wein@gmail.com</a>'+t('. נכון לגרסה זו האתר מופעל בידי אדם פרטי ואינו פעילות של חברה רשומה; אם תוקם פעילות עסקית, פרטי המפעיל במסמכים אלה יעודכנו לפני תחילתה. Car365 הוא פיתוח פרטי של יוני ויינברגר ואינו מייצג אף חברת ליסינג, יבואן רכב, חברת השכרה או מעסיק; אין לראות בתכני האתר עמדה, הצעה או התחייבות של גוף כזה.',' . As of this version the Site is operated by a private individual and is not the activity of a registered company; if a business activity is established, the operator details in these documents will be updated before it begins. Car365 is a private development by Yoni Weinberger and does not represent any leasing company, vehicle importer, rental company or employer; Site content must not be treated as the position, offer or commitment of any such body.');
 const lh=(h,e)=>`<h3>${t(h,e)}</h3>`;
 const lp=(h,e)=>`<p>${t(h,e)}</p>`;
 const lul=items=>'<ul>'+items.map(i=>`<li>${t(i[0],i[1])}</li>`).join('')+'</ul>';
@@ -1005,7 +1005,7 @@ ${lp('מדיניות זו מנוסחת במבנה התואם את חוק הגנ�
 ${lh('1. בעל השליטה במידע','1. Data controller')}<p>${LOP()}</p>
 ${lp('נכון לגרסה זו לא מונה ממונה על הגנת הפרטיות (DPO), מאחר שהאתר אינו אוסף מידע אישי ממבקריו. אם הדין יחייב מינוי, לרבות בעקבות שינוי בפעילות האתר, הממונה ימונה ופרטיו יפורסמו במדיניות זו. פניות פרטיות מתקבלות בדוא״ל של המפעיל.','As of this version no Data Protection Officer (DPO) has been appointed, since the Site collects no personal data from its visitors. If the law requires an appointment, including following a change in the Site\u2019s activity, a DPO will be appointed and their details published in this Policy. Privacy enquiries are received at the operator\u2019s email.')}
 ${lh('2. איזה מידע נאסף בפועל כיום','2. What data is actually collected today')}
-${lul([['הגישה לאתר היא בקוד אישי בן 4 ספרות שהונפק בידי מנהל המערכת; אין טפסי הרשמה או יצירת קשר באתר. לאחר כניסה מוצלחת נשמרת בדפדפן המשתמש בלבד כניסה זכורה (שם, סוג משתמש וגיבוב של הקוד, לא הקוד עצמו), כדי שלא יידרש להזין את הקוד שוב באותו מכשיר; היא אינה נשלחת למפעיל ונמחקת בלחיצה על «יציאה» או ממחיקת נתוני הדפדפן. במכשיר משותף מומלץ לצאת בסיום השימוש.','Access to the Site is by a personal 4-digit code issued by the system admin; there are no registration or contact forms on the Site. After a successful entry, a remembered login (name, user type and a hash of the code, not the code itself) is stored only in the user\u2019s browser so the code need not be re-entered on that device; it is not sent to the operator and is deleted by clicking \u201cLog out\u201d or clearing browser data. On a shared device, logging out after use is recommended.'],['נתונים המוזנים במחשבונים ובכלי החיפוש מעובדים בדפדפן המשתמש בלבד ואינם נשלחים לשרת של המפעיל ואינם נשמרים על ידו.','Data entered into calculators and search tools is processed in the user\u2019s browser only; it is not sent to an operator server and is not stored by the operator.'],['האתר אינו מפעיל כלי אנליטיקה או מעקב התנהגות ואינו מציב עוגיות מעקב. בחירת העדפות ה־Cookies של המשתמש והכניסה הזכורה נשמרות באחסון המקומי של הדפדפן שלו בלבד, אינן נשלחות למפעיל, וניתנות למחיקה בכל עת מהדפדפן, משינוי ההעדפות או מלחיצה על «יציאה». ראו מדיניות Cookies.','The Site runs no analytics or behaviour-tracking tools and sets no tracking cookies. The user\u2019s cookie-preference choice and remembered login are stored only in their own browser\u2019s local storage, are not sent to the operator, and can be deleted at any time via the browser, by changing preferences, or by clicking \u201cLog out\u201d. See the Cookie Policy.'],['האירוח הוא ב־GitHub Pages. ספק האירוח עשוי לרשום נתוני גישה טכניים (כגון כתובת IP, סוג דפדפן ומועד גישה) ביומני שרת, לפי מדיניות הפרטיות שלו. טעינת גופן Rubik מ־Google Fonts כרוכה בפניית הדפדפן לשרתי Google, העשויה לחשוף כתובת IP ונתוני דפדפן ל־Google לפי מדיניותה.','Hosting is on GitHub Pages. The hosting provider may log technical access data (such as IP address, browser type and access time) in server logs, under its own privacy policy. Loading the Rubik font from Google Fonts involves the browser contacting Google servers, which may expose IP address and browser data to Google under its policy.'],['פנייה בדוא״ל למפעיל היא וולונטרית; תוכנה ופרטי השולח יישמרו לצורך טיפול בפנייה.','Emailing the operator is voluntary; its content and sender details will be kept to handle the enquiry.']])}
+${lul([['הגישה לאתר היא בקוד אישי בן 4 ספרות שהונפק בידי מנהל המערכת; אין טפסי הרשמה או יצירת קשר באתר. לאחר כניסה מוצלחת נשמרת בדפדפן המשתמש בלבד כניסה זכורה (שם, סוג משתמש וגיבוב של הקוד, לא הקוד עצמו), כדי שלא יידרש להזין את הקוד שוב באותו מכשיר; היא אינה נשלחת למפעיל ונמחקת בלחיצה על «יציאה» או ממחיקת נתוני הדפדפן. במכשיר משותף מומלץ לצאת בסיום השימוש. כניסה בקוד כנס זמני נרשמת בדפדפן המשתמש בלבד (מועד כניסה ומזהה מכשיר מקומי) לצורך ספירת כניסות, ואינה נשלחת למפעיל; הכניסה הזכורה של קוד כנס פגה עם פקיעת הקוד.','Access to the Site is by a personal 4-digit code issued by the system admin; there are no registration or contact forms on the Site. After a successful entry, a remembered login (name, user type and a hash of the code, not the code itself) is stored only in the user\u2019s browser so the code need not be re-entered on that device; it is not sent to the operator and is deleted by clicking \u201cLog out\u201d or clearing browser data. On a shared device, logging out after use is recommended. Entry with a temporary conference code is recorded only in the user\u2019s browser (entry time and a local device identifier) for entry counting, and is not sent to the operator; a remembered conference login expires when the code expires.'],['נתונים המוזנים במחשבונים ובכלי החיפוש מעובדים בדפדפן המשתמש בלבד ואינם נשלחים לשרת של המפעיל ואינם נשמרים על ידו.','Data entered into calculators and search tools is processed in the user\u2019s browser only; it is not sent to an operator server and is not stored by the operator.'],['האתר אינו מפעיל כלי אנליטיקה או מעקב התנהגות ואינו מציב עוגיות מעקב. בחירת העדפות ה־Cookies של המשתמש והכניסה הזכורה נשמרות באחסון המקומי של הדפדפן שלו בלבד, אינן נשלחות למפעיל, וניתנות למחיקה בכל עת מהדפדפן, משינוי ההעדפות או מלחיצה על «יציאה». ראו מדיניות Cookies.','The Site runs no analytics or behaviour-tracking tools and sets no tracking cookies. The user\u2019s cookie-preference choice and remembered login are stored only in their own browser\u2019s local storage, are not sent to the operator, and can be deleted at any time via the browser, by changing preferences, or by clicking \u201cLog out\u201d. See the Cookie Policy.'],['האירוח הוא ב־GitHub Pages. ספק האירוח עשוי לרשום נתוני גישה טכניים (כגון כתובת IP, סוג דפדפן ומועד גישה) ביומני שרת, לפי מדיניות הפרטיות שלו. טעינת גופן Rubik מ־Google Fonts כרוכה בפניית הדפדפן לשרתי Google, העשויה לחשוף כתובת IP ונתוני דפדפן ל־Google לפי מדיניותה.','Hosting is on GitHub Pages. The hosting provider may log technical access data (such as IP address, browser type and access time) in server logs, under its own privacy policy. Loading the Rubik font from Google Fonts involves the browser contacting Google servers, which may expose IP address and browser data to Google under its policy.'],['פנייה בדוא״ל למפעיל היא וולונטרית; תוכנה ופרטי השולח יישמרו לצורך טיפול בפנייה.','Emailing the operator is voluntary; its content and sender details will be kept to handle the enquiry.']])}
 ${lh('3. מטרות העיבוד','3. Purposes of processing')}
 ${lp('הצגת האתר ותפעולו התקין, אבטחתו באמצעות ספק האירוח, מענה לפניות, ועמידה בחובות שבדין. אין כיום דיוור שיווקי, פרסום ממוקד או מכירת מידע אישי.','Displaying and properly operating the Site, its security via the hosting provider, responding to enquiries, and complying with legal obligations. There is currently no marketing mailing, targeted advertising or sale of personal data.')}
 ${lh('4. שירותים חיצוניים','4. External services')}
@@ -1020,6 +1020,7 @@ ${lh('8. שינויים','8. Changes')}
 ${lp('שינוי מהותי במדיניות יפורסם באתר עם גרסה ותאריך, לפני כניסתו לתוקף ככל שנדרש בדין.','Material changes to this Policy will be published on the Site with version and date, before taking effect where required by law.')}`},
 
 disclaimer:{n:['הצהרת הגבלת אחריות','Disclaimer'],b:()=>`
+${lp('Car365 הוא פיתוח פרטי של יוני ויינברגר ואינו מייצג אף חברת ליסינג, יבואן רכב, חברת השכרה או מעסיק.','Car365 is a private development by Yoni Weinberger and does not represent any leasing company, vehicle importer, rental company or employer.')}
 ${lp('המידע באתר Car365 מיועד להעשרה, מחקר ותמיכה בקבלת החלטות בלבד. הוא אינו ייעוץ מקצועי — משפטי, פיננסי, מיסויי, חשבונאי, ביטוחי, בטיחותי או אחר — ואינו תחליף לבדיקת הנתונים מול הגורם המוסמך ולשיקול דעת עצמאי.','Information on Car365 is for enrichment, research and decision support only. It is not professional advice — legal, financial, tax, accounting, insurance, safety or otherwise — and is not a substitute for verifying data with the competent authority and for independent judgement.')}
 ${lh('תחומי המידע המכוסים','Information covered')}
 ${lul([['נתוני שוק הרכב, מסירות ויבוא, ונתוני יבואנים ויצרנים;','Car-market, delivery and import data, and importer/manufacturer data;'],['מחירי רכב ומחירונים, לרבות שינויי מחיר מדווחים;','Vehicle prices and price lists, including reported price changes;'],['תחזיות שוק, תחזיות ביקוש ותרחישים — אלה אינם הבטחה לתוצאה עתידית;','Market forecasts, demand forecasts and scenarios — these are not a promise of any future outcome;'],['ניתוחים כלכליים ועסקיים, דירוגים וציונים מחושבים;','Economic and business analyses, rankings and calculated scores;'],['ירידת ערך וערכים שיוריים, לרבות שווי גרט;','Depreciation and residual values, including scrap value;'],['חישובי ליסינג, השכרה, מימון, ביטוח ותחזוקה — תוצאת מחשבון היא אומדן בלבד, אינה הצעה מסחרית מחייבת ואינה התחייבות למחיר, לערך עתידי או לעלות בפועל;','Leasing, rental, financing, insurance and maintenance calculations — a calculator result is an estimate only, not a binding commercial offer and not a commitment to any price, future value or actual cost;'],['מידע רגולטורי ומשפטי, לרבות מסים, תקנות ותקנים — יש לאמת מול המקור הרשמי העדכני;','Regulatory and legal information, including taxes, regulations and standards — verify against the current official source;'],['מידע בנושא בטיחות, רישוי, בדיקות תקינות וחובות קציני בטיחות בתעבורה — אינו ייעוץ משפטי או הוראת בטיחות מחייבת;','Safety, licensing, roadworthiness-inspection and fleet-safety-officer information — not legal advice or a binding safety instruction;'],['תשובות וניתוחים המופקים או מנוסחים בסיוע AI — ייתכנו טעויות, חוסר דיוק או מידע שאינו מעודכן.','Answers and analyses produced or drafted with AI assistance — errors, inaccuracies or outdated information may occur.']])}
@@ -1114,6 +1115,7 @@ function legalFooterHTML(){
  return `<div class="legal-foot"><strong>${t('משפטי ותאימות','Legal & Compliance')}</strong><nav aria-label="${t('משפטי ותאימות','Legal and compliance')}">${links}</nav>
  <p class="legal-small">${t('© Car365 · יוני ויינברגר · ','© Car365 · Yoni Weinberger · ')}<a href="mailto:Yontan.wein@gmail.com">Yontan.wein@gmail.com</a> · ${LDRAFT()}</p>
  <p class="legal-small"><button type="button" data-cookie-prefs="1" style="background:none;border:0;padding:0;color:var(--teal);text-decoration:underline;cursor:pointer">${t('העדפות Cookies','Cookie preferences')}</button></p>
+ <p class="legal-small"><strong>${t('Car365 הוא פיתוח פרטי של יוני ויינברגר ואינו מייצג אף חברת ליסינג, יבואן רכב, חברת השכרה או מעסיק.','Car365 is a private development by Yoni Weinberger and does not represent any leasing company, vehicle importer, rental company or employer.')}</strong></p>
  <p class="legal-small">${t('המידע באתר להעשרה, מחקר ותמיכה בקבלת החלטות בלבד; אינו ייעוץ מקצועי ואינו הצעה מחייבת. נתונים מהותיים מיוחסים למקורם ומסווגים כרשמי, מסחרי, הערכה, חישוב עצמאי או תוכן AI.','Site information is for enrichment, research and decision support only; it is not professional advice or a binding offer. Material figures are source-attributed and classified as official, commercial, estimate, independent calculation or AI content.')}</p></div>`;
 }
 function showLegal(k){
@@ -1199,6 +1201,19 @@ if(!cookiePrefs())showCookieUI(false);
    validation; the admin registry lives in the admin browser. */
 const ADMIN_HASH='3e07c8fe3b44c4f67e40d9e55fa3ea4878d10e4d8cd6e536190c34f7b9e1dcbb';
 const EMBEDDED_USERS=[]; /* published users: {name,org,role,hash,active,created} */
+const EMBEDDED_CONFERENCE=null; /* published conference code: {label,role,hash,start,end,enabled} — set only when Yoni gives the conference date/time */
+const CONF_KEY='car365_conference_v1',CONF_LOG_KEY='car365_conf_entries_v1',DEVICE_KEY='car365_device_id';
+function loadConf(){try{return JSON.parse(localStorage.getItem(CONF_KEY)||'null')}catch(e){return null}}
+function saveConf(c){try{if(c)localStorage.setItem(CONF_KEY,JSON.stringify(c));else localStorage.removeItem(CONF_KEY)}catch(e){}}
+function confEntries(){try{return JSON.parse(localStorage.getItem(CONF_LOG_KEY)||'[]')}catch(e){return[]}}
+function deviceId(){try{let d=localStorage.getItem(DEVICE_KEY);if(!d){d='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem(DEVICE_KEY,d)}return d}catch(e){return 'unknown'}}
+function recordConfEntry(label){try{const l=confEntries();l.unshift({at:new Date().toISOString(),device:deviceId(),label:label||''});localStorage.setItem(CONF_LOG_KEY,JSON.stringify(l.slice(0,1000)))}catch(e){}}
+/* Conference validity: active only inside [start, start+24h) and while enabled. */
+function confStatus(c,now){if(!c||!c.hash||!c.start)return 'none';if(c.enabled===false)return 'disabled';
+ const st=new Date(c.start).getTime(),en=c.end?new Date(c.end).getTime():st+24*3600*1000,n=(now||new Date()).getTime();
+ if(isNaN(st)||isNaN(en))return 'none';if(n<st)return 'before';if(n>=en)return 'expired';return 'active';}
+function confEnd(c){return c.end||new Date(new Date(c.start).getTime()+24*3600*1000).toISOString()}
+function findConfByHash(h){const l=loadConf();if(l&&l.hash===h)return l;if(EMBEDDED_CONFERENCE&&EMBEDDED_CONFERENCE.hash===h)return EMBEDDED_CONFERENCE;return null}
 const ROLES={
  admin:{n:['מנהל מערכת','System admin'],pages:[0,1,2,3,4,5,6,7,8,9,10,11,12]},
  exec:{n:['מנהל / מנכ״ל','Executive / CEO'],pages:[0,1,2,3,4,6,7,8,9,11]},
@@ -1226,6 +1241,12 @@ function rememberedSession(){
  if(r.role==='admin'){
   if(r.hash!==adminHash()){clearRemembered();return null;}
   return {role:'admin',name:r.name||'מנהל מערכת',org:''};}
+ if(r.conf){ /* conference remembered login never extends beyond code expiry */
+  const exp=r.expires?new Date(r.expires).getTime():NaN;
+  if(isNaN(exp)||Date.now()>=exp){clearRemembered();return null;}
+  const c=findConfByHash(r.hash);
+  if(c&&confStatus(c)!=='active'){clearRemembered();return null;}
+  return {role:r.role,name:r.name||'',org:'',conf:true,expires:r.expires};}
  const u=loadUsers().find(x=>x.hash===r.hash)||EMBEDDED_USERS.find(x=>x.hash===r.hash);
  if(!u||!u.active||!ROLES[u.role]){clearRemembered();return null;}
  return {role:u.role,name:u.name,org:u.org||''};}
@@ -1250,7 +1271,7 @@ function showGate(){
   <input id="gateCode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" aria-label="${t('קוד כניסה בן 4 ספרות','4-digit access code')}">
   <button id="gateBtn" type="button">${t('כניסה','Enter')}</button>
   <div id="gateErr" role="alert"></div>
-  <p class="gate-note">${t('הגישה ניתנת רק למי שהונפק לו קוד בידי מנהל המערכת. הקוד נדרש פעם אחת בלבד במכשיר זה; לאחר מכן הכניסה אוטומטית עד ללחיצה על «יציאה». במכשיר משותף מומלץ לצאת בסיום השימוש.','Access is only for people issued a code by the system admin. The code is required only once on this device; afterwards entry is automatic until you click \u201cLog out\u201d. On a shared device, logging out after use is recommended.')}</p>
+  <p class="gate-note">${t('הגישה ניתנת רק למי שהונפק לו קוד בידי מנהל המערכת. הקוד נדרש פעם אחת בלבד במכשיר זה; לאחר מכן הכניסה אוטומטית עד ללחיצה על «יציאה». במכשיר משותף מומלץ לצאת בסיום השימוש. Car365 הוא פיתוח פרטי של יוני ויינברגר ואינו מייצג אף חברת ליסינג, יבואן, חברת השכרה או מעסיק.','Access is only for people issued a code by the system admin. The code is required only once on this device; afterwards entry is automatic until you click \u201cLog out\u201d. On a shared device, logging out after use is recommended. Car365 is a private development by Yoni Weinberger and does not represent any leasing company, importer, rental company or employer.')}</p>
  </div>`;
  document.body.appendChild(g);
  const inp=g.querySelector('#gateCode');inp.focus();
@@ -1263,13 +1284,20 @@ function showGate(){
   const u=local.find(x=>x.active&&x.hash===h)||EMBEDDED_USERS.find(x=>x.active&&x.hash===h);
   if(u){const lu=local.find(x=>x.hash===h);if(lu){lu.last=new Date().toISOString();saveUsers(local);}
    return enter({role:u.role,name:u.name,org:u.org||''},h);}
+  const conf=findConfByHash(h);
+  if(conf){const st=confStatus(conf);
+   if(st==='active'){recordConfEntry(conf.label);
+    return enter({role:ROLES[conf.role]?conf.role:'enduser',name:conf.label||t('אורח כנס','Conference guest'),org:'',conf:true,expires:confEnd(conf)},h);}
+   if(st==='before'){err.textContent=t('קוד הכנס טרם הופעל. תחילת תוקף: ','Conference code is not active yet. Valid from: ')+new Date(conf.start).toLocaleString(L?'en-GB':'he-IL');inp.select();return;}
+   if(st==='expired'){err.textContent=t('קוד הכנס פג תוקף (היה תקף ל־24 שעות מתחילתו).','The conference code has expired (it was valid for 24 hours from its start).');inp.select();return;}
+   err.textContent=t('קוד הכנס מושבת.','The conference code is disabled.');inp.select();return;}
   err.textContent=t('קוד שגוי או שהגישה בוטלה.','Wrong code, or access was revoked.');inp.select();
  };
  g.querySelector('#gateBtn').onclick=go;
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
 }
 function enter(s,hash){session=s;
- try{localStorage.setItem(REMEMBER_KEY,JSON.stringify({v:1,role:s.role,name:s.name,org:s.org||'',hash:hash||'',at:new Date().toISOString()}))}catch(e){}
+ try{localStorage.setItem(REMEMBER_KEY,JSON.stringify({v:1,role:s.role,name:s.name,org:s.org||'',hash:hash||'',conf:!!s.conf,expires:s.expires||null,at:new Date().toISOString()}))}catch(e){}
  try{sessionStorage.setItem('car365_session',JSON.stringify(s))}catch(e){}
  const g=document.getElementById('gate');if(g)g.remove();
  page=ROLES[s.role].pages[0];render();}
@@ -1279,6 +1307,13 @@ function adminView(){
  if(!isAdmin())return `<div class="card"><p>${t('אזור זה זמין למנהל המערכת בלבד.','This area is for the system admin only.')}</p></div>`;
  const users=loadUsers();
  const roleOpts=Object.keys(ROLES).filter(r=>r!=='admin').map(r=>`<option value="${r}">${ROLES[r].n[L]}</option>`).join('');
+ const conf=loadConf();const confLog=confEntries();
+ const confUnique=new Set(confLog.map(e=>e.device)).size;
+ const confState=conf?confStatus(conf):'none';
+ const confStateTxt={none:t('לא הוגדר קוד כנס','No conference code set'),before:t('מוגדר — טרם התחיל','Set — not started yet'),active:t('פעיל עכשיו','Active now'),expired:t('פג תוקף','Expired'),disabled:t('מושבת','Disabled')}[confState];
+ const confStartLocal=conf&&conf.start?new Date(new Date(conf.start).getTime()-new Date(conf.start).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
+ const confRoleOpts=Object.keys(ROLES).filter(r=>r!=='admin').map(r=>`<option value="${r}" ${conf&&conf.role===r?'selected':(!conf&&r==='enduser'?'selected':'')}>${ROLES[r].n[L]}</option>`).join('');
+ const confLogRows=confLog.slice(0,50).map(e=>`<tr><td dir="ltr">${(e.at||'').slice(0,16).replace('T',' ')}</td><td>${e.label||''}</td><td dir="ltr"><small>${e.device||''}</small></td></tr>`).join('');
  const rows=users.map((u,i)=>`<tr><td><b>${u.name}</b>${u.org?'<br><small>'+u.org+'</small>':''}</td>
   <td>${ROLES[u.role]?ROLES[u.role].n[L]:u.role}</td><td dir="ltr"><b>${u.code||'••••'}</b></td>
   <td>${u.active?t('פעיל','Active'):t('מושבת','Disabled')}</td>
@@ -1314,6 +1349,35 @@ function adminView(){
    <textarea id="admIO" rows="5" style="width:100%" dir="ltr"></textarea></label>
   <p><button data-adm="import">${t('ייבוא מהתיבה','Import from box')}</button></p>
  </div>
+ <div class="card"><h2>${t('קוד כנס — תקף ל־24 שעות','Conference code — valid for 24 hours')}</h2>
+  <p class="note">${t('קוד אחד לכל משתתפי הכנס, תקף בדיוק 24 שעות משעת ההתחלה שתקבע. לפני ההתחלה ואחרי הפקיעה הקוד נדחה, וכניסה זכורה של משתתף כנס פגה עם פקיעת הקוד. שתי דרכי הפעלה: (א) קבע כאן שם כנס, קוד, תפקיד ושעת התחלה, לחץ שמירה, ואז «הפקת בלוק פרסום לכנס» ושלח את הבלוק לפיצי כדי שיוטמע באתר ויעבוד במכשירי המשתתפים; (ב) פשוט אמור לפיצי את תאריך הכנס, שעת ההתחלה והתפקיד הרצוי, והוא ייצר ויטמיע את הקוד. בלי פרסום באתר, קוד שנשמר כאן עובד בדפדפן זה בלבד.','One code for all conference attendees, valid exactly 24 hours from the start time you set. Before the start and after expiry the code is rejected, and a remembered conference login expires with the code. Two activation paths: (a) set the event name, code, role and start time here, save, then click “Generate conference publish block” and send the block to Pitsi to embed in the site so it works on attendees’ devices; (b) simply tell Pitsi the conference date, start time and desired role, and he will generate and embed the code. Without publishing to the site, a code saved here works in this browser only.')}</p>
+  <form id="confForm" class="admin-form">
+   <label>${t('שם הכנס / אירוע','Conference / event name')}<input id="confLabel" value="${conf?String(conf.label||'').replace(/"/g,'&quot;'):''}" placeholder="${t('למשל: כנס רכב 2027','e.g. Car Conference 2027')}"></label>
+   <label>${t('תפקיד המשתתפים','Attendee role')}<select id="confRole">${confRoleOpts}</select></label>
+   <label>${t('קוד 4 ספרות (ריק = יצירה אוטומטית)','4-digit code (blank = auto-generate)')}<input id="confCode" inputmode="numeric" maxlength="4" pattern="[0-9]{0,4}" value="${conf&&conf.code?conf.code:''}"></label>
+   <label>${t('שעת התחלה','Start time')}<input id="confStart" type="datetime-local" value="${confStartLocal}" required></label>
+   <label>${t('מופעל','Enabled')}<input id="confEnabled" type="checkbox" ${!conf||conf.enabled!==false?'checked':''}></label>
+   <button type="submit">${t('שמירת קוד כנס','Save conference code')}</button>
+  </form>
+  <p><b>${t('מצב:','Status:')}</b> ${confStateTxt}${conf?` · ${t('קוד','Code')}: <b dir="ltr">${conf.code||'••••'}</b> · ${t('תפקיד','Role')}: ${ROLES[conf.role]?ROLES[conf.role].n[L]:conf.role} · ${t('התחלה','Start')}: <span dir="ltr">${new Date(conf.start).toLocaleString(L?'en-GB':'he-IL')}</span> · ${t('פקיעה (24 שעות אחרי)','Expiry (24h later)')}: <span dir="ltr">${new Date(confEnd(conf)).toLocaleString(L?'en-GB':'he-IL')}</span>`:''}</p>
+  <p style="display:flex;gap:8px;flex-wrap:wrap">
+   <button data-conf="regen">${t('יצירת קוד חדש','Regenerate code')}</button>
+   <button data-conf="publish">${t('הפקת בלוק פרסום לכנס','Generate conference publish block')}</button>
+   <button data-conf="toggle">${conf&&conf.enabled===false?t('הפעלת הקוד','Enable code'):t('השבתת הקוד','Disable code')}</button>
+   <button data-conf="delete">${t('מחיקת קוד הכנס','Delete conference code')}</button>
+  </p>
+  <label style="display:block">${t('בלוק פרסום לכנס (לשליחה לפיצי)','Conference publish block (send to Pitsi)')}
+   <textarea id="confIO" rows="4" style="width:100%" dir="ltr"></textarea></label>
+  <h3>${t('ספירת כניסות בקוד הכנס','Conference-code entry count')}</h3>
+  <p><b>${t('סך כניסות שנרשמו בדפדפן זה:','Total entries recorded in this browser:')}</b> <span dir="ltr">${confLog.length}</span> · <b>${t('מכשירים ייחודיים:','Unique devices:')}</b> <span dir="ltr">${confUnique}</span></p>
+  <p class="note warn">${t('מגבלה כנה: האתר סטטי וללא שרת, ולכן כניסות במכשירי המשתתפים נשמרות בכל מכשיר בנפרד ואינן מתכנסות אוטומטית לכאן. הספירה כאן כוללת כניסות שנרשמו בדפדפן זה בלבד (למשל בדיקות שלך). ספירה אמיתית מכל המשתתפים ודיווח אליך מחייבת שרת או נקודת אנליטיקה — זה הצעד הבא המומלץ לפני הכנס.','Honest limit: the site is static with no server, so entries on attendees’ devices are stored on each device separately and do not aggregate here automatically. The count here includes only entries recorded in this browser (e.g. your own tests). A real count across all attendees, reported to you, requires a server or analytics endpoint — the recommended next step before the conference.')}</p>
+  <div class="scroll"><table><thead><tr><th>${t('מועד כניסה','Entry time')}</th><th>${t('כנס','Conference')}</th><th>${t('מזהה מכשיר','Device ID')}</th></tr></thead>
+  <tbody>${confLogRows||`<tr><td colspan="3">${t('עדיין לא נרשמו כניסות בדפדפן זה.','No entries recorded in this browser yet.')}</td></tr>`}</tbody></table></div>
+  <p style="display:flex;gap:8px;flex-wrap:wrap">
+   <button data-conf="exportLog">${t('ייצוא יומן כניסות (JSON)','Export entry log (JSON)')}</button>
+   <button data-conf="clearLog">${t('ניקוי יומן הכניסות','Clear entry log')}</button>
+  </p>
+ </div>
  <div class="card"><h2>${t('קוד מנהל','Admin code')}</h2>
   <form id="admChange" class="admin-form">
    <label>${t('קוד מנהל חדש, 4 ספרות','New admin code, 4 digits')}<input id="admNewCode" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></label>
@@ -1348,7 +1412,40 @@ async function admSave(e){e.preventDefault();
   if(r&&oldHash&&r.hash===oldHash&&(rec.hash!==oldHash||!rec.active))clearRemembered();}catch(e){}
  render();
  alert(t('נשמר. הקוד של ','Saved. The code for ')+name+t(' הוא ',' is ')+code);}
+async function confSave(e){e.preventDefault();
+ const label=document.getElementById('confLabel').value.trim()||t('אורח כנס','Conference guest');
+ const role=document.getElementById('confRole').value;
+ const startVal=document.getElementById('confStart').value;
+ if(!startVal){alert(t('יש לקבוע שעת התחלה לכנס.','Set a conference start time.'));return;}
+ const start=new Date(startVal);if(isNaN(start)){alert(t('שעת התחלה לא תקינה.','Invalid start time.'));return;}
+ let code=document.getElementById('confCode').value.trim();
+ const users=loadUsers();const prev=loadConf();
+ if(!code&&prev&&prev.code)code=prev.code;
+ if(!code){do{code=String(Math.floor(1000+Math.random()*9000))}while(users.some(u=>u.code===code));}
+ if(!/^\d{4}$/.test(code)){alert(t('קוד חייב להיות 4 ספרות.','Code must be 4 digits.'));return;}
+ if(await hashCode(code)===adminHash()){alert(t('הקוד זהה לקוד המנהל. בחר קוד אחר לכנס.','This code equals the admin code. Choose a different conference code.'));return;}
+ if(users.some(u=>u.code===code)){alert(t('הקוד כבר הונפק למשתמש אישי. בחר קוד אחר לכנס.','This code is already issued to a personal user. Choose a different conference code.'));return;}
+ const rec={label,role,code,hash:await hashCode(code),start:start.toISOString(),
+  end:new Date(start.getTime()+24*3600*1000).toISOString(),
+  enabled:document.getElementById('confEnabled').checked,created:new Date().toISOString()};
+ saveConf(rec);render();
+ alert(t('קוד הכנס נשמר: ','Conference code saved: ')+code+' · '+t('תקף 24 שעות מ־','valid 24 hours from ')+start.toLocaleString(L?'en-GB':'he-IL')+'. '+t('כדי שיעבוד במכשירי המשתתפים, הפק בלוק פרסום ושלח לפיצי.','For it to work on attendees’ devices, generate the publish block and send it to Pitsi.'));}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-conf]');if(!b||!isAdmin())return;
+ const act=b.dataset.conf;const conf=loadConf();
+ if(act==='regen'){const inp=document.getElementById('confCode');if(inp){const users=loadUsers();let c;do{c=String(Math.floor(1000+Math.random()*9000))}while(users.some(u=>u.code===c));inp.value=c;inp.focus();}}
+ else if(act==='publish'){if(!conf){alert(t('קודם שמור קוד כנס.','Save a conference code first.'));return;}
+  const pub={label:conf.label,role:conf.role,hash:conf.hash,start:conf.start,end:confEnd(conf),enabled:conf.enabled!==false};
+  document.getElementById('confIO').value='EMBEDDED_CONFERENCE = '+JSON.stringify(pub)+';';
+  alert(t('בלוק הפרסום בתיבה (גיבוב בלבד, בלי קוד גלוי). שלח אותו לפיצי להטמעה באתר לפני הכנס.','Publish block is in the box (hash only, no visible code). Send it to Pitsi to embed in the site before the conference.'));}
+ else if(act==='toggle'){if(!conf)return;conf.enabled=conf.enabled===false?true:false;saveConf(conf);render();}
+ else if(act==='delete'){if(conf&&confirm(t('למחוק את קוד הכנס?','Delete the conference code?'))){saveConf(null);render();}}
+ else if(act==='exportLog'){document.getElementById('confIO').value=JSON.stringify(confEntries(),null,1);
+  alert(t('יומן הכניסות בתיבה למטה.','Entry log is in the box below.'));}
+ else if(act==='clearLog'){if(confirm(t('לנקות את יומן הכניסות בדפדפן זה?','Clear the entry log in this browser?'))){try{localStorage.removeItem(CONF_LOG_KEY)}catch(err){}render();}}
+});
 document.addEventListener('submit',e=>{
+ if(e.target.id==='confForm')confSave(e);
  if(e.target.id==='admForm')admSave(e);
  if(e.target.id==='admChange'){e.preventDefault();
   const c=document.getElementById('admNewCode').value.trim();
@@ -1386,10 +1483,11 @@ function scrubSources(){
   const holder=a.closest('small,p,li');if(holder&&/מקור|Source/.test(holder.textContent))holder.style.display='none';});
  document.querySelectorAll('[data-legal="sources"],[data-legal="dataTerms"]').forEach(b=>b.style.display='none');
  const demoEl=document.getElementById('demo');
- if(demoEl)demoEl.textContent=t('Car365 · נתונים אמיתיים, ינואר–נובמבר 2026. עודכן 26.12.2026. מסלולי המנוי להמחשה בלבד.','Car365 · Real data, Jan–Nov 2026. Updated 26 Dec 2026. Subscription plans are illustrative only.');
+ if(demoEl)demoEl.textContent=t('Car365 · נתונים אמיתיים, ינואר–נובמבר 2026. עודכן 26.12.2026. מסלולי המנוי להמחשה בלבד. פיתוח פרטי — אינו מייצג אף חברת ליסינג.','Car365 · Real data, Jan–Nov 2026. Updated 26 Dec 2026. Subscription plans are illustrative only. Private development — does not represent any leasing company.');
 }
 const _renderAccess=render;
 render=function(){
+ if(session&&session.conf&&session.expires&&Date.now()>=new Date(session.expires).getTime()){session=null;clearRemembered();}
  if(session&&ROLES[session.role]&&!ROLES[session.role].pages.includes(page))page=ROLES[session.role].pages[0];
  if(!isAdmin()&&(legalDoc==='sources'||legalDoc==='dataTerms'))legalDoc=null;
  _renderAccess();
