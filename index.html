@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Car365 — Automotive Intelligence</title>
 <meta name="claude:search" content="A bilingual Hebrew and English automotive market intelligence dashboard with real Israel data: new-car deliveries January-November 2026 by brand and powertrain, Israel vs world EV share, leasing and used-car depreciation, plus an executive 360 board with fleet TCO, tender guardrail, rental break-even, 2027 scenario, fleet risk heat map, resale timing, importer price tracker, inventory pressure, financing comparison, deadlines calendar and importer health tools, and a models and market leaders board with a 2027 purchase-focus chart, all anchored to cited real figures.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -2349,8 +2350,14 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
   if(!cfg.url&&local&&local.url&&local.anonKey)cfg=local;}catch(e){}
  const ON=!!(cfg.url&&cfg.anonKey);
  const TOKEN_KEY='car365_server_token';
- const token=()=>{try{return localStorage.getItem(TOKEN_KEY)||''}catch(e){return ''}};
- const setToken=v=>{try{v?localStorage.setItem(TOKEN_KEY,v):localStorage.removeItem(TOKEN_KEY)}catch(e){}};
+ /* Keep the session token in memory too: if browser storage is blocked
+    or partitioned (in-app browsers), saving users must still work. */
+ let memToken='';
+ const token=()=>{if(memToken)return memToken;
+  try{return localStorage.getItem(TOKEN_KEY)||''}catch(e){return ''}};
+ const setToken=v=>{memToken=v||'';
+  try{v?localStorage.setItem(TOKEN_KEY,v):localStorage.removeItem(TOKEN_KEY)}catch(e){}};
+ const SERVER_VERSION='26.12.2026 · v2';
  let fingerprint='';try{fingerprint=localStorage.getItem('car365_device_id')||'';
   if(!fingerprint){fingerprint='dev-'+Math.random().toString(36).slice(2)+Date.now().toString(36);
    localStorage.setItem('car365_device_id',fingerprint);}}catch(e){fingerprint='dev-unknown';}
@@ -2379,9 +2386,10 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
   const box=document.createElement('div');box.id='serverCfgCard';box.className='card';
   box.style.cssText='border:3px solid '+(ON?'#16a34a':'#f5b301')+';margin:14px 0';
   box.innerHTML=ON
-   ?'<h3>🟢 '+t('השרת פעיל — משתמשים נשמרים בשרת ועובדים מיד בכל מכשיר','Server active — users are saved on the server and work immediately on any device')+'</h3><p class="note">'+t('אין צורך בבלוק פרסום. יצירה, השבתה ומחיקה מתעדכנות מיד בכל המכשירים, וכניסות נספרות בשרת.','No publish block needed. Create, disable and delete update immediately on all devices, and entries are counted on the server.')+'</p>'
+   ?'<h3>🟢 '+t('השרת פעיל — משתמשים נשמרים בשרת ועובדים מיד בכל מכשיר','Server active — users are saved on the server and work immediately on any device')+'</h3><p class="note">'+t('אין צורך בבלוק פרסום. יצירה, השבתה ומחיקה מתעדכנות מיד בכל המכשירים, וכניסות נספרות בשרת.','No publish block needed. Create, disable and delete update immediately on all devices, and entries are counted on the server.')+'<br><span id="srvConnStatus">'+t('בודק חיבור לשרת…','Checking server connection…')+'</span> · '+t('גרסת שרת','Server version')+' '+SERVER_VERSION+'</p>'
    :'<h3>🟡 '+t('השרת מוכן בקוד — ממתין לחיבור Supabase','Server code ready — waiting for Supabase connection')+'</h3><p class="note">'+t('עד לחיבור, המשתמשים נשמרים בדפדפן זה בלבד. לחיבור: פתח חשבון Supabase חינמי, צור פרויקט, הדבק את קובץ server/supabase-setup.sql ב־SQL Editor והרץ, ואז שלח לפיצי את Project URL ואת anon key — הוא יחבר את האתר לכולם.','Until connected, users are saved in this browser only. To connect: open a free Supabase account, create a project, paste server/supabase-setup.sql in the SQL Editor and run it, then send Pitzi the Project URL and anon key — he will connect the site for everyone.')+'</p>';
   card.prepend(box);
+  if(ON&&typeof refreshUsers==='function')setTimeout(()=>refreshUsers(false),0);
   if(ON){
    /* hide publish-block UI: no longer needed */
    card.querySelectorAll('[data-adm="publish"]').forEach(b=>b.style.display='none');
@@ -2412,13 +2420,33 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
     rpc('car365_admin_set_active',{p_token:token(),p_id:u.id,p_active:u.active})
      .then(()=>refreshUsers(true)).catch(()=>refreshUsers(true));});
  };
+ function setConnStatus(ok,msg){
+  const el=document.getElementById('srvConnStatus');
+  if(el){el.textContent=msg;el.style.fontWeight='900';
+   el.style.color=ok?'#16a34a':'#dc2626';}}
+ function forceRelogin(draft){
+  /* Server session missing/expired: keep the half-typed user, ask for
+     the admin code again, then return straight to the admin area. */
+  try{if(draft)sessionStorage.setItem('car365_adm_draft',JSON.stringify(draft));}catch(e){}
+  setToken('');session=null;cache=[];cacheReady=false;
+  render();showGate();
+  const err=document.getElementById('gateErr');
+  if(err)err.textContent=t('החיבור לשרת כמנהל פג או שלא הושלם. הזן שוב את קוד המנהל שלך — ואז תוכל ליצור משתמשים מיד.','Your admin server session expired or was not completed. Enter your admin code again — then you can create users immediately.');
+ }
  async function refreshUsers(force){
-  if(fetching||!token())return;fetching=true;
+  if(fetching)return;
+  if(!token()){setConnStatus(false,t('לא מחובר לשרת כמנהל — יש להיכנס עם קוד המנהל.','Not connected to the server as admin — sign in with the admin code.'));return;}
+  fetching=true;
   try{const d=await rpc('car365_admin_list',{p_token:token()});
    if(d&&d.ok){const changed=JSON.stringify(d.users)!==JSON.stringify(cache);
     cache=d.users||[];cacheReady=true;
-    if(changed||force)render();}
-  }catch(e){}finally{fetching=false;}
+    if(changed||force)render();
+    setConnStatus(true,t('מחובר לשרת כמנהל ✓','Connected to the server as admin ✓'));}
+  }catch(e){
+   if(e&&/admin_required/.test(e.message||'')){
+    setConnStatus(false,t('לא מחובר לשרת כמנהל — יש להיכנס עם קוד המנהל.','Not connected to the server as admin — sign in with the admin code.'));
+   }else setConnStatus(false,t('אין חיבור לשרת כרגע.','No server connection right now.'));
+  }finally{fetching=false;}
  }
  userActivated=function(){return true;};
  shareMessage=function(u){
@@ -2441,25 +2469,48 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
  };
  admSave=async function(e){e.preventDefault();
   const idx=+document.getElementById('admIdx').value;
-  const name=document.getElementById('admName').value.trim();if(!name)return;
+  const name=document.getElementById('admName').value.trim();
+  if(!name){alert(t('יש לכתוב שם משתמש.','Enter a username.'));return;}
   let code=document.getElementById('admCode').value.trim();
   if(!code&&idx>=0&&cache[idx])code=cache[idx].code;
   if(!code){do{code=String(Math.floor(1000+Math.random()*9000))}while(cache.some(u=>u.code===code));}
   if(!/^\d{4}$/.test(code)){alert(t('קוד חייב להיות 4 ספרות.','Code must be 4 digits.'));return;}
   const kind=document.getElementById('admKind').value==='org'?'org':'private';
+  const draft={name,code,kind,org:document.getElementById('admOrg').value.trim(),
+   role:document.getElementById('admRole').value,
+   notes:document.getElementById('admNotes').value.trim()};
+  if(!token()){forceRelogin(draft);return;}
+  const btn=document.querySelector('#admForm button[type=submit]');
+  if(btn){btn.disabled=true;btn.textContent=t('שומר בשרת…','Saving to server…');}
   try{
-   const d=await rpc('car365_admin_upsert',{p_token:token(),
-    p_id:idx>=0&&cache[idx]?cache[idx].id:null,p_name:name,p_kind:kind,
-    p_org:kind==='org'?document.getElementById('admOrg').value.trim():'',
-    p_role:document.getElementById('admRole').value,p_code:code,
-    p_notes:document.getElementById('admNotes').value.trim()});
+   let d=null;
+   for(let attempt=0;attempt<6;attempt++){
+    d=await rpc('car365_admin_upsert',{p_token:token(),
+     p_id:idx>=0&&cache[idx]?cache[idx].id:null,p_name:name,p_kind:kind,
+     p_org:kind==='org'?draft.org:'',p_role:draft.role,p_code:code,
+     p_notes:draft.notes});
+    if(d&&d.ok)break;
+    if(d&&d.error==='code_taken'&&idx<0){
+     /* auto-picked code collided (e.g. with the admin code): pick another */
+     do{code=String(Math.floor(1000+Math.random()*9000))}while(cache.some(u=>u.code===code));
+     const ci=document.getElementById('admCode');if(ci)ci.value=code;
+     continue;}
+    break;
+   }
    if(!d||!d.ok){alert(d&&d.error==='code_taken'
-     ?t('הקוד כבר הונפק למשתמש אחר.','This code is already issued to another user.')
-     :t('השמירה בשרת נכשלה. נסה שוב.','Saving to the server failed. Try again.'));return;}
+     ?t('הקוד כבר הונפק למשתמש אחר. בחר קוד אחר ולחץ שוב «שמירה והפעלה».','This code is already issued to another user. Pick another code and click “Save & activate” again.')
+     :t('השמירה בשרת נכשלה.','Saving to the server failed.')+' ('+((d&&d.error)||'unknown')+')');return;}
    await refreshUsers(true);render();
    const saved=cache.find(u=>u.id===d.user.id)||d.user;
    showAllocPanel(saved);
-  }catch(err){alert(t('אין חיבור לשרת כרגע. בדוק אינטרנט ונסה שוב.','No server connection right now. Check your internet and try again.'));}
+  }catch(err){
+   const m=(err&&err.message)||'';
+   if(/admin_required/.test(m)){forceRelogin(draft);return;}
+   alert(t('השמירה בשרת נכשלה. בדוק אינטרנט ונסה שוב.','Saving to the server failed. Check your internet and try again.')+' ('+m+')');
+  }finally{
+   const b2=document.querySelector('#admForm button[type=submit]');
+   if(b2){b2.disabled=false;b2.textContent=t('שמירה והפעלה','Save & activate');}
+  }
  };
  document.addEventListener('submit',e=>{
   if(e.target.id!=='admChange')return;
@@ -2477,8 +2528,20 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
   try{sessionStorage.setItem('car365_session',JSON.stringify(session));
       sessionStorage.setItem('car365_counted','1');}catch(e){}
   const g=document.getElementById('gate');if(g)g.remove();
-  page=ROLES[session.role].pages[0];render();
-  if(session.role==='admin')refreshUsers(true);
+  let draft=null;
+  try{draft=JSON.parse(sessionStorage.getItem('car365_adm_draft')||'null');
+   sessionStorage.removeItem('car365_adm_draft');}catch(e){}
+  const restoreDraft=()=>{
+   if(!draft)return;
+   const set=(id,v)=>{const el=document.getElementById(id);if(el&&v!=null)el.value=v;};
+   set('admName',draft.name);set('admCode',draft.code);set('admKind',draft.kind);
+   set('admOrg',draft.org);set('admRole',draft.role);set('admNotes',draft.notes);
+   if(typeof admKindChange==='function')admKindChange();};
+  if(session.role==='admin'&&draft){
+   const ai=pages.findIndex(p=>p[0]==='אזור מנהל');
+   page=ai>=0?ai:ROLES[session.role].pages[0];render();restoreDraft();
+  }else{page=ROLES[session.role].pages[0];render();}
+  if(session.role==='admin')refreshUsers(true).then(restoreDraft);
  }
  logout=function(){
   const tk=token();setToken('');session=null;cache=[];cacheReady=false;
