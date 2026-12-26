@@ -661,7 +661,10 @@ demo.textContent=t('Car365 · נתונים אמיתיים, ינואר–נובמ
 nav.innerHTML=pages.map((p,i)=>`<button data-n="${i}" ${i==page?'aria-current="page"':''}>${p[L]}</button>`).join('');
 main.innerHTML=`<h1>${pages[page][L]}</h1>`+views[page]()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if(b.id=='lang')L=1-L;else if(d.n){page=+d.n}else if(d.b)brand=+d.b;else if(d.q)q=+d.q;else if(d.p)plan=+d.p;render()});
+/* Only re-render for buttons this handler owns. Re-rendering on EVERY
+   button click rebuilt the page and destroyed forms (e.g. the admin
+   new-user form) before their submit could fire — silent save failure. */
+if(b.id=='lang')L=1-L;else if(d.n!=null&&d.n!==''){page=+d.n}else if(d.b!=null&&d.b!=='')brand=+d.b;else if(d.q!=null&&d.q!=='')q=+d.q;else if(d.p!=null&&d.p!=='')plan=+d.p;else return;render()});
 function sens(){const el=document.getElementById('sens');if(!el)return;const cif=+document.getElementById('cif').value||0,tx=(+document.getElementById('taxr').value||0)/100,fin=+document.getElementById('fin').value||0,n=+document.getElementById('term').value||36;
 const fx10=cif*0.10*(1+tx)*1.18, fx5=cif*0.05*(1+tx)*1.18;
 const pmt=r=>{const i=r/12;return i?fin*i/(1-Math.pow(1+i,-n)):fin/n};
@@ -1356,8 +1359,9 @@ function adminView(){
 }
 async function admSave(e){e.preventDefault();
  const idx=+document.getElementById('admIdx').value;
- const name=document.getElementById('admName').value.trim();if(!name)return;
- let code=document.getElementById('admCode').value.trim();
+ const name=document.getElementById('admName').value.trim();
+ if(!name){alert(t('יש לכתוב שם משתמש.','Enter a username.'));return;}
+ let code=document.getElementById('admCode').value.replace(/\D/g,'').slice(0,4);
  const users=loadUsers();
  if(!code&&idx>=0)code=users[idx].code;
  if(!code){do{code=String(Math.floor(1000+Math.random()*9000))}while(users.some(u=>u.code===code));}
@@ -1391,8 +1395,8 @@ function admKindChange(){const k=document.getElementById('admKind'),o=document.g
 document.addEventListener('submit',e=>{
  if(e.target.id==='admForm')admSave(e);
  if(e.target.id==='admChange'){e.preventDefault();
-  const c=document.getElementById('admNewCode').value.trim();
-  if(!/^\d{4}$/.test(c))return;
+  const c=document.getElementById('admNewCode').value.replace(/\D/g,'').slice(0,4);
+  if(!/^\d{4}$/.test(c)){alert(t('קוד מנהל חייב להיות בדיוק 4 ספרות.','Admin code must be exactly 4 digits.'));return;}
   hashCode(c).then(h=>{try{localStorage.setItem('car365_admin_hash',h)}catch(err){}if(session&&session.role==='admin')enter(session,h);
    alert(t('קוד המנהל הוחלף בדפדפן זה.','Admin code changed in this browser.'));render();});}
 });
@@ -2136,7 +2140,11 @@ function simplifyAdmin(){
  nameLabel.childNodes[0].textContent=t('שם המשתמש','Username');
  nameInp.placeholder=t('לדוגמה: דנה לוי','e.g. Dana Levi');nameInp.autocomplete='off';
  codeLabel.childNodes[0].textContent=t('קוד אישי, ארבע ספרות','Personal code, four digits');
- codeInp.placeholder='••••';codeInp.required=true;codeInp.pattern='[0-9]{4}';
+ codeInp.placeholder='••••';
+ /* No native pattern/required blocking: the save handler must always run
+    so every click shows a clear Hebrew message (it normalises the code). */
+ codeInp.required=false;codeInp.removeAttribute('pattern');nameInp.required=false;
+ form.noValidate=true;
  const codeRow=document.createElement('div');codeRow.className='simple-code-row';
  codeLabel.before(codeRow);codeRow.appendChild(codeLabel);
  const rnd=document.createElement('button');rnd.type='button';rnd.id='admRandom';
@@ -2357,7 +2365,7 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
   try{return localStorage.getItem(TOKEN_KEY)||''}catch(e){return ''}};
  const setToken=v=>{memToken=v||'';
   try{v?localStorage.setItem(TOKEN_KEY,v):localStorage.removeItem(TOKEN_KEY)}catch(e){}};
- const SERVER_VERSION='26.12.2026 · v2';
+ const SERVER_VERSION='26.12.2026 · v3';
  let fingerprint='';try{fingerprint=localStorage.getItem('car365_device_id')||'';
   if(!fingerprint){fingerprint='dev-'+Math.random().toString(36).slice(2)+Date.now().toString(36);
    localStorage.setItem('car365_device_id',fingerprint);}}catch(e){fingerprint='dev-unknown';}
@@ -2389,6 +2397,14 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
    ?'<h3>🟢 '+t('השרת פעיל — משתמשים נשמרים בשרת ועובדים מיד בכל מכשיר','Server active — users are saved on the server and work immediately on any device')+'</h3><p class="note">'+t('אין צורך בבלוק פרסום. יצירה, השבתה ומחיקה מתעדכנות מיד בכל המכשירים, וכניסות נספרות בשרת.','No publish block needed. Create, disable and delete update immediately on all devices, and entries are counted on the server.')+'<br><span id="srvConnStatus">'+t('בודק חיבור לשרת…','Checking server connection…')+'</span> · '+t('גרסת שרת','Server version')+' '+SERVER_VERSION+'</p>'
    :'<h3>🟡 '+t('השרת מוכן בקוד — ממתין לחיבור Supabase','Server code ready — waiting for Supabase connection')+'</h3><p class="note">'+t('עד לחיבור, המשתמשים נשמרים בדפדפן זה בלבד. לחיבור: פתח חשבון Supabase חינמי, צור פרויקט, הדבק את קובץ server/supabase-setup.sql ב־SQL Editor והרץ, ואז שלח לפיצי את Project URL ואת anon key — הוא יחבר את האתר לכולם.','Until connected, users are saved in this browser only. To connect: open a free Supabase account, create a project, paste server/supabase-setup.sql in the SQL Editor and run it, then send Pitzi the Project URL and anon key — he will connect the site for everyone.')+'</p>';
   card.prepend(box);
+  /* Unmissable connection status inside the new-user form card too */
+  const simpleCard=card.querySelector('.simple-card');
+  if(simpleCard&&!document.getElementById('srvConnStatus2')){
+   const pill=document.createElement('p');pill.id='srvConnStatus2';
+   pill.style.cssText='font-size:17px;font-weight:900;margin:0 0 10px';
+   pill.textContent=t('בודק חיבור לשרת…','Checking server connection…');
+   simpleCard.prepend(pill);}
+  const chg=document.getElementById('admChange');if(chg)chg.noValidate=true;
   if(ON&&typeof refreshUsers==='function')setTimeout(()=>refreshUsers(false),0);
   if(ON){
    /* hide publish-block UI: no longer needed */
@@ -2421,9 +2437,10 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
      .then(()=>refreshUsers(true)).catch(()=>refreshUsers(true));});
  };
  function setConnStatus(ok,msg){
-  const el=document.getElementById('srvConnStatus');
-  if(el){el.textContent=msg;el.style.fontWeight='900';
-   el.style.color=ok?'#16a34a':'#dc2626';}}
+  ['srvConnStatus','srvConnStatus2'].forEach(id=>{
+   const el=document.getElementById(id);
+   if(el){el.textContent=msg;el.style.fontWeight='900';
+    el.style.color=ok?'#16a34a':'#dc2626';}});}
  function forceRelogin(draft){
   /* Server session missing/expired: keep the half-typed user, ask for
      the admin code again, then return straight to the admin area. */
@@ -2467,19 +2484,46 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
    +'<button type="button" class="alloc-btn alloc-copy" data-alloc="msg" data-hash="'+u.hash+'">📋 '+t('העתק הודעה','Copy message')+'</button>'
    +'<button type="button" class="alloc-btn alloc-ghost" data-alloc="code" data-hash="'+u.hash+'">'+t('העתק קוד בלבד','Copy code only')+'</button></div>';
  };
+ /* Visible feedback for EVERY save click: loading / success / Hebrew error,
+    always scrolled into view. No silent failures. */
+ function admFeedback(kind,msg){
+  const card=document.getElementById('userRegistry');if(!card)return;
+  let b=document.getElementById('admSaveMsg');
+  if(!b){b=document.createElement('div');b.id='admSaveMsg';b.setAttribute('role','alert');
+   const simple=card.querySelector('.simple-card');
+   if(simple)simple.prepend(b);else card.prepend(b);}
+  const styles={ok:'background:#0d3b2e;border:2px solid #2ee6a8;color:#eafff6',
+   err:'background:#4a1020;border:2px solid #ff5c7a;color:#ffe9ee',
+   load:'background:#12305e;border:2px solid #6ea8ff;color:#eaf2ff'};
+  b.style.cssText=(styles[kind]||styles.load)+';border-radius:16px;padding:16px 18px;'
+   +'margin:0 0 14px;font-size:18px;font-weight:900;line-height:1.5';
+  b.textContent=msg;
+  b.scrollIntoView({behavior:'smooth',block:'center'});
+ }
+ let admSaving=false;
  admSave=async function(e){e.preventDefault();
+  if(admSaving)return;
   const idx=+document.getElementById('admIdx').value;
   const name=document.getElementById('admName').value.trim();
-  if(!name){alert(t('יש לכתוב שם משתמש.','Enter a username.'));return;}
-  let code=document.getElementById('admCode').value.trim();
+  if(!name){admFeedback('err','⚠️ '+t('לא נשמר: יש לכתוב שם משתמש בשדה «שם המשתמש», ואז ללחוץ שוב «שמירה והפעלה».','Not saved: enter a username in the “Username” field, then click “Save & activate” again.'));
+   const ni=document.getElementById('admName');if(ni)ni.focus();return;}
+  /* Normalise the code: digits only, so spaces never block saving */
+  const codeInp=document.getElementById('admCode');
+  let code=(codeInp.value||'').replace(/\D/g,'').slice(0,4);
+  codeInp.value=code;
   if(!code&&idx>=0&&cache[idx])code=cache[idx].code;
-  if(!code){do{code=String(Math.floor(1000+Math.random()*9000))}while(cache.some(u=>u.code===code));}
-  if(!/^\d{4}$/.test(code)){alert(t('קוד חייב להיות 4 ספרות.','Code must be 4 digits.'));return;}
+  if(!code){do{code=String(Math.floor(1000+Math.random()*9000))}while(cache.some(u=>u.code===code));codeInp.value=code;}
+  if(!/^\d{4}$/.test(code)){admFeedback('err','⚠️ '+t('לא נשמר: הקוד חייב להיות בדיוק 4 ספרות. תקן את הקוד ולחץ שוב «שמירה והפעלה».','Not saved: the code must be exactly 4 digits. Fix the code and click “Save & activate” again.'));
+   codeInp.focus();codeInp.select();return;}
   const kind=document.getElementById('admKind').value==='org'?'org':'private';
   const draft={name,code,kind,org:document.getElementById('admOrg').value.trim(),
    role:document.getElementById('admRole').value,
    notes:document.getElementById('admNotes').value.trim()};
-  if(!token()){forceRelogin(draft);return;}
+  if(!token()){admFeedback('err','⚠️ '+t('לא מחובר לשרת כמנהל. מיד תתבקש להזין שוב את קוד המנהל — השם והקוד שהקלדת יישמרו.','Not connected to the server as admin. You will now be asked for your admin code again — the name and code you typed are kept.'));
+   setConnStatus(false,t('לא מחובר לשרת כמנהל — יש להיכנס עם קוד המנהל.','Not connected to the server as admin — sign in with the admin code.'));
+   setTimeout(()=>forceRelogin(draft),900);return;}
+  admSaving=true;
+  admFeedback('load','⏳ '+t('שומר בשרת את ','Saving to the server: ')+name+'…');
   const btn=document.querySelector('#admForm button[type=submit]');
   if(btn){btn.disabled=true;btn.textContent=t('שומר בשרת…','Saving to server…');}
   try{
@@ -2497,17 +2541,30 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
      continue;}
     break;
    }
-   if(!d||!d.ok){alert(d&&d.error==='code_taken'
-     ?t('הקוד כבר הונפק למשתמש אחר. בחר קוד אחר ולחץ שוב «שמירה והפעלה».','This code is already issued to another user. Pick another code and click “Save & activate” again.')
-     :t('השמירה בשרת נכשלה.','Saving to the server failed.')+' ('+((d&&d.error)||'unknown')+')');return;}
+   if(!d||!d.ok){
+    const em=d&&d.error==='code_taken'
+     ?t('לא נשמר: הקוד כבר הונפק למשתמש אחר. לחץ «קוד אקראי» ואז שוב «שמירה והפעלה».','Not saved: this code is already issued to another user. Click “Random code”, then “Save & activate” again.')
+     :t('השמירה בשרת נכשלה.','Saving to the server failed.')+' ('+((d&&d.error)||'unknown')+')';
+    admFeedback('err','❌ '+em);
+    setConnStatus(false,t('שגיאת שמירה אחרונה: ','Last save error: ')+((d&&d.error)||'unknown'));
+    return;}
    await refreshUsers(true);render();
    const saved=cache.find(u=>u.id===d.user.id)||d.user;
+   setConnStatus(true,t('מחובר לשרת כמנהל ✓','Connected to the server as admin ✓'));
+   admFeedback('ok','✅ '+t('נשמר בשרת: ','Saved on the server: ')+saved.name
+    +' · '+t('קוד אישי','Personal code')+' '+(saved.code||code)
+    +' — '+t('הקוד פעיל מיד בכל מכשיר. שלח אותו בוואטסאפ מהפאנל שלמטה.','the code is active immediately on any device. Send it on WhatsApp from the panel below.'));
    showAllocPanel(saved);
   }catch(err){
    const m=(err&&err.message)||'';
-   if(/admin_required/.test(m)){forceRelogin(draft);return;}
-   alert(t('השמירה בשרת נכשלה. בדוק אינטרנט ונסה שוב.','Saving to the server failed. Check your internet and try again.')+' ('+m+')');
+   if(/admin_required/.test(m)){
+    admFeedback('err','⚠️ '+t('החיבור לשרת כמנהל פג. מיד תתבקש להזין שוב את קוד המנהל — השם והקוד שהקלדת יישמרו.','Your admin server session expired. You will now be asked for your admin code again — the name and code you typed are kept.'));
+    setConnStatus(false,t('שגיאת שמירה אחרונה: admin_required — יש להיכנס שוב עם קוד המנהל.','Last save error: admin_required — sign in again with the admin code.'));
+    setTimeout(()=>forceRelogin(draft),900);return;}
+   admFeedback('err','❌ '+t('השמירה בשרת נכשלה. בדוק אינטרנט ולחץ שוב «שמירה והפעלה».','Saving to the server failed. Check your internet and click “Save & activate” again.')+' ('+m+')');
+   setConnStatus(false,t('שגיאת שמירה אחרונה: ','Last save error: ')+m);
   }finally{
+   admSaving=false;
    const b2=document.querySelector('#admForm button[type=submit]');
    if(b2){b2.disabled=false;b2.textContent=t('שמירה והפעלה','Save & activate');}
   }
@@ -2515,8 +2572,8 @@ const SERVER_CONFIG={url:'https://neospqjuhmobjtxjotzv.supabase.co',anonKey:'sb_
  document.addEventListener('submit',e=>{
   if(e.target.id!=='admChange')return;
   e.preventDefault();e.stopImmediatePropagation();
-  const c=document.getElementById('admNewCode').value.trim();
-  if(!/^\d{4}$/.test(c))return;
+  const c=document.getElementById('admNewCode').value.replace(/\D/g,'').slice(0,4);
+  if(!/^\d{4}$/.test(c)){alert(t('קוד מנהל חייב להיות בדיוק 4 ספרות.','Admin code must be exactly 4 digits.'));return;}
   rpc('car365_admin_change_code',{p_token:token(),p_code:c}).then(d=>{
    alert(d&&d.ok?t('קוד המנהל הוחלף בשרת — תקף מיד בכל המכשירים.','Admin code changed on the server — effective immediately on all devices.')
     :t('החלפת הקוד נכשלה (אולי הקוד תפוס).','Code change failed (the code may be taken).'));
