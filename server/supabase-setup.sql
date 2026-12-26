@@ -133,7 +133,7 @@ end $$;
 create or replace function public.car365_login(p_code text,p_fingerprint text default '',p_device text default '') returns jsonb
 language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
 declare v_fp text:=left(coalesce(nullif(p_fingerprint,''),'unknown'),200);
- v_fails int; a record; u record;
+ v_fails int; a car365_private.admins%rowtype; u car365_private.users%rowtype;
 begin
  select count(*) into v_fails from car365_private.login_attempts
   where fingerprint=v_fp and not ok and at>now()-interval '10 minutes';
@@ -163,7 +163,7 @@ end $$;
 
 create or replace function public.car365_validate(p_token text,p_count boolean default false,p_device text default '') returns jsonb
 language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
-declare s record; a record; u record;
+declare s record; a car365_private.admins%rowtype; u car365_private.users%rowtype;
 begin
  select * into s from car365_private.session_subject(p_token);
  if not found then return jsonb_build_object('ok',false,'error','no_session'); end if;
@@ -200,7 +200,7 @@ end $$;
 create or replace function public.car365_admin_upsert(p_token text,p_id uuid,p_name text,p_kind text,
  p_org text,p_role text,p_code text,p_notes text) returns jsonb
 language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
-declare v_salt text; u record;
+declare v_salt text; u car365_private.users%rowtype;
 begin
  perform car365_private.require_admin(p_token);
  if coalesce(trim(p_name),'')='' then return jsonb_build_object('ok',false,'error','name_required'); end if;
@@ -230,7 +230,7 @@ end $$;
 
 create or replace function public.car365_admin_set_active(p_token text,p_id uuid,p_active boolean) returns jsonb
 language plpgsql volatile security definer set search_path=car365_private,public,extensions as $$
-declare u record;
+declare u car365_private.users%rowtype;
 begin
  perform car365_private.require_admin(p_token);
  update car365_private.users set active=p_active,updated_at=now() where id=p_id returning * into u;
