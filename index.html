@@ -2981,7 +2981,7 @@ const out=()=>{const r=calc(),s=[...r].sort((a,b)=>a.tot-b.tot),w=s[0],lab=[H('�
 const field=(k,l,v,step)=>`<label>${l}<input type="number" min="0" data-k="${k}" value="${v}" step="${step}"></label>`;
 const draw=box=>{const s=set.sel;
  box.innerHTML=`<div class="g">${[[H('מסירות ינו׳–נוב׳','Deliveries Jan–Nov'),'300,316','▲5.8%'],[H('מסירות נוב׳','November'),'22.4k','▼1.3% '+H('מול אוק׳','vs Oct')],[H('ממוצע 3 חודשים','3-month avg'),last3.toFixed(1)+'k','▼'+Math.abs(chg).toFixed(0)+'%'],['BEV','13.4%','▼27% '+H('ביחידות','units')],['PHEV','24.8%','▲133%'],[H('תוצרת סין','Made in China'),'47.2%','▲45.9%'],[H('ליסינג והשכרה','Leasing & rental'),'38.4%','115,253'],[H('ריבית בנק ישראל','BoI rate'),'3.25%','4.1.2027']].map((k,i)=>`<div class="k" style="--c:${C[i%6]}"><span>${k[0]}</span><b>${k[1]}</b><span>${k[2]}</span></div>`).join('')}</div>
- <div class="tabs">${TABS.map((x,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i==tab}" style="--c:${C[i]}">${x[0]}</button>`).join('')}</div><div>${TABS[tab][1]()}</div>
+ <div class="tabs">${TABS.map((x,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i==tab}" style="--c:${C[i%7]}">${x[0]}</button>`).join('')}</div><div>${TABS[tab][1]()}</div>
  <div class="c"><h3>🧮 ${H('מחשבון עלות כוללת (TCO)','Total cost of ownership')}</h3>
  <b>1. ${H('איך משתמשים ברכב?','How is the car used?')}</b>${field('km',H('ק״מ בשנה','km a year'),set.km,1000)}<div class="tabs">${[36,48].map(t=>`<button type="button" data-term="${t}" aria-pressed="${t==term}">${t} ${H('חודשים','months')}</button>`).join('')}</div>
  <b>2. ${H('תוצאה','Result')}</b><div id="bxOut">${out()}</div>
@@ -3129,6 +3129,27 @@ body[data-v=used] #main>#uc,body[data-v=tco] #main>#bx,body[data-v=safe] #main>#
 body[data-v=tco] #bx>:not(.c){display:none!important}
 #gate2{position:fixed;inset:0;z-index:9900;background:rgba(8,20,40,.85);overflow:auto;padding:16px}#gate2>div{background:#fff;color:#0d2137;border-radius:16px;padding:16px;max-width:560px;margin:auto}
 #gate2 button{width:100%;min-height:48px;border:0;border-radius:12px;background:#1565c0;color:#fff;font:inherit;font-weight:700}#gate2 button:disabled{opacity:.4}
+#hub .nav{grid-template-columns:repeat(5,1fr);gap:5px}
+#hub .nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:4px 2px;font-size:11px;line-height:1.2}
+#hub .nav button span{font-size:18px}
+#hub button:focus-visible{outline:3px solid #ffcc00;outline-offset:2px}
+#hub [data-gov]>small{color:#c3d0e0}
+#hub .plate{text-align:center;color:#0d2137;background:#fff;border-radius:16px;padding:16px 12px;margin-bottom:12px}
+#hub .plate>span{display:block;font-weight:700;font-size:15px;margin-bottom:10px}
+#hub .pl{display:flex;direction:ltr;align-items:stretch;max-width:320px;margin:0 auto 8px;background:#ffcc00;border:3px solid #111827;border-radius:10px;overflow:hidden}
+#hub .pl i{display:flex;align-items:flex-end;justify-content:center;width:34px;padding-bottom:6px;background:#1546a0;color:#fff;font-style:normal;font-weight:700;font-size:12px}
+#hub .pl b{flex:1;font-size:34px;line-height:1.6;color:#111827;font-variant-numeric:tabular-nums}
+#hub .more{display:block;width:100%;min-height:42px;margin-top:10px;background:#eef2f7;color:#14508f}
+#hub .cols{display:flex;align-items:flex-end;gap:3px;margin-bottom:8px}
+#hub .cols>div{flex:1;display:flex;flex-direction:column;align-items:center;font-size:10px;color:#5b6b7c;min-width:0}
+#hub .cols b{color:#0d2137;font-size:11px}#hub .cols i{display:block;width:100%;background:#1565c0;border-radius:4px 4px 0 0;transform-origin:bottom;animation:grow .6s ease-out}
+@keyframes grow{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){#hub .cols i{animation:none}}
+#hub .dn{display:flex;align-items:center;gap:14px}
+#hub .ring{flex:0 0 118px;height:118px;border-radius:50%;display:grid;place-items:center}
+#hub .ring span{width:68px;height:68px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700}
+#hub .dn ul{flex:1;list-style:none;margin:0;padding:0;font-size:13px}#hub .dn li{display:flex;align-items:center;gap:6px;margin:6px 0}
+#hub .dn li i{width:10px;height:10px;border-radius:3px}#hub .dn li b{margin-inline-start:auto}
 </style>
 <script>
 (()=>{
@@ -3154,7 +3175,23 @@ const gov=()=>{setTimeout(async()=>{const box=mn.querySelector('#hub [data-gov]'
   box.innerHTML=kpi([['כלי רכב פרטיים ומסחריים במאגר',n(d.total),'עדכון המאגר: '+day(d.updated)]])+card('לפי סוג דלק',list(d.fuel))+card('לפי שנת ייצור',list(d.years),'כלי רכב שמופיעים כיום במאגר. אלה אינם נתוני מכירות.')+card('סוגי רכב נוספים',list(d.other))+`<small>מקור: <a href="https://data.gov.il" target="_blank" rel="noopener">data.gov.il</a>, משרד התחבורה. נמשך ב־${day(d.fetched)}.</small>`;
  }catch(e){box.textContent='לא ניתן לטעון את נתוני הממשלה כרגע. נסה שוב מאוחר יותר.'}},0);
  return '<div data-gov>טוען נתונים ממשלתיים… זה יכול לקחת עד דקה.</div>'};
+const govData=()=>{if(cache.gov&&Date.now()-cache.gov.at<36e5)return Promise.resolve(cache.gov);
+ if(!cache.govP){let tk='';try{tk=localStorage.getItem('car365_server_token')||''}catch(e){}
+  cache.govP=fetch(SERVER_CONFIG.url+'/functions/v1/car365-data',{method:'POST',headers:{'Content-Type':'application/json',apikey:SERVER_CONFIG.anonKey},body:JSON.stringify({token:tk})}).then(r=>r.json()).then(d=>{if(!d.total)throw 0;d.at=Date.now();return cache.gov=d}).finally(()=>cache.govP=null)}
+ return cache.govP};
+const go=(id,t)=>`<button type="button" class="more" data-c="${id}">${t}</button>`;
+const overview=()=>{setTimeout(async()=>{const num=mn.querySelector('#hub [data-plate]'),sm=mn.querySelector('#hub [data-plate-date]');if(!num)return;
+  try{const d=await govData();if(!num.isConnected)return;num.textContent=Number(d.total).toLocaleString('he-IL');sm.textContent='data.gov.il, משרד התחבורה'+(d.updated?'. עדכון: '+new Date(d.updated).toLocaleDateString('he-IL'):'')}
+  catch(e){if(num.isConnected){num.textContent='לא זמין';sm.textContent='המאגר הממשלתי לא ענה. נסה שוב מאוחר יותר.'}}},0);
+ const M=['ינו','פבר','מרץ','אפר','מאי','יוני','יולי','אוג','ספט','אוק','נוב'],V=[41.6,27.2,26.4,19.3,29.5,32.9,26.5,28.2,23.7,22.7,22.4];
+ const mix=[['היברידי',32.3,'#1565c0'],['בנזין ודיזל',29.5,'#8a99ad'],['היברידי נטען',24.8,'#00a6a6'],['חשמלי',13.4,'#ffb300']];let at=0;
+ const ring=mix.map(x=>`${x[2]} ${at}% ${at+=x[1]}%`).join(',');
+ return `<div class="plate"><span>כלי רכב פרטיים ומסחריים בישראל</span><div class="pl"><i aria-hidden="true">IL</i><b data-plate>טוען…</b></div><small data-plate-date>מתחבר למאגר הממשלתי</small>${go('mkt','לנתונים המלאים')}</div>`+
+ card('מסירות רכב חדש לפי חודש, 2026 (אלפים)',`<div class="cols" role="img" aria-label="${M.map((m,i)=>m+' '+V[i]).join(', ')}">${V.map((v,i)=>`<div><b>${Math.round(v)}</b><i style="height:${v/41.6*120}px"></i><span>${M[i]}</span></div>`).join('')}</div>`,'ינואר עד נובמבר: 300,316 מסירות, 5.8% יותר מ־2025.')+
+ card('תמהיל הנעה ברכב חדש, ינואר עד נובמבר 2026',`<div class="dn"><div class="ring" style="background:conic-gradient(${ring})"><span>2026</span></div><ul>${mix.map(x=>`<li><i style="background:${x[2]}"></i>${x[0]}<b>${x[1]}%</b></li>`).join('')}</ul></div>${go('ev','לניתוח החשמול')}`)+
+ card('נתח שוק לפי יבואן',bars([['כלמוביל',24],['יוניון',14.7],['קרסו',14.5],['צ׳מפיון',9.4],['טלקאר',8.8],['אחרים',28.6]],'%')+go('mkt','לשוק ולמותגים'))};
 const CATS=[
+{id:'ov',n:'📊 סקירה',tabs:[['',()=>overview()]]},
 {id:'sum',n:'🧭 מנהלים',tabs:[['מה על השולחן',()=>dates()],['לפי תפקיד',()=>card('מה לבדוק החודש',[['מנכ״ל / סמנכ״ל','חשיפה לשינויי מס וריבית; קצב השוק.'],['רכש','ריכוז ספקים, מלאי, תנאי אספקה וערך שיורי.'],['קצין בטיחות','מועדי בדיקות, פגישות נהגים ודוח רבעוני.'],['לוגיסטיקה','עלות אנרגיה לק״מ וזמינות רכב.'],['כספים','עלות כוללת לרכב, לא רק מחיר קנייה.']].map(x=>`<p><b>${x[0]}</b><br>${x[1]}</p>`).join(''))]]},
 {id:'mkt',n:'📈 שוק',tabs:[['🏛️ נתוני ממשלה',()=>gov()],['מגמה',()=>kpi([['מסירות ינו׳–נוב׳ 2026','300,316','+5.8% מול 2025'],['נובמבר','22.4k','‎-1.3% מול אוקטובר']])+card('מסירות לפי חודש (אלפים)',bars([41.6,27.2,26.4,19.3,29.5,32.9,26.5,28.2,23.7,22.7,22.4].map((v,i)=>[i+1+'/26',v,'#1565c0'])))],['מותגים',()=>card('שינוי מול 2025, עשרת המובילים',bars([...brands].sort((a,b)=>b.d-a.d).map(b=>[b.n[L],b.d,b.d<0?'#e11d48':'#16a34a']),'%'))],['יבואנים',()=>card('נתח שוק',bars([['כלמוביל',24],['יוניון',14.7],['קרסו',14.5],['צ׳מפיון',9.4],['טלקאר',8.8],['אחרים',28.6]],'%'),'שלושת הגדולים: 53.2%.')]]},
 {id:'ev',n:'⚡ חשמול',tabs:[['תמהיל',()=>card('תמהיל הנעה, ינו׳–נוב׳',bars([['היברידי',32.3],['בנזין/דיזל',29.5],['PHEV',24.8],['BEV',13.4]],'%'),'PHEV +133% ו־BEV ‎-27% ביחידות מול 2025.')],['מול העולם',()=>card('נתח BEV',bars([['סין',52.5],['EU',31.9],['עולם',25.6],['ישראל',13.4],['ארה״ב',6.2]],'%'),'ישראל: ינו׳–נוב׳. אחרים: נובמבר 2026, ארעי.')],['עלות אנרגיה',()=>card('₪ ל־100 ק״מ',bars([['בנזין',57.1],['היברידי',38.1],['BEV',10.8]]),'הנחות: 7.5 / 5 ליטר, 17 קוט״ש, 7.61 ₪ לליטר, 0.6352 ₪ לקוט״ש. חישוב, לא מדידה.')]]},
@@ -3163,7 +3200,7 @@ const CATS=[
 {id:'safe',n:'🛡️ בטיחות',tabs:[['קצין בטיחות',null,'safe','בטיחות']]},
 {id:'news',n:'🗞️ כתבות ועדכונים',tabs:[['מדורי חדשות',()=>live()],['כתבות נבחרות',()=>news(Object.values(A))]]},
 {id:'ai',n:'🤖 שאל AI',tabs:[['שאלה חופשית',null,'ai','אנליסט AI']]}];
-let cur='sum',sub=0,on=true,busy=false;
+let cur='ov',sub=0,on=true,busy=false;
 const nb=t=>[...document.querySelectorAll('#nav button')].find(b=>b.textContent.includes(t));
 const allowed=()=>{const b=nb('360')||nb('Board');return typeof session!=='undefined'&&session&&b&&b.style.display!=='none'};
 const off=()=>{on=false;delete document.body.dataset.v;mn.querySelector('#hub')?.remove()};
@@ -3171,13 +3208,13 @@ const paint=()=>{
  if(!on||busy)return;if(!allowed())return;
  // offer only categories whose underlying page this role may open, otherwise render() bounces back forever
  const mine=ROLES[session.role]?.pages||[],may=x=>x.tabs.every(t=>!t[3]||mine.includes(pages.findIndex(p=>String(p[0]).includes(t[3]))));
- const LIST=CATS.filter(may);if(!LIST.some(x=>x.id===cur)){cur='sum';sub=0}
+ const LIST=CATS.filter(may);if(!LIST.some(x=>x.id===cur)){cur='ov';sub=0}
  const c=LIST.find(x=>x.id===cur),t=c.tabs[sub]||c.tabs[0];
  if(t[3]){const i=pages.findIndex(p=>String(p[0]).includes(t[3]));if(i>=0&&i!==page){busy=true;page=i;render();busy=false;}}
  const view=t[2]||'hub';if(document.body.dataset.v!==view)document.body.dataset.v=view;
  const key=cur+'/'+sub+L;let h=mn.querySelector('#hub');if(h&&h.dataset.k===key)return;if(!h){h=document.createElement('div');h.id='hub';mn.prepend(h)}h.dataset.k=key;
- const i=LIST.indexOf(c);h.style.setProperty('--h',C[i]);
- h.innerHTML=`<div class="nav">${LIST.map((x,n)=>`<button type="button" data-c="${x.id}" aria-pressed="${x.id===cur}" style="--c:${C[n]}">${x.n}</button>`).join('')}</div><div class="ttl">${c.n}</div>${c.tabs.length>1?`<div class="sub">${c.tabs.map((x,n)=>`<button type="button" data-s="${n}" aria-pressed="${n===sub}" style="--c:${C[i]}">${x[0]}</button>`).join('')}</div>`:''}${t[1]?t[1]():''}<div class="pn">${i?`<button type="button" data-c="${LIST[i-1].id}">→ ${LIST[i-1].n}</button>`:''}${LIST[i+1]?`<button type="button" data-c="${LIST[i+1].id}">${LIST[i+1].n} ←</button>`:''}</div>`;
+ const i=LIST.indexOf(c);h.style.setProperty('--h',C[i%7]);
+ h.innerHTML=`<div class="nav">${LIST.map((x,n)=>`<button type="button" data-c="${x.id}" aria-pressed="${x.id===cur}" style="--c:${C[n%7]}"><span aria-hidden="true">${x.n.slice(0,x.n.indexOf(' '))}</span>${x.n.slice(x.n.indexOf(' ')+1)}</button>`).join('')}</div><div class="ttl">${c.n}</div>${c.tabs.length>1?`<div class="sub">${c.tabs.map((x,n)=>`<button type="button" data-s="${n}" aria-pressed="${n===sub}" style="--c:${C[i%7]}">${x[0]}</button>`).join('')}</div>`:''}${t[1]?t[1]():''}<div class="pn">${i?`<button type="button" data-c="${LIST[i-1].id}">→ ${LIST[i-1].n}</button>`:''}${LIST[i+1]?`<button type="button" data-c="${LIST[i+1].id}">${LIST[i+1].n} ←</button>`:''}</div>`;
  h.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){cur=b.dataset.c;sub=0}else sub=+b.dataset.s;paint();window.scrollTo(0,0)};
 };
 new MutationObserver(paint).observe(mn,{childList:true,subtree:true});
@@ -3185,7 +3222,7 @@ document.getElementById('hb').addEventListener('click',()=>{const m=document.get
  const old=[...document.querySelectorAll('#nav button')].map(b=>b.textContent).filter(t=>!t.includes('מנהל')||t.includes('360'));
  [...m.children].forEach(b=>{if(old.includes(b.textContent))b.remove()});
  m.addEventListener('click',e=>{if(/מאגר|אזור מנהל|Admin|Users/.test(e.target.textContent))off()},true);
- const home=document.createElement('button');home.type='button';home.textContent='🧭 לוח המנהלים';home.onclick=ev=>{ev.stopPropagation();m.remove();on=true;cur='sum';sub=0;const h=mn.querySelector('#hub');if(h)h.dataset.k='';render();paint()};m.insertBefore(home,m.children[2]||null);});
+ const home=document.createElement('button');home.type='button';home.textContent='🧭 לוח המנהלים';home.onclick=ev=>{ev.stopPropagation();m.remove();on=true;cur='ov';sub=0;const h=mn.querySelector('#hub');if(h)h.dataset.k='';render();paint()};m.insertBefore(home,m.children[2]||null);});
 /* one-time acknowledgement */
 let ok='';try{ok=localStorage.getItem('car365_terms_v2')}catch(e){}
 if(!ok){const g=document.createElement('div');g.id='gate2';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.dir='rtl';
