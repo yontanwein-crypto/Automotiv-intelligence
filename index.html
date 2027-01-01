@@ -3144,13 +3144,7 @@ reg:['רישומים בנובמבר 2026','https://rehev.co.il/car-news-2026-11/
 kit:['ערכת הדרכה לקצין בטיחות','https://www.gov.il/BlobFolder/reports/training_kit_traffic_safety_officers/he/training_kit_traffic_safety_officers.pdf','gov.il']};
 const dates=()=>card('⏳ מועדים שדורשים החלטה',[['2027-01-04','החלטת ריבית בנק ישראל','לבדוק תמחור מימון וליסינג'],['2027-02-10','פקיעת הטבת מס הקנייה לחשמלי','להחליט על הזמנות BEV'],['2028-12-31','סוף הפחתת שווי השימוש','לעדכן מדיניות רכב צמוד']].map((d,i)=>{const n=Math.ceil((new Date(d[0])-new Date())/864e5);return `<p style="border-inline-start:5px solid ${C[i+3]};padding-inline-start:8px"><b>${n>0?n+' ימים':'המועד עבר'}</b> · ${d[1]}<br><small>${d[0].split('-').reverse().join('.')} · ${d[2]}</small></p>`}).join(''),'לפי המועדים שמופיעים באתר. לאמת מול מקור רשמי.');
 const cache={};
-const live=topic=>{setTimeout(async()=>{const box=mn.querySelector('#hub [data-live="'+topic+'"]');if(!box)return;
- try{let d=cache[topic];if(!d||Date.now()-d.at>6e5){let tk='';try{tk=localStorage.getItem('car365_server_token')||''}catch(e){}
-   const r=await fetch(SERVER_CONFIG.url+'/functions/v1/car365-news',{method:'POST',headers:{'Content-Type':'application/json',apikey:SERVER_CONFIG.anonKey},body:JSON.stringify({token:tk,topic})});
-   d=await r.json();if(!d.items?.length)throw 0;d.at=Date.now();cache[topic]=d;}
-  box.replaceChildren(...d.items.map(i=>{const p=document.createElement('p'),a=document.createElement('a'),m=document.createElement('small');a.href=i.link;a.target='_blank';a.rel='noopener';a.textContent=i.title;m.textContent=(i.source?i.source+' · ':'')+new Date(i.date).toLocaleDateString('he-IL');m.style.display='block';p.append(a,m);return p}));
- }catch(e){box.textContent='לא ניתן לטעון עדכונים כרגע. אפשר להיכנס ללשונית ״כתבות נבחרות״.'}},0);
- return card('🔴 עדכונים אונליין, 14 הימים האחרונים','<div data-live="'+topic+'">טוען…</div>','כותרות וקישורים דרך Google News. Car365 לא בדק את תוכנן.')};
+const live=()=>card('📰 מדורי הרכב באתרי החדשות',[['ynet, מדור רכב','https://www.ynet.co.il/wheels/magazine'],['וואלה, תגית רכבים','https://tags.walla.co.il/%D7%A8%D7%9B%D7%91%D7%99%D7%9D'],['גלובס, רכב','https://www.globes.co.il/news/%D7%A8%D7%9B%D7%91.tag']].map(a=>`<p><a href="${a[1]}" target="_blank" rel="noopener">${a[0]}</a></p>`).join(''),'קישורים לאתרים חיצוניים, שמתעדכנים אצל המפרסמים. Car365 לא בדק את תוכנם.');
 const gov=()=>{setTimeout(async()=>{const box=mn.querySelector('#hub [data-gov]');if(!box)return;
  try{let d=cache.gov;if(!d||Date.now()-d.at>36e5){let tk='';try{tk=localStorage.getItem('car365_server_token')||''}catch(e){}
    const r=await fetch(SERVER_CONFIG.url+'/functions/v1/car365-data',{method:'POST',headers:{'Content-Type':'application/json',apikey:SERVER_CONFIG.anonKey},body:JSON.stringify({token:tk})});
@@ -3167,7 +3161,7 @@ const CATS=[
 {id:'price',n:'💰 תמחור',tabs:[['שווי משומש',null,'used','רכב משומש'],['עלות כוללת',null,'tco','בורד 360 למנהלים'],['מחירי חדש',()=>kpi([['משפחתי, מחיר ממוצע','161 א׳ ₪'],['פנאי','183 א׳ ₪'],['7 מושבים','236 א׳ ₪'],['היקף שוק לפי מחירון','66+ מיליארד ₪','לפני מסים והוצאות']])]]},
 {id:'proc',n:'🚚 רכש וצי',tabs:[['ציים',()=>kpi([['ליסינג והשכרה','38.4%','115,253 רכבים'],['לא שוחררו','110–115 א׳','לחץ מלאי']])+card('דגמים מובילים בציים (אלפים, תחילת דצמבר)',bars([['ג׳אקו 5',8],['ג׳אקו 8',4.6]]),'מדיווח סוף שנה; חלקי.')],['צ׳קליסט רכש',()=>card('לפני חתימה על עסקת צי',['עלות כוללת ל־36 ול־48 חודשים','ערך שיורי ומי נושא בסיכון','זמן אספקה וקנסות איחור','אחריות, חלפים ורכב חלופי','תשתית טעינה והספק חשמל','תנאי יציאה מוקדמת וקילומטראז׳'].map(x=>`<p><label><input type="checkbox"> ${x}</label></p>`).join(''))]]},
 {id:'safe',n:'🛡️ בטיחות',tabs:[['קצין בטיחות',null,'safe','בטיחות']]},
-{id:'news',n:'🗞️ כתבות ועדכונים',tabs:[['שוק',()=>live('market')],['בטיחות',()=>live('safety')],['חשמול',()=>live('ev')],['ליסינג וציים',()=>live('fleet')],['כתבות נבחרות',()=>news(Object.values(A))]]},
+{id:'news',n:'🗞️ כתבות ועדכונים',tabs:[['מדורי חדשות',()=>live()],['כתבות נבחרות',()=>news(Object.values(A))]]},
 {id:'ai',n:'🤖 שאל AI',tabs:[['שאלה חופשית',null,'ai','אנליסט AI']]}];
 let cur='sum',sub=0,on=true,busy=false;
 const nb=t=>[...document.querySelectorAll('#nav button')].find(b=>b.textContent.includes(t));
