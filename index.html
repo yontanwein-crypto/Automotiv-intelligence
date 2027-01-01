@@ -3166,12 +3166,15 @@ const allowed=()=>{const b=nb('360')||nb('Board');return typeof session!=='undef
 const off=()=>{on=false;delete document.body.dataset.v;mn.querySelector('#hub')?.remove()};
 const paint=()=>{
  if(!on||busy)return;if(!allowed())return;
- const c=CATS.find(x=>x.id===cur),t=c.tabs[sub]||c.tabs[0];
+ // offer only categories whose underlying page this role may open, otherwise render() bounces back forever
+ const mine=ROLES[session.role]?.pages||[],may=x=>x.tabs.every(t=>!t[3]||mine.includes(pages.findIndex(p=>String(p[0]).includes(t[3]))));
+ const LIST=CATS.filter(may);if(!LIST.some(x=>x.id===cur)){cur='sum';sub=0}
+ const c=LIST.find(x=>x.id===cur),t=c.tabs[sub]||c.tabs[0];
  if(t[3]){const i=pages.findIndex(p=>String(p[0]).includes(t[3]));if(i>=0&&i!==page){busy=true;page=i;render();busy=false;}}
  const view=t[2]||'hub';if(document.body.dataset.v!==view)document.body.dataset.v=view;
  const key=cur+'/'+sub+L;let h=mn.querySelector('#hub');if(h&&h.dataset.k===key)return;if(!h){h=document.createElement('div');h.id='hub';mn.prepend(h)}h.dataset.k=key;
- const i=CATS.indexOf(c);h.style.setProperty('--h',C[i]);
- h.innerHTML=`<div class="nav">${CATS.map((x,n)=>`<button type="button" data-c="${x.id}" aria-pressed="${x.id===cur}" style="--c:${C[n]}">${x.n}</button>`).join('')}</div><div class="ttl">${c.n}</div>${c.tabs.length>1?`<div class="sub">${c.tabs.map((x,n)=>`<button type="button" data-s="${n}" aria-pressed="${n===sub}" style="--c:${C[i]}">${x[0]}</button>`).join('')}</div>`:''}${t[1]?t[1]():''}<div class="pn">${i?`<button type="button" data-c="${CATS[i-1].id}">→ ${CATS[i-1].n}</button>`:''}${CATS[i+1]?`<button type="button" data-c="${CATS[i+1].id}">${CATS[i+1].n} ←</button>`:''}</div>`;
+ const i=LIST.indexOf(c);h.style.setProperty('--h',C[i]);
+ h.innerHTML=`<div class="nav">${LIST.map((x,n)=>`<button type="button" data-c="${x.id}" aria-pressed="${x.id===cur}" style="--c:${C[n]}">${x.n}</button>`).join('')}</div><div class="ttl">${c.n}</div>${c.tabs.length>1?`<div class="sub">${c.tabs.map((x,n)=>`<button type="button" data-s="${n}" aria-pressed="${n===sub}" style="--c:${C[i]}">${x[0]}</button>`).join('')}</div>`:''}${t[1]?t[1]():''}<div class="pn">${i?`<button type="button" data-c="${LIST[i-1].id}">→ ${LIST[i-1].n}</button>`:''}${LIST[i+1]?`<button type="button" data-c="${LIST[i+1].id}">${LIST[i+1].n} ←</button>`:''}</div>`;
  h.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){cur=b.dataset.c;sub=0}else sub=+b.dataset.s;paint();window.scrollTo(0,0)};
 };
 new MutationObserver(paint).observe(mn,{childList:true,subtree:true});
@@ -3188,6 +3191,12 @@ if(!ok){const g=document.createElement('div');g.id='gate2';g.setAttribute('role'
  g.querySelector('#g2b').onclick=()=>{try{localStorage.setItem('car365_terms_v2',new Date().toISOString())}catch(e){}g.remove()};}
 paint();
 })();
+</script>
+<script>
+/* every signed-in user sees all boards; only the system admin gets the admin area and user codes */
+(()=>{const adminPage=pages.findIndex(p=>p[0]==='אזור מנהל');
+Object.entries(ROLES).forEach(([k,r])=>{if(k!=='admin')r.pages=pages.map((_,i)=>i).filter(i=>i!==adminPage)});
+if(typeof session!=='undefined'&&session)render();})();
 </script>
 </body>
 </html>
